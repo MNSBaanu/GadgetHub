@@ -1,7 +1,6 @@
 document.addEventListener('keydown', function (e) {
     var t = e.target;
-    if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div[tabindex][role="button"], div[tabindex][role="link"]')) {
-        if (e.key === ' ' && t.getAttribute('role') === 'link') return;
+    if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div[tabindex][role="button"]')) {
         e.preventDefault();
         t.click();
     }

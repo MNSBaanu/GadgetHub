@@ -25,7 +25,7 @@ namespace ElectroComAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ElectroComAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -79,7 +79,7 @@ namespace ElectroComAPI.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -111,7 +111,7 @@ namespace ElectroComAPI.Migrations
                     b.ToTable("OrderItems");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.Product", b =>
+            modelBuilder.Entity("DistributorCore.Model.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -142,7 +142,7 @@ namespace ElectroComAPI.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -190,15 +190,15 @@ namespace ElectroComAPI.Migrations
                     b.ToTable("Quotations");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
-                    b.HasOne("ElectroComAPI.Model.Order", "Order")
+                    b.HasOne("DistributorCore.Model.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ElectroComAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -209,9 +209,9 @@ namespace ElectroComAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
-                    b.HasOne("ElectroComAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -220,7 +220,7 @@ namespace ElectroComAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectroComAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Navigation("OrderItems");
                 });

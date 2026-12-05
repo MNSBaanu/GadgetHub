@@ -15,6 +15,7 @@ namespace GadgetHubAPI.Data
         public List<Order> GetOrders()
         {
             return _context.Orders
+                .AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
@@ -24,6 +25,7 @@ namespace GadgetHubAPI.Data
         public List<Order> GetAllOrders()
         {
             return _context.Orders
+                .AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
@@ -86,6 +88,7 @@ namespace GadgetHubAPI.Data
         public List<Order> GetOrdersByCustomerId(int customerId)
         {
             return _context.Orders
+                .AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)

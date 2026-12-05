@@ -27,13 +27,10 @@ builder.Services.AddScoped<SessionValidator>();
 builder.Services.AddTransient<DistributorApiKeyHandler>();
 builder.Services.AddHttpClient("Distributor").AddHttpMessageHandler<DistributorApiKeyHandler>();
 
-// HTTP client for distributor services with SSL certificate handling
+// HTTP client for distributor services
 builder.Services.AddHttpClient<DistributorService>(client =>
 {
     client.DefaultRequestHeaders.Add("User-Agent", "GadgetHub-API/1.0");
-}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler()
-{
-    ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
 }).AddHttpMessageHandler<DistributorApiKeyHandler>();
 
 builder.Services.AddHttpClient<OrderProcessingService>().AddHttpMessageHandler<DistributorApiKeyHandler>();

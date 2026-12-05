@@ -263,19 +263,18 @@
                          data-product-id="${product.productId}"
                          data-stock="${product.stock}"
                          data-delivery-time="${product.deliveryTime}"
-                         role="link" tabindex="0" aria-label="${product.name}"
                          onclick="goToProductDetails(${product.productId})">
                         <div class="product-image">
                             <img src="${product.imageUrl}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="product-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
                                 ${product.name}
                             </div>
-                            <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(${product.productId}, '${product.name}', ${product.price}, '${product.imageUrl}', '${product.distributorName || 'GadgetHub'}')" title="Add to Wishlist">
+                            <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(${product.productId}, '${product.name}', ${product.price}, '${product.imageUrl}', '${product.distributorName || 'GadgetHub'}')" title="Add to Wishlist" aria-label="Add ${product.name} to wishlist">
                                 <i class="fas fa-heart"></i>
                             </button>
                         </div>
                         <div class="product-info">
-                            <h3>${product.name}</h3>
+                            <h3><a href="/ProductDetails?id=${product.productId}" class="product-link" onclick="event.stopPropagation()">${product.name}</a></h3>
                             <p class="price">LKR ${product.price.toLocaleString()}</p>
                             <p class="description">${product.description}</p>
                             <p class="category">${product.category}</p>

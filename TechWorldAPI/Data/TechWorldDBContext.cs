@@ -1,18 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using TechWorldAPI.Model;
+using DistributorCore.Data;
+using DistributorCore.Model;
 
 namespace TechWorldAPI.Data
 {
-    public class TechWorldDBContext : DbContext
+    public class TechWorldDBContext : DistributorDbContext
     {
         public TechWorldDBContext(DbContextOptions<TechWorldDBContext> options) : base(options)
         {
         }
-
-        public DbSet<Product> Products { get; set; }
-        public DbSet<Quotation> Quotations { get; set; }
-        public DbSet<Order> Orders { get; set; }
-        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

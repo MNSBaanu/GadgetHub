@@ -25,7 +25,7 @@ namespace GadgetCentralAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -79,7 +79,7 @@ namespace GadgetCentralAPI.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -111,7 +111,7 @@ namespace GadgetCentralAPI.Migrations
                     b.ToTable("OrderItems");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.Product", b =>
+            modelBuilder.Entity("DistributorCore.Model.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -139,7 +139,7 @@ namespace GadgetCentralAPI.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -187,15 +187,15 @@ namespace GadgetCentralAPI.Migrations
                     b.ToTable("Quotations");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
-                    b.HasOne("GadgetCentralAPI.Model.Order", "Order")
+                    b.HasOne("DistributorCore.Model.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GadgetCentralAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -206,9 +206,9 @@ namespace GadgetCentralAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
-                    b.HasOne("GadgetCentralAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -217,7 +217,7 @@ namespace GadgetCentralAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("GadgetCentralAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Navigation("OrderItems");
                 });

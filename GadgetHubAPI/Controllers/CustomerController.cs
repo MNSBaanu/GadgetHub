@@ -22,9 +22,9 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet]
-        public ActionResult<List<CustomerReadDTO>> GetCustomers()
+        public ActionResult<List<CustomerReadDTO>> GetCustomers([FromQuery] int? page, [FromQuery] int? pageSize)
         {
-            var customers = _customerRepo.GetCustomers();
+            var customers = _customerRepo.GetCustomers(page, pageSize);
             return Ok(_mapper.Map<List<CustomerReadDTO>>(customers));
         }
 

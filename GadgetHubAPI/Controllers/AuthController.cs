@@ -33,13 +33,13 @@ namespace GadgetHubAPI.Controllers
 
                 if (customer == null)
                 {
-                    return Ok(new { success = false, message = "Invalid email or password" });
+                    return Unauthorized(new { success = false, message = "Invalid email or password" });
                 }
 
                 // Verify password
                 if (!VerifyPassword(customer, request.Password))
                 {
-                    return Ok(new { success = false, message = "Invalid email or password" });
+                    return Unauthorized(new { success = false, message = "Invalid email or password" });
                 }
 
                 // Create session
@@ -50,7 +50,7 @@ namespace GadgetHubAPI.Controllers
                     CustomerId = customer.Id,
                     Email = customer.Email,
                     CreatedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddDays(30) // 30 days session
+                    ExpiresAt = DateTime.UtcNow.AddDays(7)
                 };
 
                 // Update last login
@@ -77,7 +77,7 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during login");
-                return Ok(new { success = false, message = "An error occurred during login" });
+                return StatusCode(500, new { success = false, message = "An error occurred during login" });
             }
         }
 
@@ -92,7 +92,7 @@ namespace GadgetHubAPI.Controllers
 
                 if (existingCustomer != null)
                 {
-                    return Ok(new { success = false, message = "Email already registered" });
+                    return Conflict(new { success = false, message = "Email already registered" });
                 }
 
                 // Create new customer
@@ -118,7 +118,7 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during registration");
-                return Ok(new { success = false, message = "An error occurred during registration" });
+                return StatusCode(500, new { success = false, message = "An error occurred during registration" });
             }
         }
 
@@ -141,7 +141,7 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during logout");
-                return Ok(new { success = false, message = "An error occurred during logout" });
+                return StatusCode(500, new { success = false, message = "An error occurred during logout" });
             }
         }
 
@@ -156,7 +156,13 @@ namespace GadgetHubAPI.Controllers
 
                 if (session == null)
                 {
-                    return Ok(new { success = false, message = "Invalid or expired session" });
+                    return Unauthorized(new { success = false, message = "Invalid or expired session" });
+                }
+
+                if (session.ExpiresAt < DateTime.UtcNow.AddDays(6))
+                {
+                    session.ExpiresAt = DateTime.UtcNow.AddDays(7);
+                    await _context.SaveChangesAsync();
                 }
 
                 return Ok(new
@@ -175,7 +181,7 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during session validation");
-                return Ok(new { success = false, message = "An error occurred during session validation" });
+                return StatusCode(500, new { success = false, message = "An error occurred during session validation" });
             }
         }
 

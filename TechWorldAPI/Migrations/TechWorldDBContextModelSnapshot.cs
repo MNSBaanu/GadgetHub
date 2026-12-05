@@ -22,7 +22,7 @@ namespace TechWorldAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("TechWorldAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -76,7 +76,7 @@ namespace TechWorldAPI.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -108,7 +108,7 @@ namespace TechWorldAPI.Migrations
                     b.ToTable("OrderItems");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.Product", b =>
+            modelBuilder.Entity("DistributorCore.Model.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -145,7 +145,7 @@ namespace TechWorldAPI.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -193,15 +193,15 @@ namespace TechWorldAPI.Migrations
                     b.ToTable("Quotations");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.OrderItem", b =>
+            modelBuilder.Entity("DistributorCore.Model.OrderItem", b =>
                 {
-                    b.HasOne("TechWorldAPI.Model.Order", "Order")
+                    b.HasOne("DistributorCore.Model.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TechWorldAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -212,9 +212,9 @@ namespace TechWorldAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.Quotation", b =>
+            modelBuilder.Entity("DistributorCore.Model.Quotation", b =>
                 {
-                    b.HasOne("TechWorldAPI.Model.Product", "Product")
+                    b.HasOne("DistributorCore.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -223,7 +223,7 @@ namespace TechWorldAPI.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("TechWorldAPI.Model.Order", b =>
+            modelBuilder.Entity("DistributorCore.Model.Order", b =>
                 {
                     b.Navigation("OrderItems");
                 });

@@ -12,9 +12,12 @@ namespace GadgetHubAPI.Data
             _context = context;
         }
 
-        public List<Customer> GetCustomers()
+        public List<Customer> GetCustomers(int? page = null, int? pageSize = null)
         {
-            return _context.Customers.ToList();
+            IQueryable<Customer> query = _context.Customers.AsNoTracking().OrderBy(c => c.Id);
+            if (page.HasValue && pageSize.HasValue)
+                query = query.Skip((Math.Max(page.Value, 1) - 1) * pageSize.Value).Take(pageSize.Value);
+            return query.ToList();
         }
 
         public Customer? GetCustomerById(int id)

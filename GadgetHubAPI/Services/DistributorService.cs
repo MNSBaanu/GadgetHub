@@ -68,18 +68,20 @@ namespace GadgetHubAPI.Services
 
             _logger.LogInformation($"Requesting quotations from all distributors for {requests.Count} products");
 
-            // Get quotations from ElectroCom
-            var electroComQuotations = await GetQuotationsFromElectroCom(requests);
+            var electroComTask = GetQuotationsFromElectroCom(requests);
+            var techWorldTask = GetQuotationsFromTechWorld(requests);
+            var gadgetCentralTask = GetQuotationsFromGadgetCentral(requests);
+            await Task.WhenAll(electroComTask, techWorldTask, gadgetCentralTask);
+
+            var electroComQuotations = electroComTask.Result;
             allQuotations.AddRange(electroComQuotations);
             _logger.LogInformation($"ElectroCom returned {electroComQuotations.Count} quotations");
 
-            // Get quotations from TechWorld
-            var techWorldQuotations = await GetQuotationsFromTechWorld(requests);
+            var techWorldQuotations = techWorldTask.Result;
             allQuotations.AddRange(techWorldQuotations);
             _logger.LogInformation($"TechWorld returned {techWorldQuotations.Count} quotations");
 
-            // Get quotations from GadgetCentral
-            var gadgetCentralQuotations = await GetQuotationsFromGadgetCentral(requests);
+            var gadgetCentralQuotations = gadgetCentralTask.Result;
             allQuotations.AddRange(gadgetCentralQuotations);
             _logger.LogInformation($"GadgetCentral returned {gadgetCentralQuotations.Count} quotations");
 

@@ -535,7 +535,7 @@ namespace GadgetHubAPI.Services
 
                 var distributorUrl = GetDistributorUrl(distributorName);
                 
-                foreach (var quotation in quotations)
+                await Task.WhenAll(quotations.Select(async quotation =>
                 {
                     try
                     {
@@ -562,7 +562,7 @@ namespace GadgetHubAPI.Services
                     {
                         _logger.LogError(ex, $"Error updating quotation {quotation.Id} status in {distributorName}");
                     }
-                }
+                }));
             }
             catch (Exception ex)
             {

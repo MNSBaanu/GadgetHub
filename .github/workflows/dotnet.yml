@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   DOTNET_VERSION: "8.0.x"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -29,6 +36,9 @@ jobs:
 
       - name: Build
         run: dotnet build GadgetHub.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test GadgetHub.sln --configuration Release --no-build --verbosity normal
 
   deploy:
     name: Deploy ${{ matrix.name }}
@@ -70,20 +80,16 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Check deploy password
-        id: auth
         env:
           DEPLOY_PASSWORD: ${{ secrets[matrix.password_secret] }}
         shell: bash
         run: |
           if [ -z "$DEPLOY_PASSWORD" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Secret ${{ matrix.password_secret }} is not set - skipping ${{ matrix.name }}."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "::error::Secret ${{ matrix.password_secret }} is not set - cannot deploy ${{ matrix.name }}."
+            exit 1
           fi
 
       - name: Publish to MonsterASP (MSDeploy)
-        if: steps.auth.outputs.skip == 'false'
         env:
           DEPLOY_PASSWORD: ${{ secrets[matrix.password_secret] }}
         shell: pwsh
@@ -101,6 +107,5 @@ jobs:
             /p:UserName=$site `
             /p:Password=$env:DEPLOY_PASSWORD `
             /p:AuthType=Basic `
-            /p:AllowUntrustedCertificate=true `
             /p:EnableMSDeployAppOffline=true `
             /p:SkipExtraFilesOnServer=true

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using DistributorCore;
 using GadgetCentralAPI.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,75 +8,17 @@ var builder = WebApplication.CreateBuilder(args);
 var conn = builder.Configuration.GetConnectionString("GadgetCentralDB");
 builder.Services.AddDbContext<GadgetCentralDBContext>(options => options.UseSqlServer(conn));
 
-// Repository services
-builder.Services.AddScoped<ProductRepo>();
-builder.Services.AddScoped<QuotationRepo>();
-
-// AutoMapper
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
-// CORS configuration
-var corsOrigins = new List<string>
+builder.AddDistributorApi<GadgetCentralDBContext>(new DistributorSettings
 {
-    "http://localhost:7234",
-    "https://localhost:7234",
-    "http://gadgethub.runasp.net",
-    "https://gadgethub.runasp.net",
-    "http://gadgethub-gadgethub.runasp.net",
-    "https://gadgethub-gadgethub.runasp.net"
-};
-corsOrigins.AddRange(builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ?? Array.Empty<string>());
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowGadgetHub", policy =>
-    {
-        policy.WithOrigins(corsOrigins.Distinct().ToArray())
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials()
-              .SetIsOriginAllowedToAllowWildcardSubdomains();
-    });
+    Name = "GadgetCentral",
+    OrderDeliveryDays = 3,
+    QuotationValidityHours = 72,
+    QuotationNote = "GadgetCentral - Best value for money",
+    Discounts = { (50, 0.85m), (25, 0.90m), (10, 0.95m) },
+    DeliveryTiers = { (10, 3), (30, 4) },
+    DefaultDeliveryDays = 6
 });
-
-// Add services to the container
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-
-// Use CORS
-app.UseCors("AllowGadgetHub");
-
-var distributorApiKey = app.Configuration["DistributorApiKey"];
-if (string.IsNullOrEmpty(distributorApiKey))
-{
-    app.Logger.LogWarning("DistributorApiKey is not set: write endpoints accept requests without an API key.");
-}
-app.Use(async (context, next) =>
-{
-    var method = context.Request.Method;
-    var isReadOnly = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
-    if (!isReadOnly && !string.IsNullOrEmpty(distributorApiKey)
-        && context.Request.Headers["X-Api-Key"].ToString() != distributorApiKey)
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return;
-    }
-    await next();
-});
-
-app.UseAuthorization();
-app.MapControllers();
-
+app.UseDistributorApi();
 app.Run();

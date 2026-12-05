@@ -1,18 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using ElectroComAPI.Model;
+using DistributorCore.Data;
+using DistributorCore.Model;
 
 namespace ElectroComAPI.Data
 {
-    public class ElectroComDBContext : DbContext
+    public class ElectroComDBContext : DistributorDbContext
     {
         public ElectroComDBContext(DbContextOptions<ElectroComDBContext> options) : base(options)
         {
         }
-
-        public DbSet<Product> Products { get; set; }
-        public DbSet<Quotation> Quotations { get; set; }
-        public DbSet<Order> Orders { get; set; }
-        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

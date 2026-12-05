@@ -1,16 +1,10 @@
-using GadgetHubWeb.Data;
 using GadgetHubWeb.Services;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddControllers();
-
-// Add database context - use existing GadgetHubDBContext
-builder.Services.AddDbContext<GadgetHubDBContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("GadgetHubDB")));
 
 // Add HttpClient for API calls
 builder.Services.AddHttpClient();
@@ -44,28 +38,5 @@ app.MapGet("/api-config.js", (ServiceUrlResolver serviceUrls) =>
     var api = serviceUrls.GadgetHubApi;
     return Results.Content($"window.GADGETHUB_API_URL='{api}';", "application/javascript");
 });
-
-// Initialize database - SIMPLE APPROACH
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<GadgetHubDBContext>();
-    try
-    {
-        Console.WriteLine("🔍 Testing database connection...");
-        var canConnect = await context.Database.CanConnectAsync();
-        Console.WriteLine($"Database connection: {(canConnect ? "✅ Success" : "❌ Failed")}");
-        
-        if (canConnect)
-        {
-            Console.WriteLine("🏗️ Ensuring database and tables exist...");
-            await context.Database.EnsureCreatedAsync();
-            Console.WriteLine("✅ Database ready");
-        }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"❌ Database error: {ex.Message}");
-    }
-}
 
 app.Run();

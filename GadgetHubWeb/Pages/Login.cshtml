@@ -1,6 +1,5 @@
 @page
 @model GadgetHubWeb.Pages.LoginModel
-@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Login - GadgetHub";
 }
@@ -226,8 +225,8 @@
             submitBtn.textContent = 'Signing in...';
             submitBtn.disabled = true;
             
-            // Check if admin credentials first
-            if (data.email === '@Configuration["AdminCredentials:Email"]') {
+            // Try admin login first, then fall back to customer login
+            {
                 console.log('🔐 Attempting admin login...');
                 // Handle admin login
                 fetch('/api/simple-admin/login', {
@@ -261,18 +260,13 @@
                             window.location.href = '/AdminDashboard';
                         }, 1000);
                     } else {
-                        showError('Admin login failed: ' + result.message);
-                        submitBtn.textContent = originalText;
-                        submitBtn.disabled = false;
+                        loginCustomer();
                     }
                 })
-                .catch(error => {
-                    console.error('❌ Admin login error:', error);
-                    showError('Admin login failed. Please try again.');
-                    submitBtn.textContent = originalText;
-                    submitBtn.disabled = false;
-                });
-            } else {
+                .catch(() => loginCustomer());
+            }
+
+            function loginCustomer() {
                 // Handle regular user login
                 fetch('@ServiceUrls.GadgetHubApi/api/Auth/login', {
                     method: 'POST',

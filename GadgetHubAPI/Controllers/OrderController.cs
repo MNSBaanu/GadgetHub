@@ -114,6 +114,8 @@ namespace GadgetHubAPI.Controllers
             }
         }
         
+        private List<ProductComparisonDTO>? _bestProducts;
+
         private bool CanAccess(int customerId) => HttpContext.IsAdmin() || HttpContext.CustomerId() == customerId;
 
         private string GenerateOrderNumber()
@@ -518,7 +520,8 @@ namespace GadgetHubAPI.Controllers
                 
                 // Use ProductService to get the exact same price displayed on frontend
                 var productService = HttpContext.RequestServices.GetRequiredService<Services.ProductService>();
-                var bestProducts = await productService.GetBestProductsByCategory("all");
+                _bestProducts ??= await productService.GetBestProductsByCategory("all");
+                var bestProducts = _bestProducts;
                 
                 var product = bestProducts.FirstOrDefault(p => p.ProductId == productId);
                 if (product != null)

@@ -56,17 +56,17 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting dashboard stats");
-                return Ok(new { success = false, message = "Error loading dashboard statistics" });
+                return StatusCode(500, new { success = false, message = "Error loading dashboard statistics" });
             }
         }
 
         [HttpGet("customers")]
-        public IActionResult GetCustomers()
+        public IActionResult GetCustomers([FromQuery] int? page, [FromQuery] int? pageSize)
         {
             try
             {
                 // Get real customer data from database
-                var customers = _customerRepo?.GetCustomers() ?? new List<Model.Customer>();
+                var customers = _customerRepo?.GetCustomers(page, pageSize) ?? new List<Model.Customer>();
                 
                 // Transform to match frontend expectations
                 var customerData = customers.Select(c => new
@@ -95,16 +95,16 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting customers");
-                return Ok(new { success = false, message = "Error loading customers" });
+                return StatusCode(500, new { success = false, message = "Error loading customers" });
             }
         }
 
         [HttpGet("products")]
-        public IActionResult GetProducts()
+        public IActionResult GetProducts([FromQuery] int? page, [FromQuery] int? pageSize)
         {
             try
             {
-                var products = _productRepo?.GetProducts() ?? new List<Model.Product>();
+                var products = _productRepo?.GetProducts(page, pageSize) ?? new List<Model.Product>();
                 var productList = products.Select(p => new
                 {
                     id = p.Id,
@@ -120,7 +120,7 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting products");
-                return Ok(new { success = false, message = "Error loading products" });
+                return StatusCode(500, new { success = false, message = "Error loading products" });
             }
         }
 

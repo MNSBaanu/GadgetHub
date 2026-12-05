@@ -1,18 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using GadgetCentralAPI.Model;
+using DistributorCore.Data;
+using DistributorCore.Model;
 
 namespace GadgetCentralAPI.Data
 {
-    public class GadgetCentralDBContext : DbContext
+    public class GadgetCentralDBContext : DistributorDbContext
     {
         public GadgetCentralDBContext(DbContextOptions<GadgetCentralDBContext> options) : base(options)
         {
         }
-
-        public DbSet<Product> Products { get; set; }
-        public DbSet<Quotation> Quotations { get; set; }
-        public DbSet<Order> Orders { get; set; }
-        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
