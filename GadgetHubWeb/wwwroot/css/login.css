@@ -428,7 +428,15 @@ body {
 }
 
 .checkbox-label input[type="checkbox"] {
-    display: none;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.checkbox-label input[type="checkbox"]:focus-visible + .checkmark {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 2px;
 }
 
 .checkmark {

@@ -14,15 +14,17 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <!-- Header / Navbar -->
     <header class="header">
         <div class="logo">
             <img src="~/assets/logo.png" alt="GadgetHub Logo" />
             <span>GadgetHub</span>
         </div>
-        <button class="hamburger" id="hamburger">
+        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
             <span></span>
             <span></span>
             <span></span>
@@ -32,10 +34,10 @@
             <a href="/Products">Products</a>
             <a href="/About">About Us</a>
             <a href="/Contact">Contact</a>
-            <a href="/Cart" class="cart-link">
+            <a href="/Cart" class="cart-link" aria-label="Cart">
                 <i class="fas fa-shopping-cart" style="font-size: 24px; color: #1a1a1a;"></i>
             </a>
-            <a href="/Login" class="login-link" id="loginLink">
+            <a href="/Login" class="login-link" aria-label="Account" id="loginLink">
                 <i class="fas fa-user-circle" style="font-size: 24px; color: #1a1a1a;"></i>
             </a>
             
@@ -54,6 +56,8 @@
             </div>
         </nav>
     </header>
+
+    <main id="main" tabindex="-1">
 
     <!-- Cart Page Content -->
     <div class="cart-page">
@@ -103,6 +107,8 @@
             </div>
         </div>
     </div>
+
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
@@ -208,9 +214,9 @@
                         <p class="item-category">${(item.category || '').toString().toUpperCase()}</p>
                         <p class="item-description">${item.description || ''}</p>
                         <div class="quantity-section">
-                            <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <button class="quantity-btn" aria-label="Decrease quantity" onclick="updateQuantity(${index}, -1)">-</button>
                             <span class="quantity">${item.quantity}</span>
-                            <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                            <button class="quantity-btn" aria-label="Increase quantity" onclick="updateQuantity(${index}, 1)">+</button>
                             <span class="item-total">LKR ${itemTotal.toLocaleString()}</span>
                         </div>
                     </div>
@@ -483,5 +489,6 @@
     <!-- Auth Script - Load at end of body -->
     <script src="/api-config.js"></script>
     <script src="~/js/auth.js"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -19,15 +19,17 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <!-- Header / Navbar -->
     <header class="header">
         <div class="logo">
             <img src="~/assets/logo.png" alt="GadgetHub Logo" />
             <span>GadgetHub</span>
         </div>
-        <button class="hamburger" id="hamburger">
+        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
             <span></span>
             <span></span>
             <span></span>
@@ -37,54 +39,56 @@
             <a href="/Products" title="Products - Browse our product catalog">Products</a>
             <a href="/About" title="About Us - Learn more about GadgetHub">About Us</a>
             <a href="/Contact" title="Contact - Get in touch with us">Contact</a>
-            <a href="/Cart" class="cart-link" title="Shopping Cart - Review your selected items">
+            <a href="/Cart" class="cart-link" aria-label="Cart" title="Shopping Cart - Review your selected items">
                 <i class="fas fa-shopping-cart"></i>
                 <span class="cart-count" id="cartCount" style="display: none;">0</span>
             </a>
         </nav>
     </header>
 
+    <main id="main" tabindex="-1">
+
     <!-- User Sidebar -->
     <div class="admin-sidebar" id="adminSidebar">
         <!-- Profile Picture -->
-        <div class="sidebar-profile" id="sidebarProfile" onclick="closeSidebarAndRedirectHome()" style="cursor: pointer;" title="Profile">
+        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="closeSidebarAndRedirectHome()" style="cursor: pointer;" title="Profile">
             <!-- Profile image will be dynamically generated here -->
         </div>
         
         <nav class="sidebar-nav">
             <!-- Dashboard Overview -->
-            <div class="sidebar-item active" onclick="showDashboardOverview()" data-label="Dashboard" title="Dashboard">
+            <div class="sidebar-item active" role="button" tabindex="0" onclick="showDashboardOverview()" data-label="Dashboard" title="Dashboard">
                 <i class="fas fa-home sidebar-icon"></i>
             </div>
 
             <!-- Orders -->
-            <div class="sidebar-item" onclick="openOrdersSection()" data-label="Orders" title="Orders">
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openOrdersSection()" data-label="Orders" title="Orders">
                 <i class="fas fa-clipboard-list sidebar-icon"></i>
             </div>
 
             <!-- Order Tracking -->
-            <div class="sidebar-item" onclick="openOrderTracking()" data-label="Order Tracking" title="Order Tracking">
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openOrderTracking()" data-label="Order Tracking" title="Order Tracking">
                 <i class="fas fa-box-open sidebar-icon"></i>
             </div>
 
             <!-- Notifications -->
-            <div class="sidebar-item" onclick="openNotifications()" data-label="Notifications" title="Notifications">
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openNotifications()" data-label="Notifications" title="Notifications">
                 <i class="fas fa-bell sidebar-icon"></i>
             </div>
 
             <!-- Wishlist -->
-            <div class="sidebar-item" onclick="openWishlistSection()" data-label="Wishlist" title="Wishlist">
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openWishlistSection()" data-label="Wishlist" title="Wishlist">
                 <i class="fas fa-heart sidebar-icon"></i>
             </div>
 
             <!-- Account Settings -->
-            <div class="sidebar-item" onclick="openAccountSettings()" data-label="Account" title="Settings">
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openAccountSettings()" data-label="Account" title="Settings">
                 <i class="fas fa-user-cog sidebar-icon"></i>
             </div>
 
 
             <!-- Logout -->
-            <div class="sidebar-item logout" onclick="logout()" data-label="Logout" title="Logout">
+            <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
             </div>
         </nav>
@@ -154,7 +158,7 @@
                 <!-- Individual Dashboard Sections -->
                     <!-- Orders Section -->
                     <div class="dashboard-section" id="ordersSection" style="display: none;">
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>Recent Orders</h2>
                             <button class="close-section" onclick="closeDetailedSection()">�</button>
                         </div>
@@ -167,7 +171,7 @@
 
                     <!-- Order Tracking Section -->
                     <div class="dashboard-section" id="orderTrackingSection" style="display: none;">
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2><i class="fas fa-box-open"></i> Order Tracking</h2>
                             <button class="close-section" onclick="closeDetailedSection()">×</button>
                         </div>
@@ -209,7 +213,7 @@
 
                     <!-- Notifications Section -->
                     <div class="dashboard-section" id="notificationsSection" style="display: none;">
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2><i class="fas fa-bell"></i> Notifications</h2>
                             <button class="close-section" onclick="closeDetailedSection()">×</button>
                         </div>
@@ -225,7 +229,7 @@
 
                     <!-- Wishlist Section -->
                     <div class="dashboard-section" id="wishlistSection" style="display: none;">
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>My Wishlist</h2>
                             <button class="close-section" onclick="closeDetailedSection()">�</button>
                         </div>
@@ -238,24 +242,24 @@
 
                     <!-- Account Settings Section -->
                     <div class="dashboard-section" id="accountSection" style="display: none;">
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>Account Settings</h2>
                             <button class="close-section" onclick="closeDetailedSection()">�</button>
                         </div>
                         <div class="settings-grid">
-                            <div class="setting-card" onclick="openPasswordModal()">
+                            <div class="setting-card" role="button" tabindex="0" onclick="openPasswordModal()">
                                 <div class="setting-info">
                                     <h3>Change Password</h3>
                                     <p>Update your account password</p>
                                 </div>
                             </div>
-                            <div class="setting-card delete-account" onclick="openDeleteAccountModal()">
+                            <div class="setting-card delete-account" role="button" tabindex="0" onclick="openDeleteAccountModal()">
                                 <div class="setting-info">
                                     <h3>Delete Account</h3>
                                     <p>Permanently delete your account and all data</p>
                                 </div>
                             </div>
-                            <div class="setting-card" onclick="openAddressModal()">
+                            <div class="setting-card" role="button" tabindex="0" onclick="openAddressModal()">
                                 <div class="setting-info">
                                     <h3>Addresses</h3>
                                     <p>Manage shipping addresses</p>
@@ -264,11 +268,11 @@
                         </div>
                     </div>
 
-                        <div class="section-header" onclick="goBackToDashboard()">
+                        <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <button class="close-section" onclick="closeDetailedSection()">�</button>
                     </div>
 
-                        <div class="section-header">
+                        <div class="section-header" role="button" tabindex="0">
                             <button class="close-section" onclick="closeDetailedSection()">�</button>
                         </div>
                     </div>
@@ -335,9 +339,9 @@
 
     <!-- Password Change Modal -->
     <div class="modal-overlay" id="passwordModal" onclick="closePasswordModal()">
-        <div class="modal-content" onclick="arguments[0].stopPropagation()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
-                <h2>Change Password</h2>
+                <h2 id="passwordModalTitle">Change Password</h2>
                 <button class="close-btn" onclick="closePasswordModal()">�</button>
             </div>
             <div class="modal-body">
@@ -365,9 +369,9 @@
 
     <!-- Preferences Modal -->
     <div class="modal-overlay" id="preferencesModal" onclick="closePreferencesModal()">
-        <div class="modal-content" onclick="arguments[0].stopPropagation()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="preferencesModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
-                <h2>Account Preferences</h2>
+                <h2 id="preferencesModalTitle">Account Preferences</h2>
                 <button class="close-btn" onclick="closePreferencesModal()">�</button>
             </div>
             <div class="modal-body">
@@ -424,9 +428,9 @@
 
     <!-- Address Management Modal -->
     <div class="modal-overlay" id="addressModal" onclick="closeAddressModal()">
-        <div class="modal-content" onclick="arguments[0].stopPropagation()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
-                <h2>Manage Addresses</h2>
+                <h2 id="addressModalTitle">Manage Addresses</h2>
                 <button class="close-btn" onclick="closeAddressModal()">�</button>
             </div>
             <div class="modal-body">
@@ -442,9 +446,9 @@
 
     <!-- Delete Account Modal -->
     <div class="modal-overlay" id="deleteAccountModal" onclick="closeDeleteAccountModal()">
-        <div class="modal-content delete-account-modal" onclick="arguments[0].stopPropagation()">
+        <div class="modal-content delete-account-modal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
-                <h2>Delete Account</h2>
+                <h2 id="deleteAccountModalTitle">Delete Account</h2>
                 <button class="close-btn" onclick="closeDeleteAccountModal()">×</button>
             </div>
             <div class="modal-body">
@@ -1683,7 +1687,7 @@
                     ordersSection.id = 'ordersSection';
                     ordersSection.className = 'dashboard-section';
                     ordersSection.innerHTML = `
-                        <div class="section-header">
+                        <div class="section-header" role="button" tabindex="0">
                             <h2>Orders</h2>
                         </div>
                         <div class="orders-list" id="recentOrders">
@@ -2350,6 +2354,8 @@
         }
     </style>
 
+    </main>
+
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
@@ -2381,5 +2387,6 @@
         </div>
     </footer>
     <script src="~/js/password-toggle.js"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>

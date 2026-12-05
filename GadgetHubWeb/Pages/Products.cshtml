@@ -24,15 +24,17 @@
     <!-- Auth Script -->
     <script src="/api-config.js"></script>
     <script src="~/js/auth.js"></script>
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
         <!-- Header / Navbar -->
         <header class="header">
             <div class="logo">
                 <img src="~/assets/logo.png" alt="GadgetHub Logo" />
                 <span>GadgetHub</span>
             </div>
-            <button class="hamburger" id="hamburger">
+            <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -42,11 +44,11 @@
                 <a href="/Products">Products</a>
                 <a href="/About">About Us</a>
                 <a href="/Contact">Contact</a>
-            <a href="/Cart" class="cart-link">
+            <a href="/Cart" class="cart-link" aria-label="Cart">
                 <i class="fas fa-shopping-cart" style="font-size: 24px; color: #1a1a1a;"></i>
                 <span class="cart-count" id="cartCount" style="display: none;">0</span>
             </a>
-            <a href="/Login" class="login-link" id="loginLink">
+            <a href="/Login" class="login-link" aria-label="Account" id="loginLink">
                 <i class="fas fa-user-circle" style="font-size: 24px; color: #1a1a1a;"></i>
             </a>
             
@@ -66,6 +68,8 @@
             </nav>
         </header>
 
+    <main id="main" tabindex="-1">
+
     <!-- Products Page Content -->
     <section class="products-page">
         <div class="container">
@@ -77,11 +81,11 @@
                         <p class="products-subtitle">The best way to buy the products you love.</p>
                     </div>
                     <div class="search-section">
-                        <div class="search-toggle" onclick="toggleSearch()">
+                        <div class="search-toggle" role="button" tabindex="0" onclick="toggleSearch()">
                             <i class="fas fa-search"></i>
                         </div>
                         <div class="search-input-container" id="searchInputContainer" style="display: none;">
-                            <input type="text" id="searchInput" placeholder="Search Apple products..." onblur="hideSearch()">
+                            <input type="text" id="searchInput" aria-label="Search products" placeholder="Search Apple products..." onblur="hideSearch()">
                         </div>
                     </div>
                 </div>
@@ -90,7 +94,7 @@
             <!-- Category Images Section -->
             <div class="category-section">
                 <div class="category-grid">
-                    <div class="category-item active" data-category="all" onclick="filterByCategory('all')">
+                    <div class="category-item active" role="button" tabindex="0" data-category="all" onclick="filterByCategory('all')">
                         <div class="category-image">
                             <img src="/assets/categories/all.png" alt="All" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -100,7 +104,7 @@
                         <span class="category-label">All</span>
                     </div>
                     
-                    <div class="category-item" data-category="iPhone" onclick="filterByCategory('iPhone')">
+                    <div class="category-item" role="button" tabindex="0" data-category="iPhone" onclick="filterByCategory('iPhone')">
                         <div class="category-image">
                             <img src="/assets/categories/iphone.png" alt="iPhone" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -110,7 +114,7 @@
                         <span class="category-label">iPhone</span>
                     </div>
                     
-                    <div class="category-item" data-category="Mac" onclick="filterByCategory('Mac')">
+                    <div class="category-item" role="button" tabindex="0" data-category="Mac" onclick="filterByCategory('Mac')">
                         <div class="category-image">
                             <img src="/assets/categories/mac.png" alt="Mac" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -120,7 +124,7 @@
                         <span class="category-label">Mac</span>
                     </div>
                     
-                    <div class="category-item" data-category="iPad" onclick="filterByCategory('iPad')">
+                    <div class="category-item" role="button" tabindex="0" data-category="iPad" onclick="filterByCategory('iPad')">
                         <div class="category-image">
                             <img src="/assets/categories/ipad.png" alt="iPad" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -130,7 +134,7 @@
                         <span class="category-label">iPad</span>
                     </div>
                     
-                    <div class="category-item" data-category="Apple Watch" onclick="filterByCategory('Apple Watch')">
+                    <div class="category-item" role="button" tabindex="0" data-category="Apple Watch" onclick="filterByCategory('Apple Watch')">
                         <div class="category-image">
                             <img src="/assets/categories/apple-watch.png" alt="Apple Watch" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -140,7 +144,7 @@
                         <span class="category-label">Apple Watch</span>
                     </div>
                     
-                    <div class="category-item" data-category="AirPods" onclick="filterByCategory('AirPods')">
+                    <div class="category-item" role="button" tabindex="0" data-category="AirPods" onclick="filterByCategory('AirPods')">
                         <div class="category-image">
                             <img src="/assets/categories/airpods.png" alt="AirPods" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -150,7 +154,7 @@
                         <span class="category-label">AirPods</span>
                     </div>
                     
-                    <div class="category-item" data-category="Apple TV" onclick="filterByCategory('Apple TV')">
+                    <div class="category-item" role="button" tabindex="0" data-category="Apple TV" onclick="filterByCategory('Apple TV')">
                         <div class="category-image">
                             <img src="/assets/categories/apple-tv.png" alt="Apple TV" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -160,7 +164,7 @@
                         <span class="category-label">Apple TV</span>
                     </div>
                     
-                    <div class="category-item" data-category="Accessories" onclick="filterByCategory('Accessories')">
+                    <div class="category-item" role="button" tabindex="0" data-category="Accessories" onclick="filterByCategory('Accessories')">
                         <div class="category-image">
                             <img src="/assets/categories/accessories.png" alt="Accessories" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
@@ -175,12 +179,14 @@
             <!-- Products Grid -->
             <div class="products-grid" id="productsGrid">
                 <!-- Products will be loaded here via JavaScript -->
-                <div class="loading-placeholder">
+                <div class="loading-placeholder" role="status">
                     <p>Loading products...</p>
                 </div>
             </div>
         </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
@@ -257,6 +263,7 @@
                          data-product-id="${product.productId}"
                          data-stock="${product.stock}"
                          data-delivery-time="${product.deliveryTime}"
+                         role="link" tabindex="0" aria-label="${product.name}"
                          onclick="goToProductDetails(${product.productId})">
                         <div class="product-image">
                             <img src="${product.imageUrl}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -589,5 +596,6 @@
             updateProfileIcon();
         });
     </script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>
