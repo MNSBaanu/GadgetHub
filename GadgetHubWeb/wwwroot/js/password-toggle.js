@@ -4,6 +4,8 @@ document.querySelectorAll('input[type="password"]').forEach(function (input) {
     input.parentNode.insertBefore(wrapper, input);
     wrapper.appendChild(input);
     input.style.paddingRight = '2.75rem';
+    input.style.width = '100%';
+    input.style.boxSizing = 'border-box';
 
     var button = document.createElement('button');
     button.type = 'button';
