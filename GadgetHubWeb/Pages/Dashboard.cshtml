@@ -135,19 +135,19 @@
 
                         <div class="stats-row">
                             <div class="stat-box">
-                                <div class="stat-amount" id="totalOrders">0</div>
+                                <div class="stat-amount" id="totalOrders">—</div>
                                 <div class="stat-text">Total Orders</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-amount" id="totalSpent">LKR 0</div>
+                                <div class="stat-amount" id="totalSpent">—</div>
                                 <div class="stat-text">Total Spent</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-amount" id="loyaltyPoints">0</div>
+                                <div class="stat-amount" id="loyaltyPoints">—</div>
                                 <div class="stat-text">Loyalty Points</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-amount" id="activeOrders">0</div>
+                                <div class="stat-amount" id="activeOrders">—</div>
                                 <div class="stat-text">Active Orders</div>
                             </div>
                         </div>
@@ -693,7 +693,7 @@
 
 
                         const activeOrders = orders.filter(order =>
-                            ['pending', 'processing', 'shipped'].includes(order.status)
+                            !['delivered', 'cancelled', 'failed', 'error'].includes(String(order.status || '').toLowerCase())
                         ).length;
 
                         const loyaltyPoints = Math.floor(totalSpent / 1000); // 1 point per LKR 1000 spent
@@ -719,7 +719,7 @@
                         return sum + amount;
                     }, 0);
                     const activeOrders = orderHistory.filter(order =>
-                        ['pending', 'processing', 'shipped'].includes(order.status)
+                        !['delivered', 'cancelled', 'failed', 'error'].includes(String(order.status || '').toLowerCase())
                     ).length;
                     const loyaltyPoints = Math.floor(totalSpent / 1000);
 
