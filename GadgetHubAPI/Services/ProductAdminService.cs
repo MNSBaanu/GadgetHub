@@ -37,6 +37,7 @@ namespace GadgetHubAPI.Services
                 Name = p.Name,
                 Description = p.Description,
                 Category = p.Category,
+                Specifications = p.Specifications,
                 PinnedDistributor = selections.GetValueOrDefault(p.Id)?.PinnedDistributor,
                 IsHidden = selections.GetValueOrDefault(p.Id)?.IsHidden ?? false,
                 Offers = Distributors.Select((name, i) =>
@@ -74,6 +75,7 @@ namespace GadgetHubAPI.Services
                 Name = dto.Name.Trim(),
                 Description = dto.Description.Trim(),
                 Category = dto.Category.Trim(),
+                Specifications = string.IsNullOrWhiteSpace(dto.Specifications) ? null : dto.Specifications.Trim(),
                 CreatedDate = now,
                 UpdatedDate = now
             };
@@ -92,6 +94,7 @@ namespace GadgetHubAPI.Services
             product.Name = dto.Name.Trim();
             product.Description = dto.Description.Trim();
             product.Category = dto.Category.Trim();
+            product.Specifications = string.IsNullOrWhiteSpace(dto.Specifications) ? null : dto.Specifications.Trim();
             product.UpdatedDate = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 

@@ -176,6 +176,38 @@ body {
 }
 
 /* Search Section - Inline with Title */
+.products-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+}
+
+.products-count {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.sort-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.sort-label select {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
 .search-section {
     display: flex;
     align-items: center;

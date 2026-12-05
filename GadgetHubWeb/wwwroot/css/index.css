@@ -1129,3 +1129,141 @@ body {
         max-width: 100%;
     }
 }
+
+.top-picks,
+.vendor-network {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+}
+
+.top-picks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1.5rem;
+}
+
+.top-picks h2,
+.vendor-network h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.top-picks-link {
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.top-picks-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.top-pick-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    color: #1a1a1a;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.top-pick-card:hover,
+.top-pick-card:focus-visible {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.top-pick-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+}
+
+.top-pick-category {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+}
+
+.top-pick-name {
+    font-weight: 600;
+}
+
+.top-pick-price {
+    font-weight: 700;
+}
+
+.top-picks-empty {
+    color: #6b7280;
+}
+
+.vendor-network {
+    text-align: center;
+}
+
+.vendor-intro {
+    color: #4b5563;
+    max-width: 640px;
+    margin: 0.75rem auto 2rem;
+}
+
+.vendor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.vendor-card {
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.vendor-card h3 {
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem;
+    color: #1a1a1a;
+}
+
+.vendor-card p {
+    margin: 0;
+    color: #4b5563;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 900px) {
+    .top-picks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vendor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .top-picks,
+    .vendor-network {
+        padding: 2rem 1rem;
+    }
+
+    .top-picks-grid {
+        gap: 0.75rem;
+    }
+
+    .top-pick-card {
+        padding: 0.85rem;
+    }
+}

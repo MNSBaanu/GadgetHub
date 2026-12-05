@@ -520,7 +520,9 @@
                 const orderRequest = {
                     CustomerId: customerId,
                     OrderItems: orderItems,
-                    ShippingAddress: order.customerInfo.address,
+                    ShippingAddress: [order.customerInfo.address, order.customerInfo.city, order.customerInfo.country]
+                        .map(part => (part || '').trim()).filter(Boolean).join(', '),
+                    ShippingPhone: (order.customerInfo.phone || '').trim(),
                     Notes: `Payment Method: ${order.paymentMethod}`
                 };
 

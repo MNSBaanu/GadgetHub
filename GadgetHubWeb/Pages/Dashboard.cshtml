@@ -180,6 +180,16 @@
                             <h2>Recent Orders</h2>
                             <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
+                        <div class="orders-filter-bar">
+                            <label for="orderStatusFilter">Show</label>
+                            <select id="orderStatusFilter" class="admin-select" onchange="applyOrderFilter()">
+                                <option value="all">All orders</option>
+                                <option value="active">In progress</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <span id="orderFilterCount" class="form-hint" aria-live="polite"></span>
+                        </div>
                         <div class="orders-list" id="recentOrders">
                             <div class="no-orders">
                                 <p>No orders yet. <a href="/Products">Start shopping!</a></p>
@@ -984,6 +994,39 @@
             }
         }
 
+        function orderStatusGroup(status) {
+            const s = String(status || '').toLowerCase();
+            if (s === 'delivered') return 'delivered';
+            if (s === 'cancelled' || s === 'failed') return 'cancelled';
+            return 'active';
+        }
+
+        function applyOrderFilter() {
+            const filter = document.getElementById('orderStatusFilter')?.value || 'all';
+            const container = document.getElementById('recentOrders');
+            if (!container) return;
+            const items = Array.from(container.querySelectorAll('.order-item'));
+            let shown = 0;
+            items.forEach(item => {
+                const match = filter === 'all' || orderStatusGroup(item.dataset.status) === filter;
+                item.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            let empty = container.querySelector('.orders-filter-empty');
+            if (items.length > 0 && shown === 0) {
+                if (!empty) {
+                    empty = document.createElement('p');
+                    empty.className = 'orders-filter-empty';
+                    container.appendChild(empty);
+                }
+                empty.textContent = 'No orders match this filter.';
+            } else if (empty) {
+                empty.remove();
+            }
+            const count = document.getElementById('orderFilterCount');
+            if (count) count.textContent = items.length ? `${shown} of ${items.length} orders` : '';
+        }
+
         async function loadAllOrders() {
             console.log('🚀 loadAllOrders() function called');
             const allOrdersContainer = document.getElementById('recentOrders');
@@ -1092,6 +1135,7 @@
                         console.log('Container is visible:', allOrdersContainer.offsetWidth > 0 && allOrdersContainer.offsetHeight > 0);
                         
                         console.log('Orders loaded successfully');
+                        applyOrderFilter();
                     } else {
                         allOrdersContainer.innerHTML = `
                             <div class="no-orders">

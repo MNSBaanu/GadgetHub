@@ -1001,3 +1001,48 @@ body {
         height: 20px;
     }
 }
+
+.product-specs {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.product-specs h2 {
+    font-size: 1.2rem;
+    margin: 0 0 1rem;
+}
+
+.specs-list {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) 1fr;
+    gap: 0.6rem 1.5rem;
+    margin: 0;
+}
+
+.specs-list dt {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.specs-list dd {
+    margin: 0;
+    color: #4b5563;
+}
+
+.specs-empty {
+    margin: 0;
+    color: #6b7280;
+}
+
+@media (max-width: 480px) {
+    .specs-list {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+
+    .specs-list dd {
+        margin-bottom: 0.6rem;
+    }
+}

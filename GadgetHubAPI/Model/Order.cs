@@ -29,6 +29,12 @@ namespace GadgetHubAPI.Model
         public string? Notes { get; set; }
 
         public bool IsDeleted { get; set; }
+
+        [MaxLength(500)]
+        public string? ShippingAddress { get; set; }
+
+        [MaxLength(30)]
+        public string? ShippingPhone { get; set; }
         
         // Navigation properties
         public Customer? Customer { get; set; }

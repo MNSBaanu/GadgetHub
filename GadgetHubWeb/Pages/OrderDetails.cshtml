@@ -56,6 +56,11 @@
                     <dl class="od-details" id="odDetails"></dl>
                 </section>
 
+                <section class="od-card" aria-labelledby="deliveryTitle">
+                    <h2 id="deliveryTitle">Delivery information</h2>
+                    <dl class="od-details" id="odDelivery"></dl>
+                </section>
+
                 <section class="od-card" id="odFulfilment" aria-labelledby="fulfilmentTitle" hidden>
                     <h2 id="fulfilmentTitle">Fulfilled by</h2>
                     <ul class="od-list" id="odDistributors"></ul>
@@ -148,6 +153,12 @@
             ];
             if (isAdmin && order.notes) rows.push(['Notes', order.notes]);
             document.getElementById('odDetails').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeText(v)}</dd>`).join('');
+            document.getElementById('odDelivery').innerHTML = [
+                ['Deliver to', order.customerName],
+                ['Address', order.shippingAddress || 'Not provided'],
+                ['Phone', order.shippingPhone || 'Not provided'],
+                ['Email', order.customerEmail || 'Not provided']
+            ].map(([k, v]) => `<dt>${k}</dt><dd>${escapeText(v)}</dd>`).join('');
 
             renderActions();
         }

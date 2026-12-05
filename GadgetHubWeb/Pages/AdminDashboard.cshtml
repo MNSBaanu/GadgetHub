@@ -1201,6 +1201,11 @@
                         <label for="productDescription">Description</label>
                         <textarea id="productDescription" class="admin-textarea" maxlength="1000" rows="3" required>${escapeText(product ? product.description : '')}</textarea>
                     </div>
+                    <div class="form-group">
+                        <label for="productSpecifications">Specifications</label>
+                        <textarea id="productSpecifications" class="admin-textarea" maxlength="2000" rows="4" placeholder="Display: 6.1-inch OLED&#10;Storage: 128GB" aria-describedby="productSpecsHint">${escapeText(product ? product.specifications || '' : '')}</textarea>
+                        <p class="form-hint" id="productSpecsHint">One per line as Name: Value. Leave empty to show "available soon".</p>
+                    </div>
                     <p class="form-hint">The shop shows each distributor's price plus the 20% GadgetHub margin.</p>
                     ${offerRows}
                     <p class="form-message" id="adminFormMessage" role="alert"></p>
@@ -1231,6 +1236,7 @@
                     name: document.getElementById('productName').value,
                     category: document.getElementById('productCategory').value,
                     description: document.getElementById('productDescription').value,
+                    specifications: document.getElementById('productSpecifications').value,
                     offers: DISTRIBUTORS.map(d => ({
                         distributor: d,
                         stocked: document.querySelector(`.offer-stocked[data-distributor="${d}"]`).checked,

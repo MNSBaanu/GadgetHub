@@ -17,6 +17,9 @@ namespace GadgetHubAPI.Model
         
         [Required]
         public string Category { get; set; } = string.Empty;
+
+        [MaxLength(2000)]
+        public string? Specifications { get; set; }
               
         public DateTime CreatedDate { get; set; }
         

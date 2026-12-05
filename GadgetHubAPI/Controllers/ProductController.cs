@@ -3,6 +3,7 @@ using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Security;
 using GadgetHubAPI.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -91,7 +92,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<ProductComparisonDTO>> GetProductById(int id)
+        public async Task<ActionResult<ProductComparisonDTO>> GetProductById(int id, [FromServices] GadgetHubDBContext context)
         {
             try
             {
@@ -106,6 +107,10 @@ namespace GadgetHubAPI.Controllers
                 }
                 
                 _logger.LogInformation($"Found product: {product.Name}");
+                product.Specifications = await context.Products.AsNoTracking()
+                    .Where(p => p.Id == id)
+                    .Select(p => p.Specifications)
+                    .FirstOrDefaultAsync();
                 
                 return Ok(product);
             }
@@ -179,6 +184,31 @@ namespace GadgetHubAPI.Controllers
             }
             await selections.SetAsync(id, request.PinnedDistributor, request.IsHidden);
             return Ok(new { id, request.PinnedDistributor, request.IsHidden });
+        }
+
+        [HttpGet("top-picks")]
+        public async Task<ActionResult<List<ProductComparisonDTO>>> GetTopPicks([FromServices] GadgetHubDBContext context, [FromQuery] int count = 4)
+        {
+            count = Math.Clamp(count, 1, 12);
+            var catalog = await _productService.GetBestProductsByCategory("all");
+            var bestSellers = await context.OrderItems.AsNoTracking()
+                .Where(i => i.Order!.Status != "Cancelled")
+                .GroupBy(i => i.ProductId)
+                .Select(g => new { ProductId = g.Key, Units = g.Sum(i => i.Quantity) })
+                .OrderByDescending(g => g.Units)
+                .Select(g => g.ProductId)
+                .Take(50)
+                .ToListAsync();
+
+            var picks = bestSellers
+                .Select(id => catalog.FirstOrDefault(p => p.ProductId == id && p.Stock > 0))
+                .Where(p => p != null)
+                .Select(p => p!)
+                .ToList();
+            picks.AddRange(catalog
+                .Where(p => p.Stock > 0 && picks.All(x => x.ProductId != p.ProductId))
+                .OrderByDescending(p => p.Score));
+            return Ok(picks.Take(count).ToList());
         }
 
         [HttpGet("categories")]

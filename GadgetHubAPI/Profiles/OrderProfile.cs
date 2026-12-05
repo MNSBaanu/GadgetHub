@@ -30,6 +30,10 @@ namespace GadgetHubAPI.Profiles
             CreateMap<Order, OrderReadDTO>()
                 .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src => 
                     src.Customer != null ? $"{src.Customer.FirstName} {src.Customer.LastName}" : ""))
+                .ForMember(dest => dest.CustomerEmail, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.Email : ""))
+                .ForMember(dest => dest.ShippingAddress, opt => opt.MapFrom(src => src.ShippingAddress ??
+                    (src.Customer != null ? string.Join(", ", new[] { src.Customer.Address, src.Customer.City, src.Customer.Country }.Where(p => !string.IsNullOrWhiteSpace(p))) : null)))
+                .ForMember(dest => dest.ShippingPhone, opt => opt.MapFrom(src => src.ShippingPhone ?? (src.Customer != null ? src.Customer.Phone : null)))
                 .ForMember(dest => dest.OrderItems, opt => opt.MapFrom(src => src.OrderItems));
 
             CreateMap<OrderItem, OrderItemReadDTO>()

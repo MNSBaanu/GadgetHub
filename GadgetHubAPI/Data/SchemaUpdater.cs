@@ -37,7 +37,13 @@ CREATE TABLE [ProductSelections] (
     [UpdatedAt] datetime2 NOT NULL
 );
 IF COL_LENGTH(N'Orders', N'IsDeleted') IS NULL
-ALTER TABLE [Orders] ADD [IsDeleted] bit NOT NULL CONSTRAINT [DF_Orders_IsDeleted] DEFAULT 0;";
+ALTER TABLE [Orders] ADD [IsDeleted] bit NOT NULL CONSTRAINT [DF_Orders_IsDeleted] DEFAULT 0;
+IF COL_LENGTH(N'Orders', N'ShippingAddress') IS NULL
+ALTER TABLE [Orders] ADD [ShippingAddress] nvarchar(500) NULL;
+IF COL_LENGTH(N'Orders', N'ShippingPhone') IS NULL
+ALTER TABLE [Orders] ADD [ShippingPhone] nvarchar(30) NULL;
+IF COL_LENGTH(N'Products', N'Specifications') IS NULL
+ALTER TABLE [Products] ADD [Specifications] nvarchar(2000) NULL;";
 
         public static async Task EnsureAsync(IServiceProvider services)
         {

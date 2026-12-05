@@ -12,6 +12,7 @@ namespace GadgetHubAPI.DTO
         public string DistributorName { get; set; } = string.Empty;
         public int DeliveryTime { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
+        public string? Specifications { get; set; }
         
         // Scoring properties for comparison
         public decimal Score { get; set; }

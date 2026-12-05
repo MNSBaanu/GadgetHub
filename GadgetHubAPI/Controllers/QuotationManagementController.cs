@@ -214,31 +214,7 @@ namespace GadgetHubAPI.Controllers
                 // STEP 3: Place actual orders with confirmed distributors
                 _logger.LogInformation($"🚚 Step 3: Placing orders with confirmed distributors");
                 
-                var confirmedDistributors = new List<string>();
-                foreach (var selectedQuotation in request.SelectedQuotations)
-                {
-                    var quotation = _quotationComparisonRepo.GetQuotationComparisonById(selectedQuotation.QuotationId);
-                    if (quotation != null)
-                    {
-                        _logger.LogInformation($"📦 Processing confirmed quotation with {selectedQuotation.DistributorName} for product {quotation.ProductId}");
-                        
-                        // Place actual order with the distributor
-                        var orderPlaced = await PlaceOrderWithDistributor(order, quotation, selectedQuotation.DistributorName);
-                        
-                        if (orderPlaced)
-                        {
-                            confirmedDistributors.Add(selectedQuotation.DistributorName);
-                            _logger.LogInformation($"✅ Order successfully placed with {selectedQuotation.DistributorName}");
-                        }
-                        else
-                        {
-                            _logger.LogWarning($"⚠️ Failed to place order with {selectedQuotation.DistributorName}");
-                        }
-                        
-                        // Update distributor quotation status to "Confirmed"
-                        await UpdateDistributorQuotationStatus(selectedQuotation.DistributorName, quotation, "Confirmed");
-                    }
-                }
+                var confirmedDistributors = await _orderProcessingService.PlaceSelectedOrdersAsync(orderId, confirmedQuotations);
 
                 // STEP 4: Cancel quotations with other distributors
                 _logger.LogInformation($"❌ Step 4: Cancelling quotations with non-selected distributors");
@@ -793,115 +769,6 @@ namespace GadgetHubAPI.Controllers
         }
 
         private string GetDistributorUrl(string distributorName) => _serviceUrls.GetDistributorUrl(distributorName);
-
-        private async Task<bool> PlaceOrderWithDistributor(Model.Order order, Model.QuotationComparison quotation, string distributorName)
-        {
-            try
-            {
-                _logger.LogInformation($"Placing order {order.OrderNumber} with {distributorName}");
-
-                // Get the product details from the order
-                var orderItem = order.OrderItems.FirstOrDefault(oi => oi.ProductId == quotation.ProductId);
-                if (orderItem == null)
-                {
-                    _logger.LogWarning($"Order item not found for product {quotation.ProductId} in order {order.OrderNumber}");
-                    return false;
-                }
-
-                // Create order request for the distributor
-                var distributorOrder = new DistributorOrderCreateDTO
-                {
-                    OrderNumber = $"{order.OrderNumber}-{distributorName}",
-                    CustomerName = "GadgetHub Customer", // Default customer name
-                    CustomerEmail = "customer@gadgethub.com", // Default email
-                    CustomerPhone = "+94-XXX-XXXXXXX", // Default phone
-                    ShippingAddress = "GadgetHub Default Address", // Default shipping address
-                    TotalAmount = quotation.TotalPrice,
-                    OrderDate = DateTime.UtcNow,
-                    Notes = $"Order from GadgetHub - Original Order: {order.OrderNumber}",
-                    OrderItems = new List<DistributorOrderItemDTO>
-                    {
-                        new DistributorOrderItemDTO
-                        {
-                            ProductId = quotation.ProductId,
-                            Quantity = orderItem.Quantity,
-                            UnitPrice = quotation.UnitPrice,
-                            TotalPrice = quotation.TotalPrice
-                        }
-                    }
-                };
-
-                // Get distributor URL
-                var distributorUrl = GetDistributorUrl(distributorName);
-                var orderEndpoint = $"{distributorUrl}/api/Order";
-
-                _logger.LogInformation($"📡 Sending order to {distributorName} at {orderEndpoint}");
-                _logger.LogInformation($"📋 Order details: OrderNumber={distributorOrder.OrderNumber}, TotalAmount={distributorOrder.TotalAmount:C}, Items={distributorOrder.OrderItems.Count}");
-                
-                // Log order items details
-                foreach (var item in distributorOrder.OrderItems)
-                {
-                    _logger.LogInformation($"📦 Order Item: ProductId={item.ProductId}, Quantity={item.Quantity}, UnitPrice={item.UnitPrice:C}, TotalPrice={item.TotalPrice:C}");
-                }
-
-                // Send order to distributor
-                using var httpClient = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient("Distributor");
-                httpClient.Timeout = TimeSpan.FromSeconds(30);
-
-                // Log the full JSON payload being sent
-                var orderJson = System.Text.Json.JsonSerializer.Serialize(distributorOrder, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-                _logger.LogInformation($"📄 JSON payload being sent to {distributorName}: {orderJson}");
-
-                var response = await httpClient.PostAsJsonAsync(orderEndpoint, distributorOrder);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    var responseContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogInformation($"✅ Successfully placed order with {distributorName}");
-                    _logger.LogInformation($"📊 Order created in {distributorName} database: {responseContent}");
-                    _logger.LogInformation($"✅ Order and OrderItems tables updated in {distributorName} database");
-                    
-                    // Parse the order confirmation response to extract order ID and delivery info
-                    try
-                    {
-                        var orderConfirmation = System.Text.Json.JsonSerializer.Deserialize<dynamic>(responseContent);
-                        if (orderConfirmation != null)
-                        {
-                            var orderIdProperty = orderConfirmation.GetProperty("orderId");
-                            var deliveryDaysProperty = orderConfirmation.GetProperty("estimatedDeliveryDays");
-                            var deliveryDateProperty = orderConfirmation.GetProperty("estimatedDeliveryDate");
-                            
-                            var distributorOrderId = orderIdProperty.GetInt32();
-                            var estimatedDeliveryDays = deliveryDaysProperty.GetInt32();
-                            var estimatedDeliveryDate = deliveryDateProperty.GetString();
-                            
-                            _logger.LogInformation($"🎯 {distributorName} Order Confirmed - Order ID: {distributorOrderId}, Delivery: {estimatedDeliveryDate} ({estimatedDeliveryDays} days)");
-                            
-                            // Store the distributor order ID and delivery info in the quotation comparison
-                            quotation.Notes += $" | ✅ {distributorName} Order ID: {distributorOrderId}, Delivery: {estimatedDeliveryDate}";
-                            _quotationComparisonRepo.UpdateQuotationComparison(quotation);
-                        }
-                    }
-                    catch (Exception parseEx)
-                    {
-                        _logger.LogWarning(parseEx, $"⚠️ Could not parse order confirmation from {distributorName}");
-                    }
-                    
-                    return true;
-                }
-                else
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"⚠️ Failed to place order with {distributorName}: {response.StatusCode} - {errorContent}");
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"❌ Error placing order with {distributorName} for order {order.OrderNumber}");
-                return false;
-            }
-        }
     }
 
     public class QuotationManagementDTO
@@ -990,27 +857,5 @@ namespace GadgetHubAPI.Controllers
         public decimal TotalPrice { get; set; }
         public int EstimatedDeliveryDays { get; set; }
         public string Notes { get; set; } = string.Empty;
-    }
-
-    // Order creation DTOs for distributor APIs
-    public class DistributorOrderCreateDTO
-    {
-        public string OrderNumber { get; set; } = string.Empty;
-        public string CustomerName { get; set; } = string.Empty;
-        public string CustomerEmail { get; set; } = string.Empty;
-        public string CustomerPhone { get; set; } = string.Empty;
-        public string ShippingAddress { get; set; } = string.Empty;
-        public decimal TotalAmount { get; set; }
-        public DateTime OrderDate { get; set; }
-        public string? Notes { get; set; }
-        public List<DistributorOrderItemDTO> OrderItems { get; set; } = new List<DistributorOrderItemDTO>();
-    }
-
-    public class DistributorOrderItemDTO
-    {
-        public int ProductId { get; set; }
-        public int Quantity { get; set; }
-        public decimal UnitPrice { get; set; }
-        public decimal TotalPrice { get; set; }
     }
 }

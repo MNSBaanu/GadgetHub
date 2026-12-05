@@ -25,7 +25,11 @@ Run all five services (see [SETUP.md](SETUP.md)), then work through each flow.
 ### Customer
 
 - [ ] Register at `/Register`, then log in at `/Login`.
-- [ ] On `/Products`, type in the search box. Results come from `/api/Product/search` and update as you type. Category tiles still filter.
+- [ ] On `/Products`, type in the search box. Results come from `/api/Product/search` and update as you type. Category tiles still filter. The sort dropdown reorders results and the count updates.
+- [ ] The home page shows **Top Picks** (best sellers, filled with in-stock products) and the **Our Vendor Network** section.
+- [ ] A product page shows its **Specifications**, or "Specifications will be available soon" when none are set.
+- [ ] At checkout, enter a different address and phone. The order details page shows them under **Delivery information**, and so does the distributor's order.
+- [ ] On the dashboard, the **My Orders** status filter shows only active, delivered or cancelled orders.
 - [ ] Add items to the cart, then log in from another browser. The same cart appears there (server-side cart).
 - [ ] Remove an item in one browser and reload the other. The item is gone there too.
 - [ ] At checkout, the order summary shows an estimated delivery date range and the delivery days for each item.
@@ -43,6 +47,7 @@ Run all five services (see [SETUP.md](SETUP.md)), then work through each flow.
 - [ ] Products: untick **Visible**. The product disappears from the shop, search and product pages, and can't be ordered.
 - [ ] Orders: **View Details** opens the order page, with the distributors fulfilling each item. Change the status there or from the list.
 - [ ] Orders: **Delete** appears only for cancelled, delivered or failed orders. A deleted order disappears from all lists and stats.
+- [ ] Products: add or edit a product's **Specifications** (one `Name: Value` per line). They appear on the product page.
 - [ ] Customers: view a customer, and edit or deactivate them.
 - [ ] Customers: **Delete** erases their personal details and login, and removes them from the list. Their past orders are kept.
 - [ ] Enquiries: filter by status, open an enquiry and reply. The reply appears for the customer on `/Contact`.
@@ -62,6 +67,7 @@ Swagger is enabled in Development for each API (`/swagger`). Useful endpoints:
 | Endpoint | Auth |
 | --- | --- |
 | `GET /api/Product/search?q=iphone&category=all&sort=price-asc` | none |
+| `GET /api/Product/top-picks?count=4` | none |
 | `POST /api/Enquiry` | none (5 per email per hour) |
 | `GET/PUT /api/Cart` | customer (`X-Session-Id`) |
 | `POST /api/Order/{id}/cancel` | customer |

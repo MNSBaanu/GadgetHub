@@ -13,7 +13,7 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" />
 
     <!-- CSS -->
-    <link rel="stylesheet" href="~/css/products.css" />
+    <link rel="stylesheet" href="~/css/products.css" asp-append-version="true" />
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
@@ -178,6 +178,18 @@
                        </div>
             </div>
 
+            <div class="products-toolbar">
+                <p class="products-count" id="productsCount" aria-live="polite"></p>
+                <label class="sort-label" for="sortSelect">Sort by
+                    <select id="sortSelect" onchange="loadProducts(currentCategory)">
+                        <option value="relevance">Featured</option>
+                        <option value="price-asc">Price: low to high</option>
+                        <option value="price-desc">Price: high to low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </label>
+            </div>
+
             <!-- Products Grid -->
             <div class="products-grid" id="productsGrid">
                 <!-- Products will be loaded here via JavaScript -->
@@ -242,13 +254,14 @@
             const term = document.getElementById('searchInput').value.trim();
             const requestId = ++searchRequest;
             try {
-                const params = new URLSearchParams({ category });
+                const params = new URLSearchParams({ category, sort: document.getElementById('sortSelect').value });
                 if (term) params.set('q', term);
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/product/search?${params}`);
                 if (requestId !== searchRequest) return;
                 
                 if (response.ok) {
                     const bestProducts = await response.json();
+                    document.getElementById('productsCount').textContent = `${bestProducts.length} product${bestProducts.length === 1 ? '' : 's'}`;
                     displayProducts(bestProducts);
                 } else {
                     console.error('Failed to fetch products from GadgetHub API');

@@ -420,8 +420,8 @@ namespace GadgetHubAPI.Services
                     OrderNumber = order.OrderNumber,
                     CustomerName = order.Customer != null ? $"{order.Customer.FirstName} {order.Customer.LastName}" : "",
                     CustomerEmail = order.Customer?.Email ?? "",
-                    CustomerPhone = order.Customer?.Phone ?? "",
-                    ShippingAddress = order.Customer?.Address ?? "",
+                    CustomerPhone = order.ShippingPhone ?? order.Customer?.Phone ?? "",
+                    ShippingAddress = order.ShippingAddress ?? order.Customer?.Address ?? "",
                     TotalAmount = quotations.Sum(q => q.TotalPrice),
                     OrderDate = order.OrderDate,
                     Notes = $"Order from GadgetHub - {order.OrderNumber}",
@@ -509,6 +509,19 @@ namespace GadgetHubAPI.Services
                 // CRITICAL FIX: Update quotation status in distributor database
                 await UpdateDistributorQuotationStatus(distributorName, quotations, "Error");
             }
+        }
+
+        public async Task<List<string>> PlaceSelectedOrdersAsync(int orderId, List<Model.QuotationComparison> selected)
+        {
+            var order = _orderRepo.GetOrderById(orderId) ?? throw new InvalidOperationException($"Order {orderId} not found");
+            var placed = new List<string>();
+            foreach (var group in selected.GroupBy(q => q.DistributorName))
+            {
+                var quotations = group.ToList();
+                await PlaceOrderWithDistributor(group.Key, quotations, order);
+                if (quotations.All(q => q.Status == "Confirmed")) placed.Add(group.Key);
+            }
+            return placed;
         }
 
         private string GetDistributorUrl(string distributorName) => _serviceUrls.GetDistributorUrl(distributorName);

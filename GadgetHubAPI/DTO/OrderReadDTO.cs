@@ -12,6 +12,9 @@ namespace GadgetHubAPI.DTO
         public DateTime? ShippedDate { get; set; }
         public DateTime? DeliveredDate { get; set; }
         public string? Notes { get; set; }
+        public string CustomerEmail { get; set; } = string.Empty;
+        public string? ShippingAddress { get; set; }
+        public string? ShippingPhone { get; set; }
         public List<OrderItemReadDTO> OrderItems { get; set; } = new List<OrderItemReadDTO>();
     }
     

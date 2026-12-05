@@ -3559,3 +3559,16 @@ body {
 .enquiry-message {
     white-space: pre-wrap;
 }
+
+.orders-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-weight: 600;
+}
+
+.orders-filter-empty {
+    color: #6b7280;
+    padding: 1rem 0;
+}

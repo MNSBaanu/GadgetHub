@@ -17,6 +17,7 @@ namespace GadgetHubAPI.DTO
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
+        public string? Specifications { get; set; }
         public string? PinnedDistributor { get; set; }
         public bool IsHidden { get; set; }
         public List<DistributorOfferDTO> Offers { get; set; } = new();
@@ -41,6 +42,9 @@ namespace GadgetHubAPI.DTO
         [Required]
         [MaxLength(100)]
         public string Category { get; set; } = string.Empty;
+
+        [MaxLength(2000)]
+        public string? Specifications { get; set; }
 
         public List<DistributorOfferDTO> Offers { get; set; } = new();
     }

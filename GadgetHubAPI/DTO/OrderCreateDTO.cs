@@ -11,6 +11,12 @@ namespace GadgetHubAPI.DTO
         public List<OrderItemDTO> OrderItems { get; set; } = new List<OrderItemDTO>();
         
         public string? Notes { get; set; }
+
+        [MaxLength(500)]
+        public string? ShippingAddress { get; set; }
+
+        [MaxLength(30)]
+        public string? ShippingPhone { get; set; }
     }
     
     

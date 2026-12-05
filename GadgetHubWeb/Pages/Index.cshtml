@@ -13,7 +13,7 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" />
 
     <!-- CSS -->
-    <link rel="stylesheet" href="~/css/index.css" />
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
@@ -91,6 +91,37 @@
             </div>
             
             <div class="apple-product-card" style="background-image: url('/assets/products/ad4.jpg');">
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Picks -->
+    <section class="top-picks" aria-labelledby="topPicksTitle">
+        <div class="top-picks-header">
+            <h2 id="topPicksTitle">Top Picks</h2>
+            <a href="/Products" class="top-picks-link">Shop all</a>
+        </div>
+        <div class="top-picks-grid" id="topPicks">
+            <p class="top-picks-empty">Loading popular products…</p>
+        </div>
+    </section>
+
+    <!-- Vendor Network -->
+    <section class="vendor-network" aria-labelledby="vendorTitle">
+        <h2 id="vendorTitle">Our Vendor Network</h2>
+        <p class="vendor-intro">We compare prices and stock from three trusted distributors on every order, so you always get the best offer.</p>
+        <div class="vendor-grid">
+            <div class="vendor-card">
+                <h3>ElectroCom</h3>
+                <p>Fast delivery, with orders dispatched within 2 days.</p>
+            </div>
+            <div class="vendor-card">
+                <h3>TechWorld</h3>
+                <p>Premium quality, with next-day dispatch on in-stock items.</p>
+            </div>
+            <div class="vendor-card">
+                <h3>GadgetCentral</h3>
+                <p>Best value for money across the full Apple range.</p>
             </div>
         </div>
     </section>
@@ -295,6 +326,34 @@
             // Update navigation based on login status
             updateNavigation();
         });
+    </script>
+    <script>
+        (async function loadTopPicks() {
+            const grid = document.getElementById('topPicks');
+            const escapeText = value => {
+                const div = document.createElement('div');
+                div.textContent = value == null ? '' : String(value);
+                return div.innerHTML;
+            };
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Product/top-picks?count=4');
+                if (!response.ok) throw new Error(response.status);
+                const products = await response.json();
+                if (products.length === 0) {
+                    grid.closest('.top-picks').hidden = true;
+                    return;
+                }
+                grid.innerHTML = products.map(p => `
+                    <a class="top-pick-card" href="/ProductDetails?id=${p.productId}">
+                        <img src="${escapeText(p.imageUrl)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                        <span class="top-pick-category">${escapeText(p.category)}</span>
+                        <span class="top-pick-name">${escapeText(p.name)}</span>
+                        <span class="top-pick-price">LKR ${(parseFloat(p.price) || 0).toLocaleString()}</span>
+                    </a>`).join('');
+            } catch (error) {
+                grid.closest('.top-picks').hidden = true;
+            }
+        })();
     </script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>

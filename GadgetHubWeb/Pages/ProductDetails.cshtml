@@ -13,7 +13,7 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" />
 
     <!-- CSS -->
-    <link rel="stylesheet" href="~/css/product-details.css" />
+    <link rel="stylesheet" href="~/css/product-details.css" asp-append-version="true" />
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
@@ -170,6 +170,12 @@
                             </div>
                         </div>
                     </div>
+
+                    <section class="product-specs" aria-labelledby="specsTitle">
+                        <h2 id="specsTitle">Specifications</h2>
+                        <dl id="productSpecs" class="specs-list"></dl>
+                        <p id="productSpecsEmpty" class="specs-empty">Specifications will be available soon.</p>
+                    </section>
 
                     <div class="explore-link">
                         <a href="#" class="explore-further">Explore iPhone 17 further ></a>
@@ -428,11 +434,27 @@
 
             // Update product-specific features
             updateProductFeatures(product);
+            renderSpecifications(product.specifications);
 
             // Set up action buttons
             document.getElementById('buyNowBtn').onclick = function() {
                 buyNow(product.productId, product.distributorName, 1);
             };
+        }
+
+        function renderSpecifications(text) {
+            const list = document.getElementById('productSpecs');
+            const empty = document.getElementById('productSpecsEmpty');
+            list.replaceChildren();
+            (text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach(line => {
+                const index = line.indexOf(':');
+                const term = document.createElement('dt');
+                const detail = document.createElement('dd');
+                term.textContent = index > 0 ? line.slice(0, index).trim() : 'Detail';
+                detail.textContent = index > 0 ? line.slice(index + 1).trim() : line;
+                list.append(term, detail);
+            });
+            empty.hidden = list.children.length > 0;
         }
 
         // Function to update product-specific features
