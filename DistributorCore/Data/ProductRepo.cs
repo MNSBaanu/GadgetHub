@@ -22,6 +22,49 @@ namespace DistributorCore.Data
             return _context.Products.FirstOrDefault(p => p.Id == id);
         }
 
+        public bool UpsertProduct(int id, Product values)
+        {
+            try
+            {
+                var now = DateTime.UtcNow;
+                var existing = _context.Products.FirstOrDefault(p => p.Id == id);
+                if (existing != null)
+                {
+                    existing.Name = values.Name;
+                    existing.Description = values.Description;
+                    existing.Price = values.Price;
+                    existing.Stock = values.Stock;
+                    existing.Category = values.Category;
+                    existing.UpdatedDate = now;
+                    _context.SaveChanges();
+                    return true;
+                }
+
+                values.Id = id;
+                values.CreatedDate = now;
+                values.UpdatedDate = now;
+
+                if (!_context.Database.IsRelational())
+                {
+                    _context.Products.Add(values);
+                    _context.SaveChanges();
+                    return true;
+                }
+
+                using var transaction = _context.Database.BeginTransaction();
+                _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT [Products] ON");
+                _context.Products.Add(values);
+                _context.SaveChanges();
+                _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT [Products] OFF");
+                transaction.Commit();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public bool AddProduct(Product product)
         {
             try

@@ -203,6 +203,10 @@
                     <div class="section-header" role="button" tabindex="0">
                         <h2>Product Management</h2>
                         <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openProductForm()">
+                                <i class="fas fa-plus"></i>
+                                Add Product
+                            </button>
                             <button class="btn btn-primary" onclick="refreshProducts()">
                                 <i class="fas fa-sync-alt"></i>
                                 Refresh
@@ -586,7 +590,7 @@
         function escapeText(value) {
             const div = document.createElement('div');
             div.textContent = value == null ? '' : String(value);
-            return div.innerHTML;
+            return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function renderAdminOverview(orders) {
@@ -735,96 +739,19 @@
 
         // Load products with distributor comparison
         async function loadProducts() {
+            const productsList = document.getElementById('productsList');
+            if (productsList) productsList.innerHTML = '<p class="no-data">Loading products…</p>';
             try {
-                // Loading product comparison from API
-                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Product');
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Product/admin');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                
-                if (data && Array.isArray(data)) {
-                    // Group products by productId to show all distributor options
-                    const productGroups = {};
-                    data.forEach(product => {
-                        if (!productGroups[product.productId]) {
-                            productGroups[product.productId] = [];
-                        }
-                        productGroups[product.productId].push({
-                            id: product.productId,
-                            productId: product.productId,
-                            name: product.name,
-                            price: product.price,
-                            originalPrice: product.originalPrice,
-                            category: product.category || 'Electronics',
-                            brand: product.distributorName || 'GadgetHub',
-                            distributor: product.distributorName || 'Unknown',
-                            score: product.score || 0,
-                            isBest: product.isBestChoice || false,
-                            stock: product.stock || 0,
-                            deliveryTime: product.deliveryTime || 0,
-                            description: product.description || '',
-                            imageUrl: product.imageUrl || '',
-                            whyBest: product.whyBest || ''
-                        });
-                    });
-                    
-                    adminData.products = productGroups;
-                    displayProductComparison(adminData.products);
-                }
+                adminData.products = Array.isArray(data) ? data : [];
+                displayAdminProducts(adminData.products);
             } catch (error) {
-                console.error('Error loading product comparison:', error);
-                // Show demo comparison data instead
-                adminData.products = {
-                    'PROD-001': [
-                        {
-                            id: 1,
-                            productId: 'PROD-001',
-                            name: 'iPhone 15 Pro',
-                            price: 287500,
-                            originalPrice: 250000,
-                            category: 'Electronics',
-                            brand: 'Apple',
-                            distributor: 'ElectroCom',
-                            score: 85.5,
-                            isBest: true,
-                            stock: 15,
-                            deliveryTime: 2,
-                            whyBest: 'Best price and fastest delivery'
-                        },
-                        {
-                            id: 2,
-                            productId: 'PROD-001',
-                            name: 'iPhone 15 Pro',
-                            price: 299000,
-                            originalPrice: 260000,
-                            category: 'Electronics',
-                            brand: 'Apple',
-                            distributor: 'GadgetCentral',
-                            score: 78.2,
-                            isBest: false,
-                            stock: 8,
-                            deliveryTime: 3,
-                            whyBest: ''
-                        },
-                        {
-                            id: 3,
-                            productId: 'PROD-001',
-                            name: 'iPhone 15 Pro',
-                            price: 310500,
-                            originalPrice: 270000,
-                            category: 'Electronics',
-                            brand: 'Apple',
-                            distributor: 'TechWorld',
-                            score: 72.1,
-                            isBest: false,
-                            stock: 5,
-                            deliveryTime: 4,
-                            whyBest: ''
-                        }
-                    ]
-                };
-                displayProductComparison(adminData.products);
+                console.error('Error loading products:', error);
+                if (productsList) productsList.innerHTML = '<p class="no-data">Could not load products. Please refresh.</p>';
             }
         }
-
 
         // Display orders
         function displayOrders(orders) {
@@ -923,69 +850,206 @@
             `).join('');
         }
 
-        // Display product comparison
-        function displayProductComparison(productGroups) {
+        const DISTRIBUTORS = ['ElectroCom', 'TechWorld', 'GadgetCentral'];
+        let productCategories = null;
+
+        function offerCell(offer) {
+            if (!offer || !offer.reachable) return '<span class="offer-muted">Unavailable</span>';
+            if (!offer.stocked) return '<span class="offer-muted">Not stocked</span>';
+            return `${formatLkr(offer.price)}<br><span class="offer-muted">${offer.stock} in stock</span>`;
+        }
+
+        function displayAdminProducts(products) {
             const productsList = document.getElementById('productsList');
             if (!productsList) return;
 
-            if (Object.keys(productGroups).length === 0) {
-                productsList.innerHTML = '<p class="no-data">No products found</p>';
+            if (products.length === 0) {
+                productsList.innerHTML = '<p class="no-data">No products yet. Use Add Product to create one.</p>';
                 return;
             }
 
-            // Display each product group with all distributor options
-            productsList.innerHTML = Object.values(productGroups).map(productGroup => {
-                const firstProduct = productGroup[0];
-                const bestProduct = productGroup.find(p => p.isBest) || productGroup[0];
-                
-                return `
-                    <div class="product-comparison-card">
-                        <div class="product-header">
-                            <h3>${firstProduct.name}</h3>
-                            <div class="product-category">${firstProduct.category} • ${firstProduct.brand}</div>
-                        </div>
-                        
-                        <div class="distributor-comparison">
-                            ${productGroup.map(product => `
-                                <div class="distributor-option ${product.isBest ? 'best-option' : ''}">
-                                    <div class="distributor-header">
-                                        <span class="distributor-name">${product.distributor}</span>
-                                        ${product.isBest ? '<span class="best-badge">⭐ BEST</span>' : ''}
-                                    </div>
-                                    <div class="price-info">
-                                        <div class="current-price">LKR ${product.price.toLocaleString()}</div>
-                                        <div class="original-price">Original: LKR ${product.originalPrice.toLocaleString()}</div>
-                                        <div class="markup">+20% markup</div>
-                                    </div>
-                                    <div class="score-info">
-                                        <div class="score">Score: ${product.score}</div>
-                                        <div class="stock">Stock: ${product.stock}</div>
-                                        <div class="delivery">Delivery: ${product.deliveryTime} days</div>
-                                    </div>
-                                    ${product.whyBest ? `<div class="why-best">Why Best: ${product.whyBest}</div>` : ''}
-                                </div>
-                            `).join('')}
-                        </div>
-                        
-                        <div class="comparison-summary">
-                            <div class="summary-item">
-                                <span class="label">Best Choice:</span>
-                                <span class="value">${bestProduct.distributor} (Score: ${bestProduct.score})</span>
-                            </div>
-                            <div class="summary-item">
-                                <span class="label">Price Range:</span>
-                                <span class="value">LKR ${Math.min(...productGroup.map(p => p.originalPrice)).toLocaleString()} - LKR ${Math.max(...productGroup.map(p => p.originalPrice)).toLocaleString()}</span>
-                            </div>
-                            <div class="summary-item">
-                                <span class="label">Total Options:</span>
-                                <span class="value">${productGroup.length} distributors</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            productsList.innerHTML = `
+                <div class="overview-table-wrap">
+                    <table class="overview-table product-admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Category</th>
+                                ${DISTRIBUTORS.map(d => `<th scope="col">${d}</th>`).join('')}
+                                <th scope="col"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${products.map(p => `
+                                <tr>
+                                    <td><strong>${escapeText(p.name)}</strong><br><span class="offer-muted">#${p.id}</span></td>
+                                    <td>${escapeText(p.category)}</td>
+                                    ${DISTRIBUTORS.map(d => `<td>${offerCell(p.offers.find(o => o.distributor === d))}</td>`).join('')}
+                                    <td class="row-actions">
+                                        <button class="btn btn-sm btn-secondary" onclick="openProductForm(${p.id})" aria-label="Edit ${escapeText(p.name)}">Edit</button>
+                                        <button class="btn btn-sm btn-danger-outline" onclick="confirmDeleteProduct(${p.id})" aria-label="Delete ${escapeText(p.name)}">Delete</button>
+                                    </td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
         }
 
+        async function getProductCategories() {
+            if (productCategories) return productCategories;
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Product/categories');
+                productCategories = response.ok ? await response.json() : [];
+            } catch (error) {
+                productCategories = [];
+            }
+            return productCategories;
+        }
+
+        function syncSummary(results) {
+            const failed = (results || []).filter(r => !r.success);
+            return failed.length === 0 ? '' : 'Saved in GadgetHub, but: ' + failed.map(r => `${r.distributor}: ${r.message}`).join('; ');
+        }
+
+        async function openProductForm(id) {
+            const product = id ? adminData.products.find(p => p.id === id) : null;
+            if (id && !product) return;
+            const categories = await getProductCategories();
+            if (product && !categories.includes(product.category)) categories.push(product.category);
+
+            const offerRows = DISTRIBUTORS.map(d => {
+                const offer = product ? product.offers.find(o => o.distributor === d) : null;
+                const stocked = offer ? offer.stocked : true;
+                return `
+                    <fieldset class="offer-fieldset">
+                        <legend>
+                            <label class="checkbox-inline"><input type="checkbox" class="offer-stocked" data-distributor="${d}"${stocked ? ' checked' : ''}> ${d} stocks this product</label>
+                        </legend>
+                        <div class="offer-inputs">
+                            <div class="form-group">
+                                <label for="price_${d}">Distributor price (LKR)</label>
+                                <input type="number" id="price_${d}" min="0.01" step="0.01" value="${offer && offer.stocked ? offer.price : ''}">
+                            </div>
+                            <div class="form-group">
+                                <label for="stock_${d}">Stock</label>
+                                <input type="number" id="stock_${d}" min="0" step="1" value="${offer && offer.stocked ? offer.stock : ''}">
+                            </div>
+                        </div>
+                    </fieldset>`;
+            }).join('');
+
+            openAdminModal(product ? `Edit ${product.name}` : 'Add Product', `
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productName">Name</label>
+                        <input type="text" id="productName" maxlength="200" value="${escapeText(product ? product.name : '')}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select id="productCategory" class="admin-select" required>
+                            ${categories.map(c => `<option value="${escapeText(c)}"${product && product.category === c ? ' selected' : ''}>${escapeText(c)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Description</label>
+                        <textarea id="productDescription" class="admin-textarea" maxlength="1000" rows="3" required>${escapeText(product ? product.description : '')}</textarea>
+                    </div>
+                    <p class="form-hint">The shop shows each distributor's price plus the 20% GadgetHub margin.</p>
+                    ${offerRows}
+                    <p class="form-message" id="adminFormMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                        <button type="submit" class="btn-save">${product ? 'Save Changes' : 'Add Product'}</button>
+                    </div>
+                </form>`);
+
+            document.querySelectorAll('.offer-stocked').forEach(box => {
+                const toggle = () => {
+                    const d = box.dataset.distributor;
+                    ['price_', 'stock_'].forEach(prefix => {
+                        const input = document.getElementById(prefix + d);
+                        input.disabled = !box.checked;
+                        input.required = box.checked;
+                    });
+                };
+                box.addEventListener('change', toggle);
+                toggle();
+            });
+
+            document.getElementById('productForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const message = document.getElementById('adminFormMessage');
+                const submit = this.querySelector('button[type="submit"]');
+                const body = {
+                    name: document.getElementById('productName').value,
+                    category: document.getElementById('productCategory').value,
+                    description: document.getElementById('productDescription').value,
+                    offers: DISTRIBUTORS.map(d => ({
+                        distributor: d,
+                        stocked: document.querySelector(`.offer-stocked[data-distributor="${d}"]`).checked,
+                        price: parseFloat(document.getElementById('price_' + d).value) || 0,
+                        stock: parseInt(document.getElementById('stock_' + d).value, 10) || 0
+                    }))
+                };
+
+                submit.disabled = true;
+                message.textContent = '';
+                try {
+                    const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Product${product ? '/' + product.id : ''}`, {
+                        method: product ? 'PUT' : 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        message.textContent = data.message || `Save failed (error ${response.status}).`;
+                        return;
+                    }
+                    const warning = syncSummary(data.results);
+                    await loadProducts();
+                    if (warning) {
+                        message.textContent = warning;
+                    } else {
+                        closeAdminModal();
+                    }
+                } catch (error) {
+                    message.textContent = 'Could not reach the server. Please try again.';
+                } finally {
+                    submit.disabled = false;
+                }
+            });
+        }
+
+        function confirmDeleteProduct(id) {
+            const product = adminData.products.find(p => p.id === id);
+            if (!product) return;
+            openAdminModal(`Delete ${product.name}?`, `
+                <p>This removes the product from GadgetHub and from all three distributors. It cannot be undone.</p>
+                <p class="form-message" id="adminFormMessage" role="alert"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                    <button type="button" class="btn-save btn-danger-fill" id="confirmDeleteProductBtn">Delete</button>
+                </div>`);
+            document.getElementById('confirmDeleteProductBtn').addEventListener('click', async function() {
+                const message = document.getElementById('adminFormMessage');
+                this.disabled = true;
+                try {
+                    const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Product/${id}`, { method: 'DELETE' });
+                    const data = await response.json().catch(() => ({}));
+                    if (response.ok) {
+                        closeAdminModal();
+                        await loadProducts();
+                        loadAdminStats();
+                        return;
+                    }
+                    message.textContent = (data.message || `Delete failed (error ${response.status}).`) + (data.results ? ' ' + syncSummary(data.results).replace('Saved in GadgetHub, but: ', '') : '');
+                } catch (error) {
+                    message.textContent = 'Could not reach the server. Please try again.';
+                } finally {
+                    this.disabled = false;
+                }
+            });
+        }
 
         function openOrdersSection() {
             hideAllSections();

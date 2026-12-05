@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -9,11 +10,13 @@ namespace GadgetHubAPI.Controllers
     public class ProductController : ControllerBase
     {
         private readonly ProductService _productService;
+        private readonly ProductAdminService _productAdminService;
         private readonly ILogger<ProductController> _logger;
 
-        public ProductController(ProductService productService, ILogger<ProductController> logger)
+        public ProductController(ProductService productService, ProductAdminService productAdminService, ILogger<ProductController> logger)
         {
             _productService = productService;
+            _productAdminService = productAdminService;
             _logger = logger;
         }
 
@@ -61,6 +64,54 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogError(ex, "Error fetching product by ID");
                 return StatusCode(500, "Internal server error");
             }
+        }
+
+        [HttpGet("admin")]
+        [RequireAdmin]
+        public async Task<ActionResult<List<AdminProductDTO>>> GetAdminProducts()
+        {
+            return Ok(await _productAdminService.GetProductsAsync());
+        }
+
+        [HttpPost]
+        [RequireAdmin]
+        public async Task<IActionResult> CreateProduct([FromBody] AdminProductWriteDTO dto)
+        {
+            var error = ProductAdminService.Validate(dto);
+            if (error != null)
+                return BadRequest(new { message = error });
+
+            var (product, results) = await _productAdminService.CreateAsync(dto);
+            return Ok(new { id = product.Id, results });
+        }
+
+        [HttpPut("{id:int}")]
+        [RequireAdmin]
+        public async Task<IActionResult> UpdateProduct(int id, [FromBody] AdminProductWriteDTO dto)
+        {
+            var error = ProductAdminService.Validate(dto);
+            if (error != null)
+                return BadRequest(new { message = error });
+
+            var (product, results) = await _productAdminService.UpdateAsync(id, dto);
+            if (product == null)
+                return NotFound();
+            return Ok(new { id = product.Id, results });
+        }
+
+        [HttpDelete("{id:int}")]
+        [RequireAdmin]
+        public async Task<IActionResult> DeleteProduct(int id)
+        {
+            if (await _productAdminService.IsInUseAsync(id))
+                return Conflict(new { message = "This product is in existing orders, so it can't be deleted. Untick every distributor to stop selling it instead." });
+
+            var (found, results) = await _productAdminService.DeleteAsync(id);
+            if (!found)
+                return NotFound();
+            if (results.Any(r => !r.Success))
+                return StatusCode(502, new { message = "Some distributors could not remove the product, so it was kept.", results });
+            return Ok(new { results });
         }
 
         [HttpGet("categories")]

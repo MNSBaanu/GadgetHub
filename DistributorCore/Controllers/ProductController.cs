@@ -45,6 +45,15 @@ namespace DistributorCore.Controllers
             return BadRequest();
         }
 
+        [HttpPut("sync/{id:int}")]
+        public ActionResult SyncProduct(int id, ProductWriteDTO productDto)
+        {
+            var values = _mapper.Map<Product>(productDto);
+            if (_productRepo.UpsertProduct(id, values))
+                return Ok();
+            return StatusCode(500);
+        }
+
         [HttpPut("{id}")]
         public ActionResult UpdateProduct(int id, ProductWriteDTO productDto)
         {
