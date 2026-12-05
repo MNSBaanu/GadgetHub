@@ -605,6 +605,24 @@ body {
     margin-top: 0.5rem;
 }
 
+.delivery-estimate {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: #f3f4f6;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.delivery-estimate-title {
+    margin: 0 0 0.4rem;
+}
+
+.delivery-estimate-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: #4b5563;
+}
+
 /* Checkout Form */
 .checkout-form {
     background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);

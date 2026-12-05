@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Security;
+using GadgetHubAPI.Data;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -161,6 +162,23 @@ namespace GadgetHubAPI.Controllers
             if (results.Any(r => !r.Success))
                 return StatusCode(502, new { message = "Some distributors could not remove the product, so it was kept.", results });
             return Ok(new { results });
+        }
+
+        [HttpPut("{id:int}/selection")]
+        [RequireAdmin]
+        public async Task<IActionResult> UpdateSelection(int id, [FromBody] ProductSelectionRequest request,
+            [FromServices] GadgetHubDBContext context, [FromServices] CatalogSelectionService selections)
+        {
+            if (request.PinnedDistributor != null && !ProductAdminService.Distributors.Contains(request.PinnedDistributor))
+            {
+                return BadRequest(new { message = "Unknown distributor." });
+            }
+            if (await context.Products.FindAsync(id) == null)
+            {
+                return NotFound(new { message = "Product not found." });
+            }
+            await selections.SetAsync(id, request.PinnedDistributor, request.IsHidden);
+            return Ok(new { id, request.PinnedDistributor, request.IsHidden });
         }
 
         [HttpGet("categories")]

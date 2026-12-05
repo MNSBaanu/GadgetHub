@@ -1,0 +1,263 @@
+@page
+@model GadgetHubWeb.Pages.OrderDetailsModel
+@{
+    ViewData["Title"] = "Order Details - GadgetHub";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="od-header">
+        <a href="/" class="od-logo">GadgetHub</a>
+        <a href="/Dashboard" class="od-back" id="backLink">&larr; Back to dashboard</a>
+    </header>
+
+    <main id="main" tabindex="-1" class="od-main">
+        <p id="odLoading" class="od-muted">Loading order…</p>
+        <p id="odError" class="od-message error" role="alert" hidden></p>
+
+        <article id="odOrder" hidden>
+            <div class="od-title-row">
+                <div>
+                    <h1 id="odNumber"></h1>
+                    <p class="od-muted" id="odDate"></p>
+                </div>
+                <span class="od-badge" id="odStatus"></span>
+            </div>
+
+            <ol class="od-steps" id="odSteps" aria-label="Order progress"></ol>
+
+            <div class="od-grid">
+                <section class="od-card" aria-labelledby="itemsTitle">
+                    <h2 id="itemsTitle">Items</h2>
+                    <div class="od-table-wrap">
+                        <table class="od-table">
+                            <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Total</th></tr></thead>
+                            <tbody id="odItems"></tbody>
+                            <tfoot><tr><th scope="row" colspan="3">Order total</th><td id="odTotal"></td></tr></tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="od-card" aria-labelledby="infoTitle">
+                    <h2 id="infoTitle">Details</h2>
+                    <dl class="od-details" id="odDetails"></dl>
+                </section>
+
+                <section class="od-card" id="odFulfilment" aria-labelledby="fulfilmentTitle" hidden>
+                    <h2 id="fulfilmentTitle">Fulfilled by</h2>
+                    <ul class="od-list" id="odDistributors"></ul>
+                </section>
+
+                <section class="od-card" aria-labelledby="actionsTitle">
+                    <h2 id="actionsTitle">Actions</h2>
+                    <div class="od-actions" id="odActions"></div>
+                    <p id="odMessage" class="od-message" role="status" aria-live="polite"></p>
+                </section>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        const api = '@ServiceUrls.GadgetHubApi/api';
+        const isAdmin = !!localStorage.getItem('adminSession');
+        const STEPS = ['Received', 'Confirmed', 'Shipped', 'Delivered'];
+        const CANCELLABLE = ['received', 'processing', 'pending quotations', 'pending selection', 'confirmed'];
+        const DELETABLE = ['cancelled', 'delivered', 'failed'];
+        const ADMIN_STATUSES = ['Received', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+        const orderId = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+        let order = null;
+
+        function escapeText(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
+        function formatLkr(value) {
+            return `LKR ${(parseFloat(value) || 0).toLocaleString()}`;
+        }
+
+        function formatDate(value) {
+            return value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+        }
+
+        function setMessage(text, isError) {
+            const el = document.getElementById('odMessage');
+            el.textContent = text || '';
+            el.classList.toggle('error', !!isError);
+        }
+
+        function showError(text) {
+            document.getElementById('odLoading').hidden = true;
+            const el = document.getElementById('odError');
+            el.textContent = text;
+            el.hidden = false;
+        }
+
+        function stepIndex(status) {
+            const s = String(status || '').toLowerCase();
+            if (s === 'delivered') return 3;
+            if (s === 'shipped') return 2;
+            if (s === 'confirmed' || s === 'processing') return 1;
+            return 0;
+        }
+
+        function render() {
+            const status = String(order.status || '');
+            const cancelled = ['cancelled', 'failed'].includes(status.toLowerCase());
+            document.title = `Order ${order.orderNumber} - GadgetHub`;
+            document.getElementById('odNumber').textContent = `Order #${order.orderNumber}`;
+            document.getElementById('odDate').textContent = `Placed on ${new Date(order.orderDate).toLocaleString()}`;
+            const badge = document.getElementById('odStatus');
+            badge.textContent = status;
+            badge.className = `od-badge ${cancelled ? 'bad' : status.toLowerCase() === 'delivered' ? 'good' : ''}`;
+
+            const current = stepIndex(status);
+            document.getElementById('odSteps').innerHTML = cancelled
+                ? `<li class="od-step cancelled" aria-current="step">This order was ${escapeText(status.toLowerCase())}.</li>`
+                : STEPS.map((s, i) => `<li class="od-step ${i < current ? 'done' : i === current ? 'current' : ''}"${i === current ? ' aria-current="step"' : ''}><span class="od-dot"></span>${s}</li>`).join('');
+
+            document.getElementById('odItems').innerHTML = (order.orderItems || []).map(i => `
+                <tr>
+                    <td><a href="/ProductDetails?id=${i.productId}">${escapeText(i.productName || 'Product ' + i.productId)}</a></td>
+                    <td>${i.quantity}</td>
+                    <td>${formatLkr(i.unitPrice)}</td>
+                    <td>${formatLkr(i.totalPrice)}</td>
+                </tr>`).join('') || '<tr><td colspan="4" class="od-muted">No items</td></tr>';
+            document.getElementById('odTotal').textContent = formatLkr(order.totalAmount);
+
+            const rows = [
+                ['Customer', order.customerName],
+                ['Status', status],
+                [status.toLowerCase() === 'shipped' || status.toLowerCase() === 'delivered' ? 'Shipped' : 'Expected to ship', formatDate(order.shippedDate)],
+                [status.toLowerCase() === 'delivered' ? 'Delivered' : 'Expected delivery', formatDate(order.deliveredDate)],
+                ['Payment', 'Cash on delivery']
+            ];
+            if (isAdmin && order.notes) rows.push(['Notes', order.notes]);
+            document.getElementById('odDetails').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeText(v)}</dd>`).join('');
+
+            renderActions();
+        }
+
+        function renderActions() {
+            const status = String(order.status || '').toLowerCase();
+            const actions = [`<a class="od-btn od-btn-outline" href="/OrderTracking?order=${encodeURIComponent(order.orderNumber)}">Track order</a>`];
+            if (isAdmin) {
+                actions.push(`
+                    <label for="statusSelect" class="od-inline-label">Status
+                        <select id="statusSelect">${ADMIN_STATUSES.map(s => `<option value="${s}"${s.toLowerCase() === status ? ' selected' : ''}>${s}</option>`).join('')}</select>
+                    </label>
+                    <button type="button" class="od-btn" onclick="saveStatus()">Save status</button>`);
+                if (DELETABLE.includes(status)) actions.push('<button type="button" class="od-btn od-btn-danger" onclick="deleteOrder()">Delete order</button>');
+            } else if (CANCELLABLE.includes(status)) {
+                actions.push('<button type="button" class="od-btn od-btn-danger" onclick="cancelOrder()">Cancel order</button>');
+            }
+            document.getElementById('odActions').innerHTML = actions.join('');
+        }
+
+        async function loadDistributors() {
+            if (!isAdmin) return;
+            try {
+                const response = await fetch(`${api}/QuotationManagement/order/${orderId}/quotations`);
+                if (!response.ok) return;
+                const data = await response.json();
+                const lines = (data.productQuotations || []).map(p => {
+                    const chosen = (p.distributorQuotations || []).find(q => q.status === 'Confirmed')
+                        || (p.distributorQuotations || []).find(q => q.status === 'Selected');
+                    return `<li><strong>${escapeText(p.productName)}</strong>: ${chosen ? `${escapeText(chosen.distributorName)} (${formatLkr(chosen.unitPrice)} each, ${chosen.estimatedDeliveryDays} days)` : '<span class="od-muted">not confirmed yet</span>'}</li>`;
+                });
+                if (lines.length) {
+                    document.getElementById('odDistributors').innerHTML = lines.join('');
+                    document.getElementById('odFulfilment').hidden = false;
+                }
+            } catch (error) {
+                console.error('Could not load distributors', error);
+            }
+        }
+
+        async function loadOrder() {
+            const response = await fetch(`${api}/Order/${orderId}`);
+            if (response.status === 401) {
+                window.location.href = '/Login';
+                return;
+            }
+            if (response.status === 403 || response.status === 404) {
+                showError('This order was not found, or it belongs to another account.');
+                return;
+            }
+            if (!response.ok) throw new Error(response.status);
+            order = await response.json();
+            document.getElementById('odLoading').hidden = true;
+            document.getElementById('odOrder').hidden = false;
+            render();
+        }
+
+        async function cancelOrder() {
+            if (!confirm(`Cancel order #${order.orderNumber}? This cannot be undone.`)) return;
+            const response = await fetch(`${api}/Order/${order.id}/cancel`, { method: 'POST' });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) return setMessage(data.message || 'Could not cancel this order.', true);
+            order.status = 'Cancelled';
+            render();
+            setMessage('Your order has been cancelled.');
+        }
+
+        async function saveStatus() {
+            const status = document.getElementById('statusSelect').value;
+            const now = new Date().toISOString();
+            const response = await fetch(`${api}/Order/${order.id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    status,
+                    shippedDate: status === 'Shipped' ? now : null,
+                    deliveredDate: status === 'Delivered' ? now : null
+                })
+            });
+            if (!response.ok) return setMessage(`Could not update the status (error ${response.status}).`, true);
+            await loadOrder();
+            setMessage(`Status changed to ${status}.`);
+        }
+
+        async function deleteOrder() {
+            if (!confirm(`Delete order #${order.orderNumber}? It will be removed from all lists and reports.`)) return;
+            const response = await fetch(`${api}/Order/${order.id}`, { method: 'DELETE' });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) return setMessage(data.message || `Delete failed (error ${response.status}).`, true);
+            window.location.href = '/AdminDashboard';
+        }
+
+        (async function init() {
+            if (isAdmin) document.getElementById('backLink').href = '/AdminDashboard';
+            if (!localStorage.getItem('sessionId') && !isAdmin) {
+                window.location.href = '/Login';
+                return;
+            }
+            if (!orderId) {
+                showError('No order was specified.');
+                return;
+            }
+            try {
+                await loadOrder();
+                loadDistributors();
+            } catch (error) {
+                showError('Could not load this order. Please try again.');
+            }
+        })();
+    </script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>

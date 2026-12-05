@@ -17,7 +17,15 @@ namespace GadgetHubAPI.DTO
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
+        public string? PinnedDistributor { get; set; }
+        public bool IsHidden { get; set; }
         public List<DistributorOfferDTO> Offers { get; set; } = new();
+    }
+
+    public class ProductSelectionRequest
+    {
+        public string? PinnedDistributor { get; set; }
+        public bool IsHidden { get; set; }
     }
 
     public class AdminProductWriteDTO

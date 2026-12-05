@@ -16,9 +16,10 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 
 - Compare prices across three distributor APIs
 - Customer storefront with server-side search, a cart that syncs across devices, a wishlist and checkout
-- Order tracking and customer order cancellation
+- Order tracking, order details pages, delivery estimates at checkout and customer order cancellation
 - Customer dashboard with account settings
 - Admin dashboard for orders, products, customers, enquiries and quotations, with top products and distributor health
+- Admin control over which distributor the shop shows for each product, and which products are visible
 - Quotation-based order processing, with optional manual distributor selection by the admin
 - Contact form with admin replies
 - Distributor portal where each distributor manages its orders, prices and stock

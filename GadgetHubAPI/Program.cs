@@ -46,6 +46,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductAdminService>();
 builder.Services.AddScoped<DistributorOpsService>();
 builder.Services.AddScoped<AppSettingsService>();
+builder.Services.AddScoped<CatalogSelectionService>();
 builder.Services.AddSingleton<DistributorSessionStore>();
 builder.Services.AddScoped<NotificationService>();
 

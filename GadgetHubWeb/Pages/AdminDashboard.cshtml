@@ -245,6 +245,7 @@
                             </button>
                         </div>
                     </div>
+                    <p class="form-message" id="productsMessage" role="status" aria-live="polite"></p>
                     <div class="products-content">
                         <div class="products-list" id="productsList">
                             <!-- Products will be loaded here -->
@@ -984,8 +985,9 @@
                         <p>Status: <span class="status-badge ${escapeText(String(order.status).toLowerCase())}">${escapeText(order.status)}</span></p>
                     </div>
                     <div class="order-actions">
-                        <button class="btn btn-sm btn-primary" onclick="viewOrderDetails(${order.id})">View Details</button>
+                        <a class="btn btn-sm btn-primary" href="/OrderDetails?id=${order.id}">View Details</a>
                         <button class="btn btn-sm btn-secondary" onclick="updateOrderStatus(${order.id})">Update Status</button>
+                        ${DELETABLE_ORDER_STATUSES.includes(String(order.status || '').toLowerCase()) ? `<button class="btn btn-sm btn-danger-outline" onclick="deleteOrder(${order.id}, '${escapeText(order.orderNumber)}')">Delete</button>` : ''}
                     </div>
                 </div>
             `).join('');
@@ -1029,7 +1031,7 @@
                         `).join('')}
                     </div>
                     <div class="order-actions">
-                        <button class="btn btn-sm btn-primary" onclick="viewOrderDetails('${order.orderNumber}')">View Details</button>
+                        <a class="btn btn-sm btn-primary" href="/OrderDetails?id=${order.orderId}">View Details</a>
                         <button class="btn btn-sm btn-success" onclick="viewSelectedQuotations('${order.orderId}')">View Quotations</button>
                     </div>
                 </div>
@@ -1057,6 +1059,7 @@
                     <div class="customer-actions">
                         <button class="btn btn-sm btn-primary" onclick="viewCustomerDetails(${customer.id})">View Details</button>
                         <button class="btn btn-sm btn-secondary" onclick="editCustomer(${customer.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger-outline" onclick="deleteCustomer(${customer.id})">Delete</button>
                     </div>
                 </div>
             `).join('');
@@ -1088,6 +1091,8 @@
                                 <th scope="col">Product</th>
                                 <th scope="col">Category</th>
                                 ${DISTRIBUTORS.map(d => `<th scope="col">${d}</th>`).join('')}
+                                <th scope="col">Shop shows</th>
+                                <th scope="col">Visible</th>
                                 <th scope="col"><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
@@ -1097,6 +1102,15 @@
                                     <td><strong>${escapeText(p.name)}</strong><br><span class="offer-muted">#${p.id}</span></td>
                                     <td>${escapeText(p.category)}</td>
                                     ${DISTRIBUTORS.map(d => `<td>${offerCell(p.offers.find(o => o.distributor === d))}</td>`).join('')}
+                                    <td>
+                                        <select id="pin-${p.id}" class="admin-select" aria-label="Which distributor the shop shows for ${escapeText(p.name)}" onchange="saveProductSelection(${p.id})">
+                                            <option value="">Auto (best offer)</option>
+                                            ${p.offers.filter(o => o.stocked).map(o => `<option value="${o.distributor}"${o.distributor === p.pinnedDistributor ? ' selected' : ''}>${o.distributor}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="checkbox" id="visible-${p.id}"${p.isHidden ? '' : ' checked'} aria-label="Show ${escapeText(p.name)} in the shop" onchange="saveProductSelection(${p.id})">
+                                    </td>
                                     <td class="row-actions">
                                         <button class="btn btn-sm btn-secondary" onclick="openProductForm(${p.id})" aria-label="Edit ${escapeText(p.name)}">Edit</button>
                                         <button class="btn btn-sm btn-danger-outline" onclick="confirmDeleteProduct(${p.id})" aria-label="Delete ${escapeText(p.name)}">Delete</button>
@@ -1105,6 +1119,27 @@
                         </tbody>
                     </table>
                 </div>`;
+        }
+
+        async function saveProductSelection(id) {
+            const pin = document.getElementById(`pin-${id}`);
+            const visible = document.getElementById(`visible-${id}`);
+            const message = document.getElementById('productsMessage');
+            pin.disabled = visible.disabled = true;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Product/${id}/selection`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pinnedDistributor: pin.value || null, isHidden: !visible.checked })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || `Save failed (error ${response.status}).`);
+                message.textContent = `Saved. The shop shows ${pin.value || 'the best offer'}${visible.checked ? '' : ', and the product is hidden'}. If the chosen distributor runs out of stock, the shop uses the best offer instead.`;
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                pin.disabled = visible.disabled = false;
+            }
         }
 
         async function getProductCategories() {
@@ -1740,40 +1775,6 @@
             return adminData.orders.find(o => String(o.id) === String(key) || o.orderNumber === key);
         }
 
-        async function viewOrderDetails(key) {
-            const order = await findAdminOrder(key);
-            if (!order) {
-                openAdminModal('Order not found', '<p class="no-data">This order could not be loaded.</p>');
-                return;
-            }
-            const items = (order.orderItems || []).map(i => `
-                <tr>
-                    <td>${escapeText(i.productName)}</td>
-                    <td>${i.quantity}</td>
-                    <td>${formatLkr(i.unitPrice)}</td>
-                    <td>${formatLkr(i.totalPrice)}</td>
-                </tr>`).join('');
-            openAdminModal(`Order #${order.orderNumber}`, `
-                <dl class="detail-list">
-                    <dt>Customer</dt><dd>${escapeText(order.customerName)}</dd>
-                    <dt>Date</dt><dd>${new Date(order.orderDate).toLocaleString()}</dd>
-                    <dt>Status</dt><dd><span class="overview-status">${escapeText(order.status)}</span></dd>
-                    ${order.shippedDate ? `<dt>Shipped</dt><dd>${new Date(order.shippedDate).toLocaleDateString()}</dd>` : ''}
-                    ${order.deliveredDate ? `<dt>Delivered</dt><dd>${new Date(order.deliveredDate).toLocaleDateString()}</dd>` : ''}
-                    <dt>Total</dt><dd>${formatLkr(order.totalAmount)}</dd>
-                </dl>
-                <div class="overview-table-wrap">
-                    <table class="overview-table">
-                        <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Total</th></tr></thead>
-                        <tbody>${items || '<tr><td colspan="4" class="overview-empty">No items</td></tr>'}</tbody>
-                    </table>
-                </div>
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
-                    <button type="button" class="btn-save" onclick="updateOrderStatus(${order.id})">Update Status</button>
-                </div>`);
-        }
-
         async function updateOrderStatus(id) {
             const order = await findAdminOrder(id);
             if (!order) return;
@@ -1853,6 +1854,42 @@
                     <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
                     <button type="button" class="btn-save" onclick="editCustomer(${customer.id})">Edit</button>
                 </div>`);
+        }
+
+        const DELETABLE_ORDER_STATUSES = ['cancelled', 'delivered', 'failed'];
+
+        async function deleteOrder(id, orderNumber) {
+            if (!confirm(`Delete order #${orderNumber}? It will be removed from all lists and reports.`)) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/${id}`, { method: 'DELETE' });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    alert(data.message || `Delete failed (error ${response.status}).`);
+                    return;
+                }
+                await loadOrders();
+                loadAdminStats();
+            } catch (error) {
+                alert('Could not reach the server. Please try again.');
+            }
+        }
+
+        async function deleteCustomer(id) {
+            const customer = await findAdminCustomer(id);
+            if (!customer) return;
+            if (!confirm(`Delete ${customer.firstName} ${customer.lastName}? Their personal details are erased and they can no longer log in. Their past orders are kept for records.`)) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Customer/${id}`, { method: 'DELETE' });
+                if (!response.ok) {
+                    alert(`Delete failed (error ${response.status}).`);
+                    return;
+                }
+                closeAdminModal();
+                await loadCustomers();
+                loadAdminStats();
+            } catch (error) {
+                alert('Could not reach the server. Please try again.');
+            }
         }
 
         async function editCustomer(id) {

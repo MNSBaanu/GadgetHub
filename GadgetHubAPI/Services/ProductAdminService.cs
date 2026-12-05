@@ -29,6 +29,7 @@ namespace GadgetHubAPI.Services
         {
             var products = await _context.Products.AsNoTracking().OrderBy(p => p.Category).ThenBy(p => p.Name).ToListAsync();
             var catalogs = await Task.WhenAll(Distributors.Select(GetDistributorCatalogAsync));
+            var selections = await _context.ProductSelections.AsNoTracking().ToDictionaryAsync(s => s.ProductId);
 
             return products.Select(p => new AdminProductDTO
             {
@@ -36,6 +37,8 @@ namespace GadgetHubAPI.Services
                 Name = p.Name,
                 Description = p.Description,
                 Category = p.Category,
+                PinnedDistributor = selections.GetValueOrDefault(p.Id)?.PinnedDistributor,
+                IsHidden = selections.GetValueOrDefault(p.Id)?.IsHidden ?? false,
                 Offers = Distributors.Select((name, i) =>
                 {
                     var catalog = catalogs[i];

@@ -27,6 +27,8 @@ namespace GadgetHubAPI.Model
         public DateTime? DeliveredDate { get; set; }
         
         public string? Notes { get; set; }
+
+        public bool IsDeleted { get; set; }
         
         // Navigation properties
         public Customer? Customer { get; set; }

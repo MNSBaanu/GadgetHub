@@ -28,7 +28,16 @@ IF OBJECT_ID(N'[AppSettings]') IS NULL
 CREATE TABLE [AppSettings] (
     [Key] nvarchar(100) NOT NULL CONSTRAINT [PK_AppSettings] PRIMARY KEY,
     [Value] nvarchar(500) NOT NULL
-);";
+);
+IF OBJECT_ID(N'[ProductSelections]') IS NULL
+CREATE TABLE [ProductSelections] (
+    [ProductId] int NOT NULL CONSTRAINT [PK_ProductSelections] PRIMARY KEY,
+    [PinnedDistributor] nvarchar(50) NULL,
+    [IsHidden] bit NOT NULL,
+    [UpdatedAt] datetime2 NOT NULL
+);
+IF COL_LENGTH(N'Orders', N'IsDeleted') IS NULL
+ALTER TABLE [Orders] ADD [IsDeleted] bit NOT NULL CONSTRAINT [DF_Orders_IsDeleted] DEFAULT 0;";
 
         public static async Task EnsureAsync(IServiceProvider services)
         {

@@ -16,6 +16,7 @@ namespace GadgetHubAPI.Services
         private readonly ILogger<OrderProcessingService> _logger;
         private readonly ServiceUrlsOptions _serviceUrls;
         private readonly AppSettingsService _settings;
+        private readonly CatalogSelectionService _catalogSelections;
 
         public OrderProcessingService(
             HttpClient httpClient,
@@ -26,7 +27,8 @@ namespace GadgetHubAPI.Services
             IMapper mapper,
             ILogger<OrderProcessingService> logger,
             ServiceUrlsOptions serviceUrls,
-            AppSettingsService settings)
+            AppSettingsService settings,
+            CatalogSelectionService catalogSelections)
         {
             _httpClient = httpClient;
             _orderRepo = orderRepo;
@@ -37,6 +39,7 @@ namespace GadgetHubAPI.Services
             _logger = logger;
             _serviceUrls = serviceUrls;
             _settings = settings;
+            _catalogSelections = catalogSelections;
         }
 
         public async Task<OrderReadDTO> ProcessOrderWithDistributors(OrderCreateDTO orderRequest)
@@ -106,7 +109,10 @@ namespace GadgetHubAPI.Services
                 }
 
                 // Step 3: Compare quotations and select best ones
-                var bestQuotations = SelectBestQuotations(quotations, order.Id);
+                var pinned = (await _catalogSelections.GetAllAsync())
+                    .Where(s => s.Value.PinnedDistributor != null)
+                    .ToDictionary(s => s.Key, s => s.Value.PinnedDistributor!);
+                var bestQuotations = SelectBestQuotations(quotations, order.Id, pinned);
                 _logger.LogInformation($"Selected {bestQuotations.Count} best quotations");
 
                 // Step 3.5: Update OrderItems with final prices
@@ -180,7 +186,7 @@ namespace GadgetHubAPI.Services
             }
         }
 
-        private List<Model.QuotationComparison> SelectBestQuotations(List<DTO.QuotationResponseDTO> quotations, int orderId)
+        private List<Model.QuotationComparison> SelectBestQuotations(List<DTO.QuotationResponseDTO> quotations, int orderId, IReadOnlyDictionary<int, string> pinnedDistributors)
         {
             var bestQuotations = new List<Model.QuotationComparison>();
 
@@ -229,7 +235,10 @@ namespace GadgetHubAPI.Services
                 }).ToList();
 
                 // Select the best quotation based on score
-                var bestQuotation = markedUpQuotations.OrderByDescending(q => q.Score).First();
+                var pinnedChoice = pinnedDistributors.TryGetValue(productId, out var pinnedName)
+                    ? markedUpQuotations.FirstOrDefault(q => q.Quotation.DistributorName == pinnedName && q.Quotation.AvailableStock > 0)
+                    : null;
+                var bestQuotation = pinnedChoice ?? markedUpQuotations.OrderByDescending(q => q.Score).First();
                 
                 _logger.LogInformation($"Selected {bestQuotation.Quotation.DistributorName} for product {productId} " +
                     $"(Score: {bestQuotation.Score}, Price: {bestQuotation.OriginalPrice:C}, " +

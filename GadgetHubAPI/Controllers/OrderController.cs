@@ -282,6 +282,63 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
+        private static readonly string[] DeletableStatuses = { "Cancelled", "Delivered", "Failed" };
+
+        [HttpDelete("{id:int}")]
+        [RequireAdmin]
+        public IActionResult DeleteOrder(int id)
+        {
+            var order = _orderRepo.GetOrderById(id);
+            if (order == null)
+            {
+                return NotFound();
+            }
+            if (!DeletableStatuses.Contains(order.Status, StringComparer.OrdinalIgnoreCase))
+            {
+                return Conflict(new { message = $"Only cancelled, delivered or failed orders can be deleted. This order is {order.Status}." });
+            }
+            order.IsDeleted = true;
+            _orderRepo.UpdateOrder(order);
+            _logger.LogInformation("Order {OrderNumber} deleted by admin", order.OrderNumber);
+            return NoContent();
+        }
+
+        [HttpPost("delivery-estimate")]
+        public async Task<IActionResult> GetCheckoutDeliveryEstimate([FromBody] List<DeliveryEstimateItem> items, [FromServices] ProductService productService)
+        {
+            if (items == null || items.Count == 0 || items.Count > 100)
+            {
+                return BadRequest(new { message = "Send between 1 and 100 items." });
+            }
+
+            const int preparationDays = 2;
+            var catalog = await productService.GetBestProductsByCategory("all");
+            var lines = items.Select(item =>
+            {
+                var product = catalog.FirstOrDefault(p => p.ProductId == item.ProductId);
+                return new
+                {
+                    productId = item.ProductId,
+                    name = product?.Name,
+                    distributor = product?.DistributorName,
+                    available = product != null,
+                    inStock = product != null && product.Stock >= item.Quantity,
+                    deliveryDays = product == null ? (int?)null : preparationDays + product.DeliveryTime
+                };
+            }).ToList();
+
+            var days = lines.Where(l => l.deliveryDays.HasValue).Select(l => l.deliveryDays!.Value).ToList();
+            var today = DateTime.UtcNow.Date;
+            return Ok(new
+            {
+                items = lines,
+                minDays = days.Count > 0 ? days.Min() : (int?)null,
+                maxDays = days.Count > 0 ? days.Max() : (int?)null,
+                earliestDate = days.Count > 0 ? today.AddDays(days.Min()) : (DateTime?)null,
+                latestDate = days.Count > 0 ? today.AddDays(days.Max()) : (DateTime?)null
+            });
+        }
+
         private static readonly string[] CancellableStatuses = { "Received", "Processing", "Pending Quotations", "Pending Selection", "Confirmed" };
 
         [HttpPost("{id}/cancel")]
@@ -654,5 +711,11 @@ namespace GadgetHubAPI.Controllers
                 throw; // Re-throw to be caught by the calling method
             }
         }
+    }
+
+    public class DeliveryEstimateItem
+    {
+        public int ProductId { get; set; }
+        public int Quantity { get; set; } = 1;
     }
 }

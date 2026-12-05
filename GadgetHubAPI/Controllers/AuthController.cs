@@ -255,18 +255,7 @@ namespace GadgetHubAPI.Controllers
             if (!VerifyPassword(customer, request.Password))
                 return BadRequest(new { success = false, message = "Password is incorrect" });
 
-            customer.IsActive = false;
-            customer.Password = null;
-            customer.FirstName = "Deleted";
-            customer.LastName = "User";
-            customer.Email = $"deleted-{customer.Id}@deleted.gadgethub";
-            customer.Phone = string.Empty;
-            customer.Address = string.Empty;
-            customer.City = string.Empty;
-            customer.Country = string.Empty;
-
-            _context.UserSessions.RemoveRange(_context.UserSessions.Where(s => s.CustomerId == customer.Id));
-            await _context.SaveChangesAsync();
+            await new CustomerRepo(_context).AnonymizeAsync(customer);
             return Ok(new { success = true });
         }
 

@@ -14,6 +14,7 @@ The xUnit project uses the EF Core InMemory provider, so it needs no SQL Server.
 | `DistributorTests.cs` | The distributor API key rule: reads are open, and writes need the key when one is configured |
 | `ProductAdminTests.cs` | Product sync upsert with shared IDs, and admin product validation |
 | `DistributorPortalTests.cs` | Distributor portal login, wrong passwords, lockout and logout |
+| `SoftDeleteTests.cs` | Deleted orders disappear from queries, and deleted customers are anonymized and hidden |
 
 CI runs these tests on every push.
 
@@ -27,7 +28,9 @@ Run all five services (see [SETUP.md](SETUP.md)), then work through each flow.
 - [ ] On `/Products`, type in the search box. Results come from `/api/Product/search` and update as you type. Category tiles still filter.
 - [ ] Add items to the cart, then log in from another browser. The same cart appears there (server-side cart).
 - [ ] Remove an item in one browser and reload the other. The item is gone there too.
+- [ ] At checkout, the order summary shows an estimated delivery date range and the delivery days for each item.
 - [ ] Check out. The confirmation screen shows the order number and **Track This Order** opens `/OrderTracking?order=...`.
+- [ ] On `/Dashboard`, **View Details** opens `/OrderDetails?id=...` with the progress steps, items, expected dates and actions.
 - [ ] On `/Dashboard`, **Cancel Order** works before the order ships and is hidden once it has shipped.
 - [ ] Change password, update address and delete account from the account settings.
 - [ ] Send a message from `/Contact`. When logged in, your previous messages and any admin replies show below the form.
@@ -36,8 +39,12 @@ Run all five services (see [SETUP.md](SETUP.md)), then work through each flow.
 
 - [ ] The overview shows stats, the revenue chart, recent orders, **Top Products** and **Distributor Health** (Refresh re-checks).
 - [ ] Products: add, edit and delete a product. The result message lists each distributor's sync result.
-- [ ] Orders: view an order and change its status.
+- [ ] Products: set **Shop shows** to a distributor. The storefront then shows that distributor's price, and new orders use it. If that distributor is out of stock, the best offer is used instead. **Auto** goes back to the best offer.
+- [ ] Products: untick **Visible**. The product disappears from the shop, search and product pages, and can't be ordered.
+- [ ] Orders: **View Details** opens the order page, with the distributors fulfilling each item. Change the status there or from the list.
+- [ ] Orders: **Delete** appears only for cancelled, delivered or failed orders. A deleted order disappears from all lists and stats.
 - [ ] Customers: view a customer, and edit or deactivate them.
+- [ ] Customers: **Delete** erases their personal details and login, and removes them from the list. Their past orders are kept.
 - [ ] Enquiries: filter by status, open an enquiry and reply. The reply appears for the customer on `/Contact`.
 - [ ] Quotations: turn on **Manual distributor selection** and place an order as a customer. It shows as "Pending Selection". Pick a distributor for each product and click **Process Selected**. The order becomes "Confirmed".
 
@@ -58,6 +65,10 @@ Swagger is enabled in Development for each API (`/swagger`). Useful endpoints:
 | `POST /api/Enquiry` | none (5 per email per hour) |
 | `GET/PUT /api/Cart` | customer (`X-Session-Id`) |
 | `POST /api/Order/{id}/cancel` | customer |
+| `POST /api/Order/delivery-estimate` (body: `[{ "productId": 1, "quantity": 2 }]`) | none |
+| `DELETE /api/Order/{id}` | admin (only cancelled, delivered or failed orders) |
+| `DELETE /api/Customer/{id}` | admin (anonymizes the customer) |
+| `PUT /api/Product/{id}/selection` (body: `{ "pinnedDistributor": "TechWorld", "isHidden": false }`) | admin |
 | `GET /api/Admin/top-products`, `GET /api/Admin/distributor-health` | admin (`X-Admin-Session`) |
 | `GET/PUT /api/Admin/settings/manual-selection` | admin |
 | `POST /api/DistributorPortal/login` | none |

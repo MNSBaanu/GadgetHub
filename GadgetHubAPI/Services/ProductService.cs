@@ -9,15 +9,18 @@ namespace GadgetHubAPI.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<ProductService> _logger;
         private readonly ServiceUrlsOptions _serviceUrls;
+        private readonly CatalogSelectionService _selections;
 
         public ProductService(
             HttpClient httpClient,
             ILogger<ProductService> logger,
-            ServiceUrlsOptions serviceUrls)
+            ServiceUrlsOptions serviceUrls,
+            CatalogSelectionService selections)
         {
             _httpClient = httpClient;
             _logger = logger;
             _serviceUrls = serviceUrls;
+            _selections = selections;
         }
 
         public async Task<List<ProductComparisonDTO>> GetBestProductsByCategory(string category = "all")
@@ -38,9 +41,12 @@ namespace GadgetHubAPI.Services
 
                 // Group by ProductId and find the best product using comprehensive scoring
                 // Note: Scoring uses original prices (before markup) for fair comparison
+                var selections = await _selections.GetAllAsync();
                 var bestProducts = allProducts
                     .GroupBy(p => p.ProductId)
-                    .Select(group => SelectBestProductFromGroup(group.ToList()))
+                    .Where(group => !(selections.TryGetValue(group.Key, out var s) && s.IsHidden))
+                    .Select(group => SelectPinnedProduct(group.ToList(), selections.GetValueOrDefault(group.Key)?.PinnedDistributor)
+                                     ?? SelectBestProductFromGroup(group.ToList()))
                     .Where(p => p != null)
                     .Select(p => p!)
                     .OrderBy(p => p.Score)
@@ -197,6 +203,17 @@ namespace GadgetHubAPI.Services
                 _logger.LogError(ex, "Error fetching products from GadgetCentral");
             }
             return new List<ProductComparisonDTO>();
+        }
+
+        private ProductComparisonDTO? SelectPinnedProduct(List<ProductComparisonDTO> products, string? pinnedDistributor)
+        {
+            if (pinnedDistributor == null) return null;
+            var pinned = products.FirstOrDefault(p => p.DistributorName == pinnedDistributor && p.Stock > 0);
+            if (pinned != null)
+            {
+                pinned.Score = CalculateProductScore(pinned.OriginalPrice, pinned.Stock, pinned.DeliveryTime);
+            }
+            return pinned;
         }
 
         private ProductComparisonDTO? SelectBestProductFromGroup(List<ProductComparisonDTO> products)

@@ -1,0 +1,269 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8f9fa;
+    color: #1a1a1a;
+}
+
+.od-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.od-logo {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #1a1a1a;
+    text-decoration: none;
+}
+
+.od-back {
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.od-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.od-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.od-title-row h1 {
+    font-size: 1.6rem;
+    margin: 0 0 0.25rem;
+}
+
+.od-muted {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.od-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: #e5e7eb;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.od-badge.good {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.od-badge.bad {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.od-steps {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    gap: 0.5rem;
+}
+
+.od-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: #9ca3af;
+    border-top: 3px solid #e5e7eb;
+    padding-top: 0.75rem;
+}
+
+.od-step.done,
+.od-step.current {
+    color: #1a1a1a;
+    border-top-color: #1a1a1a;
+}
+
+.od-step.current {
+    font-weight: 700;
+}
+
+.od-step.cancelled {
+    color: #991b1b;
+    border-top-color: #fca5a5;
+    font-weight: 600;
+}
+
+.od-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.od-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.25rem;
+}
+
+.od-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    min-width: 0;
+}
+
+.od-card h2 {
+    font-size: 1.1rem;
+    margin: 0 0 1rem;
+}
+
+.od-table-wrap {
+    overflow-x: auto;
+}
+
+.od-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.od-table th,
+.od-table td {
+    text-align: left;
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.od-table thead th {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.od-table tfoot th,
+.od-table tfoot td {
+    font-weight: 700;
+    border-bottom: none;
+}
+
+.od-table a {
+    color: #1a1a1a;
+}
+
+.od-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.od-details dt {
+    color: #6b7280;
+}
+
+.od-details dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.od-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+}
+
+.od-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.od-inline-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.od-actions select {
+    font: inherit;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
+.od-btn {
+    font: inherit;
+    font-weight: 600;
+    background: #1a1a1a;
+    color: #ffffff;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.od-btn-outline {
+    background: #ffffff;
+    color: #1a1a1a;
+}
+
+.od-btn-danger {
+    background: #ffffff;
+    color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.od-message {
+    min-height: 1.2em;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: #15803d;
+}
+
+.od-message.error {
+    color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .od-header,
+    .od-main {
+        padding: 1rem;
+    }
+
+    .od-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .od-title-row {
+        flex-direction: column;
+    }
+
+    .od-step {
+        font-size: 0.75rem;
+    }
+}

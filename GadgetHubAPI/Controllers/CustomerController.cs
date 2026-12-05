@@ -28,6 +28,16 @@ namespace GadgetHubAPI.Controllers
             return Ok(_mapper.Map<List<CustomerReadDTO>>(customers));
         }
 
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteCustomer(int id)
+        {
+            var customer = _customerRepo.GetCustomerById(id);
+            if (customer == null || customer.Email.EndsWith(CustomerRepo.DeletedEmailDomain))
+                return NotFound();
+            await _customerRepo.AnonymizeAsync(customer);
+            return NoContent();
+        }
+
         [HttpGet("{id}")]
         public ActionResult<CustomerReadDTO> GetCustomer(int id)
         {
@@ -68,18 +78,6 @@ namespace GadgetHubAPI.Controllers
             if (_customerRepo.UpdateCustomer(customer))
                 return Ok();
             return StatusCode(500);
-        }
-
-        [HttpDelete("{id}")]
-        public ActionResult DeleteCustomer(int id)
-        {
-            var customer = _customerRepo.GetCustomerById(id);
-            if (customer == null)
-                return NotFound();
-
-            if (_customerRepo.DeleteCustomer(customer))
-                return Ok();
-            return BadRequest();
         }
     }
 }

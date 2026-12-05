@@ -18,6 +18,7 @@ namespace GadgetHubAPI.Data
         public DbSet<Enquiry> Enquiries { get; set; }
         public DbSet<CustomerCart> CustomerCarts { get; set; }
         public DbSet<AppSetting> AppSettings { get; set; }
+        public DbSet<ProductSelection> ProductSelections { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -56,6 +57,7 @@ namespace GadgetHubAPI.Data
             builder.Entity<Order>(entity =>
             {
                 entity.HasKey(o => o.Id);
+                entity.HasQueryFilter(o => !o.IsDeleted);
                 entity.Property(o => o.OrderNumber).IsRequired().HasMaxLength(50);
                 entity.Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
                 entity.Property(o => o.Status).IsRequired().HasMaxLength(50);

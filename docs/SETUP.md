@@ -32,7 +32,7 @@ The three distributor APIs share their code through the `DistributorCore` librar
 | TechWorldAPI | `ConnectionStrings:TechWorldDB` |
 | GadgetCentralAPI | `ConnectionStrings:GadgetCentralDB` |
 
-When GadgetHubAPI starts, it creates the `Enquiries`, `CustomerCarts` and `AppSettings` tables if they don't exist yet. No manual migration is needed for them.
+When GadgetHubAPI starts, it creates the `Enquiries`, `CustomerCarts`, `AppSettings` and `ProductSelections` tables, and the `Orders.IsDeleted` column, if they don't exist yet. No manual migration is needed for them.
 
 ## 4. Configuration
 
@@ -74,4 +74,5 @@ Pushing to `main` runs `.github/workflows/dotnet.yml`. It builds the solution, r
 
 ## 7. Feature switches
 
+- **Shop shows / Visible** (Admin → Products): by default the shop shows the best offer for each product. The admin can pin a distributor, which the shop and new orders use while it has stock, or hide a product from the shop.
 - **Manual distributor selection** (Admin → Quotations): when on, new orders wait at "Pending Selection". The admin then picks a distributor for each product and clicks **Process Selected**. When off, the best quotation is chosen automatically.
