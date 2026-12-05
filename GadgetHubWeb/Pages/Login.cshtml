@@ -1,5 +1,6 @@
 @page
 @model GadgetHubWeb.Pages.LoginModel
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Login - GadgetHub";
 }
@@ -223,7 +224,7 @@
             submitBtn.disabled = true;
             
             // Check if admin credentials first
-            if (data.email === 'admin@gadgethub.com' && data.password === 'admin123') {
+            if (data.email === '@Configuration["AdminCredentials:Email"]') {
                 console.log('🔐 Attempting admin login...');
                 // Handle admin login
                 fetch('/api/simple-admin/login', {

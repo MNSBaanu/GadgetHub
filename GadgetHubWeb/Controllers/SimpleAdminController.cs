@@ -7,10 +7,12 @@ namespace GadgetHubWeb.Controllers
     public class SimpleAdminController : ControllerBase
     {
         private readonly ILogger<SimpleAdminController> _logger;
+        private readonly IConfiguration _configuration;
 
-        public SimpleAdminController(ILogger<SimpleAdminController> logger)
+        public SimpleAdminController(ILogger<SimpleAdminController> logger, IConfiguration configuration)
         {
             _logger = logger;
+            _configuration = configuration;
         }
 
         [HttpPost("login")]
@@ -27,11 +29,11 @@ namespace GadgetHubWeb.Controllers
                     return BadRequest(new { success = false, message = "Email and password are required" });
                 }
 
-                // Hardcoded admin credentials
-                const string ADMIN_EMAIL = "admin@gadgethub.com";
-                const string ADMIN_PASSWORD = "admin123";
+                var adminEmail = _configuration["AdminCredentials:Email"];
+                var adminPassword = _configuration["AdminCredentials:Password"];
 
-                bool isValid = request.Email == ADMIN_EMAIL && request.Password == ADMIN_PASSWORD;
+                bool isValid = !string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword)
+                    && request.Email == adminEmail && request.Password == adminPassword;
                 _logger.LogInformation($"Simple admin authentication result: {isValid}");
 
                 if (isValid)

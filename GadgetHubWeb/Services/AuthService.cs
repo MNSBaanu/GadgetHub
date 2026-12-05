@@ -10,11 +10,13 @@ namespace GadgetHubWeb.Services
     {
         private readonly GadgetHubDBContext _context;
         private readonly ILogger<AuthService> _logger;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(GadgetHubDBContext context, ILogger<AuthService> logger)
+        public AuthService(GadgetHubDBContext context, ILogger<AuthService> logger, IConfiguration configuration)
         {
             _context = context;
             _logger = logger;
+            _configuration = configuration;
         }
 
         // Register a new customer
@@ -117,14 +119,14 @@ namespace GadgetHubWeb.Services
             }
         }
 
-        // Authenticate admin login (hardcoded credentials)
+        // Authenticate admin login (credentials from configuration)
         public bool AuthenticateAdmin(string email, string password)
         {
-            // Hardcoded admin credentials
-            const string ADMIN_EMAIL = "admin@gadgethub.com";
-            const string ADMIN_PASSWORD = "admin123";
+            var adminEmail = _configuration["AdminCredentials:Email"];
+            var adminPassword = _configuration["AdminCredentials:Password"];
 
-            if (email == ADMIN_EMAIL && password == ADMIN_PASSWORD)
+            if (!string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword)
+                && email == adminEmail && password == adminPassword)
             {
                 _logger.LogInformation("Admin authenticated successfully");
                 return true;
