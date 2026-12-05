@@ -545,6 +545,10 @@ body {
         display: none;
     }
 
+    .form-group input {
+        font-size: 16px;
+    }
+
     .register-page {
         padding: 1rem 0;
     }

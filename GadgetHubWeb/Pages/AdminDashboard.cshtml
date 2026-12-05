@@ -14,8 +14,8 @@
     <meta http-equiv="Expires" content="0">
     <title>@ViewData["Title"] - @DateTime.Now.Ticks</title>
     <!-- Cache Bust: @DateTime.Now.Ticks -->
-    <link rel="stylesheet" href="~/css/admin-dashboard.css?v=@DateTime.Now.Ticks" />
-    <link rel="stylesheet" href="~/css/admin-sidebar.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/admin-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-sidebar.css" asp-append-version="true" />
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -83,6 +83,14 @@
             </div>
         </nav>
     </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="mobile-sidebar-toggle" onclick="toggleSidebar()" title="Menu - Open navigation menu">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
     <!-- Admin Dashboard Content -->
     <div class="dashboard-page admin-dashboard">
@@ -336,9 +344,16 @@
         
         function toggleSidebar() {
             const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
             if (sidebar) {
                 sidebar.classList.toggle('open');
+                backdrop.classList.toggle('open', sidebar.classList.contains('open'));
             }
+        }
+
+        function closeSidebar() {
+            document.getElementById('adminSidebar').classList.remove('open');
+            document.getElementById('sidebarBackdrop').classList.remove('open');
         }
         
         function updateSidebarActiveState(section) {
