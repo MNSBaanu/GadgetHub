@@ -81,6 +81,11 @@
                 <i class="fas fa-file-invoice-dollar sidebar-icon"></i>
             </div>
 
+            <!-- Enquiries -->
+            <div class="sidebar-item" role="button" tabindex="0" onclick="openEnquiriesSection()" data-label="Enquiries" title="Customer Enquiries">
+                <i class="fas fa-envelope sidebar-icon"></i>
+            </div>
+
 
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
@@ -270,6 +275,14 @@
                             </button>
                         </div>
                     </div>
+                    <div class="manual-selection-bar">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" id="manualSelectionToggle" onchange="setManualSelection(this.checked)">
+                            Manual distributor selection
+                        </label>
+                        <span class="form-hint">When on, new orders wait at "Pending Selection" until you choose a distributor for each product and click Process Selected.</span>
+                    </div>
+                    <p class="form-message" id="quotationsMessage" role="status" aria-live="polite"></p>
                     <div class="quotations-content">
                         <div class="quotations-list" id="quotationsList">
                             <!-- Quotations will be loaded here -->
@@ -277,6 +290,35 @@
                     </div>
                 </div>
 
+
+                <div class="dashboard-section" id="enquiriesSection" style="display: none;">
+                    <div class="section-header" role="button" tabindex="0">
+                        <h2>Customer Enquiries</h2>
+                        <div class="section-actions">
+                            <select id="enquiryFilter" class="admin-select" aria-label="Filter enquiries by status" onchange="loadEnquiries()">
+                                <option value="all">All</option>
+                                <option value="New">New</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="loadEnquiries()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overview-table-wrap">
+                        <table class="overview-table">
+                            <thead>
+                                <tr><th scope="col">Date</th><th scope="col">From</th><th scope="col">Subject</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+                            </thead>
+                            <tbody id="enquiriesList">
+                                <tr><td colspan="5" class="overview-empty">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
                 <div class="dashboard-section" id="settingsSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
@@ -483,6 +525,108 @@
             currentSection = 'quotations';
             updateSidebarActiveState('openQuotationsSection');
             loadQuotations();
+            loadManualSelection();
+        }
+
+        function openEnquiriesSection() {
+            hideAllSections();
+            document.getElementById('enquiriesSection').style.display = 'block';
+            currentSection = 'enquiries';
+            updateSidebarActiveState('openEnquiriesSection');
+            loadEnquiries();
+        }
+
+        let adminEnquiries = [];
+
+        async function loadEnquiries() {
+            const body = document.getElementById('enquiriesList');
+            const status = document.getElementById('enquiryFilter').value;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Enquiry?status=${encodeURIComponent(status)}`);
+                if (!response.ok) throw new Error(response.status);
+                adminEnquiries = await response.json();
+                body.innerHTML = adminEnquiries.length === 0
+                    ? '<tr><td colspan="5" class="overview-empty">No enquiries.</td></tr>'
+                    : adminEnquiries.map(e => `
+                        <tr>
+                            <td>${new Date(e.createdAt).toLocaleDateString()}</td>
+                            <td>${escapeText(e.name)}<br><span class="offer-muted">${escapeText(e.email)}</span></td>
+                            <td>${escapeText(e.subject)}</td>
+                            <td><span class="overview-status">${escapeText(e.status)}</span></td>
+                            <td><button type="button" class="overview-link" onclick="openEnquiry(${e.id})">${e.adminReply ? 'View' : 'Reply'}</button></td>
+                        </tr>`).join('');
+            } catch (error) {
+                body.innerHTML = '<tr><td colspan="5" class="overview-empty">Could not load enquiries.</td></tr>';
+            }
+        }
+
+        function openEnquiry(id) {
+            const enquiry = adminEnquiries.find(e => e.id === id);
+            if (!enquiry) return;
+            const statuses = ['New', 'In Progress', 'Resolved', 'Closed'];
+            openAdminModal(`Enquiry from ${enquiry.name}`, `
+                <form id="enquiryReplyForm">
+                    <dl class="detail-list">
+                        <dt>Email</dt><dd>${escapeText(enquiry.email)}</dd>
+                        <dt>Subject</dt><dd>${escapeText(enquiry.subject)}</dd>
+                        <dt>Received</dt><dd>${new Date(enquiry.createdAt).toLocaleString()}</dd>
+                        <dt>Message</dt><dd class="enquiry-message">${escapeText(enquiry.message)}</dd>
+                    </dl>
+                    <div class="form-group">
+                        <label for="enquiryStatusSelect">Status</label>
+                        <select id="enquiryStatusSelect" class="admin-select">
+                            ${statuses.map(s => `<option value="${s}"${s === enquiry.status ? ' selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="enquiryReplyText">Reply (shown to the customer on the Contact page when they are logged in)</label>
+                        <textarea id="enquiryReplyText" class="admin-textarea" rows="4" maxlength="2000">${escapeText(enquiry.adminReply || '')}</textarea>
+                    </div>
+                    <p class="form-message" id="adminFormMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </form>`);
+            document.getElementById('enquiryReplyForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const reply = document.getElementById('enquiryReplyText').value.trim();
+                let status = document.getElementById('enquiryStatusSelect').value;
+                if (reply && !enquiry.adminReply && status === 'New') status = 'Resolved';
+                if (await adminPut(`@ServiceUrls.GadgetHubApi/api/Enquiry/${enquiry.id}`, { status, adminReply: reply })) {
+                    closeAdminModal();
+                    await loadEnquiries();
+                }
+            });
+        }
+
+        async function loadManualSelection() {
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Admin/settings/manual-selection');
+                if (response.ok) {
+                    document.getElementById('manualSelectionToggle').checked = (await response.json()).enabled;
+                }
+            } catch (error) {
+                console.error('Could not load manual selection setting', error);
+            }
+        }
+
+        async function setManualSelection(enabled) {
+            const message = document.getElementById('quotationsMessage');
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Admin/settings/manual-selection', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled })
+                });
+                if (!response.ok) throw new Error(response.status);
+                message.textContent = enabled
+                    ? 'Manual selection is on. New orders will wait for your decision.'
+                    : 'Manual selection is off. New orders pick the best distributor automatically.';
+            } catch (error) {
+                document.getElementById('manualSelectionToggle').checked = !enabled;
+                message.textContent = 'Could not save the setting. Please try again.';
+            }
         }
         
 
@@ -1238,15 +1382,16 @@
 
             quotationsList.innerHTML = filteredQuotations.map(quotation => {
                 const isConfirmed = quotation.quotations.some(quote => quote.status === 'Confirmed' || quote.status === 'Selected');
+                const canDecide = !isConfirmed && quotation.orderStatus === 'Pending Selection';
                 const cardClass = isConfirmed ? 'quotation-comparison-card confirmed' : 'quotation-comparison-card pending';
                 
                 return `
-                    <div class="${cardClass}">
+                    <div class="${cardClass}" data-order-id="${quotation.orderId}">
                         <div class="quotation-header">
                             <h3>${quotation.productName}</h3>
                             <div class="quotation-details">
                                 <span class="quantity">Quantity: ${quotation.quantity}</span>
-                                <span class="order-id">Order ID: ${quotation.orderId}</span>
+                                <span class="order-id">Order ${escapeText(quotation.orderNumber || quotation.orderId)} (${escapeText(quotation.orderStatus || '')})</span>
                                 ${isConfirmed ? '<span class="status-indicator confirmed"><i class="fas fa-check-circle"></i> Confirmed</span>' : '<span class="status-indicator pending"><i class="fas fa-clock"></i> Pending</span>'}
                             </div>
                         </div>
@@ -1258,7 +1403,7 @@
                                      data-quotation-id="${quote.quotationId}">
                                     <div class="distributor-header">
                                         <span class="distributor-name">${quote.distributorName}</span>
-                                        ${!isConfirmed ? `<input type="radio" name="quotation-${quotation.id}" 
+                                        ${canDecide ? `<input type="radio" name="quotation-${quotation.id}" 
                                                value="${quote.distributorName}" 
                                                ${quote.status === 'Selected' ? 'checked' : ''}
                                                onchange="selectDistributor('${quote.quotationId}', '${quote.distributorName}')">` : ''}
@@ -1312,49 +1457,51 @@
 
         // Process selected quotations
         async function processSelectedQuotations() {
-            const selectedQuotations = [];
-            
-            // Collect all selected quotations
+            const message = document.getElementById('quotationsMessage');
+            const byOrder = {};
+            let missing = 0;
+
             document.querySelectorAll('.quotation-comparison-card').forEach(card => {
+                if (!card.querySelector('input[type="radio"]')) return;
                 const selectedRadio = card.querySelector('input[type="radio"]:checked');
-                if (selectedRadio) {
-                    const quotationId = selectedRadio.closest('.distributor-option').getAttribute('data-quotation-id');
-                    const distributorName = selectedRadio.value;
-                    
-                    selectedQuotations.push({
-                        QuotationId: parseInt(quotationId),
-                        DistributorName: distributorName
-                    });
+                const orderId = card.dataset.orderId;
+                if (!selectedRadio) {
+                    missing++;
+                    return;
                 }
+                (byOrder[orderId] = byOrder[orderId] || []).push({
+                    QuotationId: parseInt(selectedRadio.closest('.distributor-option').getAttribute('data-quotation-id')),
+                    DistributorName: selectedRadio.value
+                });
             });
 
-            if (selectedQuotations.length === 0) {
-                // Please select at least one distributor for each quotation
+            if (missing > 0) {
+                message.textContent = `Choose a distributor for every product first (${missing} still open).`;
+                return;
+            }
+            if (Object.keys(byOrder).length === 0) {
+                message.textContent = 'No orders are waiting for a distributor decision.';
                 return;
             }
 
-            try {
-                // console.log('Processing selected quotations:', selectedQuotations); // Removed to prevent HTML logging
-                
-                // Send selected quotations to API
-                const response = await fetch('@ServiceUrls.GadgetHubApi/api/QuotationManagement/process-selected', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ SelectedQuotations: selectedQuotations })
-                });
-
-                if (response.ok) {
-                    // Selected quotations processed successfully
-                    loadQuotations(); // Refresh the list
-                } else {
-                    // Error processing quotations
+            const results = [];
+            for (const selectedQuotations of Object.values(byOrder)) {
+                try {
+                    const response = await fetch('@ServiceUrls.GadgetHubApi/api/QuotationManagement/process-selected', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ SelectedQuotations: selectedQuotations })
+                    });
+                    const data = await response.json().catch(() => ({}));
+                    results.push(response.ok ? 'confirmed' : (data.message || `failed (error ${response.status})`));
+                } catch (error) {
+                    results.push('failed (server unreachable)');
                 }
-            } catch (error) {
-                console.error('Error processing quotations:', error);
-                // Error processing quotations
             }
+            const confirmed = results.filter(r => r === 'confirmed').length;
+            const problems = results.filter(r => r !== 'confirmed');
+            message.textContent = `${confirmed} order(s) confirmed with the chosen distributors.` + (problems.length ? ' ' + problems.join(' ') : '');
+            loadQuotations();
         }
 
         function refreshQuotations() {

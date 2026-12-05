@@ -25,6 +25,8 @@
     <script src="/api-config.js"></script>
     <script src="~/js/auth.js"></script>
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -223,18 +225,27 @@
     <script>
         // Load products when page loads
         document.addEventListener('DOMContentLoaded', function() {
-            loadProducts();
             setupEventListeners();
+            loadProducts();
             updateCartCounter();
             // Update navigation based on login status
             updateNavigation();
         });
 
         // Function to load products from API
+        let currentCategory = 'all';
+        let searchTimer = null;
+        let searchRequest = 0;
+
         async function loadProducts(category = 'all') {
+            currentCategory = category;
+            const term = document.getElementById('searchInput').value.trim();
+            const requestId = ++searchRequest;
             try {
-                // Fetch from GadgetHub API which compares prices across all distributors
-                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/product?category=${category}`);
+                const params = new URLSearchParams({ category });
+                if (term) params.set('q', term);
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/product/search?${params}`);
+                if (requestId !== searchRequest) return;
                 
                 if (response.ok) {
                     const bestProducts = await response.json();
@@ -309,7 +320,15 @@
         // Function to setup event listeners for search
         function setupEventListeners() {
             const searchInput = document.getElementById('searchInput');
-            searchInput.addEventListener('input', filterProducts);
+            searchInput.addEventListener('input', () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => loadProducts(currentCategory), 300);
+            });
+            const initialTerm = new URLSearchParams(window.location.search).get('q');
+            if (initialTerm) {
+                searchInput.value = initialTerm;
+                document.getElementById('searchInputContainer').style.display = 'block';
+            }
         }
 
         // Function to toggle search input
@@ -352,25 +371,6 @@
                 } else {
                     item.classList.remove('active');
                 }
-            });
-        }
-
-        // Function to filter products (search only - category filtering is handled by API)
-        function filterProducts() {
-            const searchValue = document.getElementById('searchInput').value.toLowerCase();
-            const productCards = document.querySelectorAll('.product-card');
-
-            productCards.forEach(card => {
-                const productName = card.querySelector('h3').textContent.toLowerCase();
-                const productDescription = card.querySelector('.description').textContent.toLowerCase();
-
-                let isMatch = true;
-
-                if (searchValue && !productName.includes(searchValue) && !productDescription.includes(searchValue)) {
-                    isMatch = false;
-                }
-
-                card.style.display = isMatch ? 'flex' : 'none';
             });
         }
 

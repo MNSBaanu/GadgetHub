@@ -19,6 +19,7 @@ namespace GadgetHubAPI.Controllers
         private readonly CustomerRepo _customerRepo;
         private readonly GadgetHubDBContext _context;
         private readonly DistributorOpsService _distributorOps;
+        private readonly AppSettingsService _settings;
 
         public AdminController(
             ILogger<AdminController> logger,
@@ -27,7 +28,8 @@ namespace GadgetHubAPI.Controllers
             QuotationComparisonRepo quotationComparisonRepo,
             CustomerRepo customerRepo,
             GadgetHubDBContext context,
-            DistributorOpsService distributorOps)
+            DistributorOpsService distributorOps,
+            AppSettingsService settings)
         {
             _logger = logger;
             _orderRepo = orderRepo;
@@ -36,6 +38,18 @@ namespace GadgetHubAPI.Controllers
             _customerRepo = customerRepo;
             _context = context;
             _distributorOps = distributorOps;
+            _settings = settings;
+        }
+
+        [HttpGet("settings/manual-selection")]
+        public async Task<IActionResult> GetManualSelection() =>
+            Ok(new { enabled = await _settings.GetBoolAsync(AppSettingsService.ManualSelectionKey) });
+
+        [HttpPut("settings/manual-selection")]
+        public async Task<IActionResult> SetManualSelection([FromBody] ToggleRequest request)
+        {
+            await _settings.SetBoolAsync(AppSettingsService.ManualSelectionKey, request.Enabled);
+            return Ok(new { enabled = request.Enabled });
         }
 
         [HttpGet("top-products")]
@@ -147,5 +161,10 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
+    }
+
+    public class ToggleRequest
+    {
+        public bool Enabled { get; set; }
     }
 }

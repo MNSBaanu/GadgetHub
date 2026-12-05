@@ -1229,3 +1229,149 @@ body {
         font-size: 1.5rem;
     }
 }
+
+.enquiry-section {
+    max-width: 760px;
+    margin: 4rem auto 0;
+}
+
+.enquiry-section h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 2rem;
+}
+
+.enquiry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.enquiry-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.enquiry-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 0.95rem;
+}
+
+.enquiry-form input,
+.enquiry-form select,
+.enquiry-form textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.enquiry-form textarea {
+    resize: vertical;
+}
+
+.enquiry-submit {
+    align-self: flex-start;
+    background: #1a1a1a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.8rem 1.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.enquiry-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.enquiry-status {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.9rem;
+}
+
+.enquiry-status.success {
+    color: #15803d;
+}
+
+.enquiry-status.error {
+    color: #b91c1c;
+}
+
+.my-enquiries {
+    margin-top: 2rem;
+}
+
+.my-enquiries h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.my-enquiries ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.my-enquiry {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+}
+
+.my-enquiry-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.my-enquiry-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    white-space: nowrap;
+}
+
+.my-enquiry-date {
+    color: #6b7280;
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0.5rem;
+}
+
+.my-enquiry-reply {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .enquiry-row {
+        grid-template-columns: 1fr;
+    }
+
+    .enquiry-form {
+        padding: 1.25rem;
+    }
+}

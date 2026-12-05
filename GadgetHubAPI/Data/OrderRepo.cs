@@ -43,6 +43,11 @@ namespace GadgetHubAPI.Data
                 .FirstOrDefault(o => o.Id == id);
         }
 
+        public Order? GetOrderByOrderNumber(string orderNumber)
+        {
+            return _context.Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        }
+
         public bool AddOrder(Order order)
         {
             try

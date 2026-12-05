@@ -1,0 +1,327 @@
+@page
+@model GadgetHubWeb.Pages.DistributorPortalModel
+@{
+    ViewData["Title"] = "Distributor Portal - GadgetHub";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/distributor-portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="dp-header">
+        <a href="/" class="dp-logo">GadgetHub <span>Distributor Portal</span></a>
+        <div class="dp-user" id="dpUser" hidden>
+            <span id="dpDistributorName"></span>
+            <button type="button" class="dp-btn dp-btn-outline" onclick="logoutDistributor()">Log out</button>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="dp-main">
+        <section id="dpLogin" class="dp-login" aria-labelledby="dpLoginTitle">
+            <h1 id="dpLoginTitle">Distributor login</h1>
+            <p class="dp-muted">Manage the GadgetHub orders sent to you and keep your prices and stock up to date.</p>
+            <form id="dpLoginForm" novalidate>
+                <label for="dpDistributor">Distributor
+                    <select id="dpDistributor" required>
+                        <option value="ElectroCom">ElectroCom</option>
+                        <option value="TechWorld">TechWorld</option>
+                        <option value="GadgetCentral">GadgetCentral</option>
+                    </select>
+                </label>
+                <label for="dpPassword">Password
+                    <input type="password" id="dpPassword" required autocomplete="current-password" maxlength="200">
+                </label>
+                <p id="dpLoginMessage" class="dp-message" role="alert"></p>
+                <button type="submit" class="dp-btn">Log in</button>
+            </form>
+        </section>
+
+        <section id="dpDashboard" hidden>
+            <h1 class="dp-title" id="dpTitle">Dashboard</h1>
+            <div class="dp-stats">
+                <div class="dp-stat"><span class="dp-stat-value" id="statOrders">—</span><span class="dp-stat-label">Total orders</span></div>
+                <div class="dp-stat"><span class="dp-stat-value" id="statOpen">—</span><span class="dp-stat-label">To fulfil</span></div>
+                <div class="dp-stat"><span class="dp-stat-value" id="statRevenue">—</span><span class="dp-stat-label">Revenue</span></div>
+                <div class="dp-stat"><span class="dp-stat-value" id="statLowStock">—</span><span class="dp-stat-label">Low stock (&lt; 5)</span></div>
+            </div>
+
+            <div class="dp-tabs" role="tablist">
+                <button type="button" role="tab" id="tabOrders" aria-selected="true" aria-controls="panelOrders" onclick="showTab('Orders')">Orders</button>
+                <button type="button" role="tab" id="tabProducts" aria-selected="false" aria-controls="panelProducts" onclick="showTab('Products')">Products &amp; stock</button>
+            </div>
+            <p id="dpMessage" class="dp-message" role="status" aria-live="polite"></p>
+
+            <div id="panelOrders" role="tabpanel" aria-labelledby="tabOrders" class="dp-panel">
+                <div class="dp-toolbar">
+                    <select id="orderFilter" aria-label="Filter orders by status" onchange="renderOrders()">
+                        <option value="open">To fulfil</option>
+                        <option value="all">All orders</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button type="button" class="dp-btn dp-btn-outline" onclick="loadOrders()">Refresh</button>
+                </div>
+                <div class="dp-table-wrap">
+                    <table class="dp-table">
+                        <thead>
+                            <tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status</th></tr>
+                        </thead>
+                        <tbody id="ordersBody"><tr><td colspan="6" class="dp-muted">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="panelProducts" role="tabpanel" aria-labelledby="tabProducts" class="dp-panel" hidden>
+                <div class="dp-toolbar">
+                    <input type="search" id="productSearch" placeholder="Search products" aria-label="Search products" oninput="renderProducts()">
+                    <button type="button" class="dp-btn dp-btn-outline" onclick="loadProducts()">Refresh</button>
+                </div>
+                <div class="dp-table-wrap">
+                    <table class="dp-table">
+                        <thead>
+                            <tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Price (LKR)</th><th scope="col">Stock</th><th scope="col"><span class="sr-only">Save</span></th></tr>
+                        </thead>
+                        <tbody id="productsBody"><tr><td colspan="5" class="dp-muted">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const portalApi = '@ServiceUrls.GadgetHubApi/api/DistributorPortal';
+        const SESSION_KEY = 'distributorSession';
+        const STATUSES = ['Received', 'Processing', 'Shipped', 'Delivered'];
+        let orders = [];
+        let products = [];
+
+        function escapeText(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
+        function formatLkr(value) {
+            return `LKR ${(parseFloat(value) || 0).toLocaleString()}`;
+        }
+
+        function setMessage(id, text, isError) {
+            const el = document.getElementById(id);
+            el.textContent = text || '';
+            el.classList.toggle('error', !!isError);
+        }
+
+        async function portalFetch(path, options = {}) {
+            const headers = Object.assign({ 'X-Distributor-Session': sessionStorage.getItem(SESSION_KEY) || '' }, options.headers || {});
+            const response = await fetch(portalApi + path, Object.assign({}, options, { headers }));
+            if (response.status === 401) {
+                sessionStorage.removeItem(SESSION_KEY);
+                showLogin('Your session has ended. Please log in again.');
+                throw new Error('unauthorized');
+            }
+            return response;
+        }
+
+        function showLogin(message) {
+            document.getElementById('dpDashboard').hidden = true;
+            document.getElementById('dpUser').hidden = true;
+            document.getElementById('dpLogin').hidden = false;
+            setMessage('dpLoginMessage', message, !!message);
+        }
+
+        function showDashboard(distributor) {
+            document.getElementById('dpLogin').hidden = true;
+            document.getElementById('dpDashboard').hidden = false;
+            document.getElementById('dpUser').hidden = false;
+            document.getElementById('dpDistributorName').textContent = distributor;
+            document.getElementById('dpTitle').textContent = `${distributor} dashboard`;
+            loadOrders();
+            loadProducts();
+        }
+
+        document.getElementById('dpLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const password = document.getElementById('dpPassword').value;
+            if (!password) {
+                setMessage('dpLoginMessage', 'Enter your password.', true);
+                return;
+            }
+            try {
+                const response = await fetch(`${portalApi}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ distributor: document.getElementById('dpDistributor').value, password })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    setMessage('dpLoginMessage', data.message || 'Login failed.', true);
+                    return;
+                }
+                sessionStorage.setItem(SESSION_KEY, data.sessionId);
+                document.getElementById('dpPassword').value = '';
+                showDashboard(data.distributor);
+            } catch (error) {
+                setMessage('dpLoginMessage', 'Could not reach the server. Please try again.', true);
+            }
+        });
+
+        async function logoutDistributor() {
+            try {
+                await portalFetch('/logout', { method: 'POST' });
+            } catch (error) { }
+            sessionStorage.removeItem(SESSION_KEY);
+            showLogin();
+        }
+
+        function showTab(name) {
+            ['Orders', 'Products'].forEach(tab => {
+                document.getElementById(`tab${tab}`).setAttribute('aria-selected', String(tab === name));
+                document.getElementById(`panel${tab}`).hidden = tab !== name;
+            });
+        }
+
+        function updateStats() {
+            const active = orders.filter(o => o.status !== 'Cancelled');
+            document.getElementById('statOrders').textContent = orders.length;
+            document.getElementById('statOpen').textContent = active.filter(o => !['Shipped', 'Delivered'].includes(o.status)).length;
+            document.getElementById('statRevenue').textContent = formatLkr(active.reduce((sum, o) => sum + (o.totalAmount || 0), 0));
+            document.getElementById('statLowStock').textContent = products.filter(p => p.stock < 5).length;
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await portalFetch('/orders');
+                if (!response.ok) throw new Error(response.status);
+                orders = await response.json();
+                renderOrders();
+                updateStats();
+            } catch (error) {
+                if (error.message !== 'unauthorized') {
+                    document.getElementById('ordersBody').innerHTML = '<tr><td colspan="6" class="dp-muted">Could not load orders.</td></tr>';
+                }
+            }
+        }
+
+        function renderOrders() {
+            const filter = document.getElementById('orderFilter').value;
+            const list = orders.filter(o => filter === 'all'
+                || (filter === 'open' ? !['Shipped', 'Delivered', 'Cancelled'].includes(o.status) : o.status === filter));
+            document.getElementById('ordersBody').innerHTML = list.length === 0
+                ? '<tr><td colspan="6" class="dp-muted">No orders here.</td></tr>'
+                : list.map(o => `
+                    <tr>
+                        <td>${escapeText(o.orderNumber)}</td>
+                        <td>${new Date(o.orderDate).toLocaleDateString()}</td>
+                        <td>${escapeText(o.customerName)}<br><span class="dp-muted">${escapeText(o.shippingAddress)}</span></td>
+                        <td>${(o.orderItems || []).map(i => `${escapeText(i.productName || 'Product ' + i.productId)} × ${i.quantity}`).join('<br>')}</td>
+                        <td>${formatLkr(o.totalAmount)}</td>
+                        <td>${o.status === 'Cancelled'
+                            ? '<span class="dp-badge cancelled">Cancelled</span>'
+                            : `<select aria-label="Status of order ${escapeText(o.orderNumber)}" onchange="updateOrderStatus(${o.id}, this)">
+                                ${STATUSES.map(s => `<option value="${s}"${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}
+                               </select>`}</td>
+                    </tr>`).join('');
+        }
+
+        async function updateOrderStatus(id, select) {
+            const order = orders.find(o => o.id === id);
+            const previous = order.status;
+            select.disabled = true;
+            try {
+                const response = await portalFetch(`/orders/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: select.value })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || `Update failed (${response.status}).`);
+                order.status = select.value;
+                setMessage('dpMessage', `Order ${order.orderNumber} is now ${order.status}.`);
+                updateStats();
+            } catch (error) {
+                select.value = previous;
+                if (error.message !== 'unauthorized') setMessage('dpMessage', error.message, true);
+            } finally {
+                select.disabled = false;
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await portalFetch('/products');
+                if (!response.ok) throw new Error(response.status);
+                products = await response.json();
+                renderProducts();
+                updateStats();
+            } catch (error) {
+                if (error.message !== 'unauthorized') {
+                    document.getElementById('productsBody').innerHTML = '<tr><td colspan="5" class="dp-muted">Could not load products.</td></tr>';
+                }
+            }
+        }
+
+        function renderProducts() {
+            const term = document.getElementById('productSearch').value.trim().toLowerCase();
+            const list = products.filter(p => !term || p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term));
+            document.getElementById('productsBody').innerHTML = list.length === 0
+                ? '<tr><td colspan="5" class="dp-muted">No products found.</td></tr>'
+                : list.map(p => `
+                    <tr class="${p.stock < 5 ? 'dp-low' : ''}">
+                        <td>${escapeText(p.name)}</td>
+                        <td>${escapeText(p.category)}</td>
+                        <td><input type="number" id="price-${p.id}" min="0.01" step="0.01" value="${p.price}" aria-label="Price of ${escapeText(p.name)}"></td>
+                        <td><input type="number" id="stock-${p.id}" min="0" step="1" value="${p.stock}" aria-label="Stock of ${escapeText(p.name)}"></td>
+                        <td><button type="button" class="dp-btn dp-btn-small" onclick="saveProduct(${p.id}, this)">Save</button></td>
+                    </tr>`).join('');
+        }
+
+        async function saveProduct(id, button) {
+            const price = parseFloat(document.getElementById(`price-${id}`).value);
+            const stock = parseInt(document.getElementById(`stock-${id}`).value, 10);
+            if (!(price > 0) || !(stock >= 0)) {
+                setMessage('dpMessage', 'Enter a price above 0 and a stock of 0 or more.', true);
+                return;
+            }
+            button.disabled = true;
+            try {
+                const response = await portalFetch(`/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ price, stock })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || `Save failed (${response.status}).`);
+                const product = products.find(p => p.id === id);
+                product.price = price;
+                product.stock = stock;
+                setMessage('dpMessage', `${product.name} saved.`);
+                updateStats();
+            } catch (error) {
+                if (error.message !== 'unauthorized') setMessage('dpMessage', error.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        (async function init() {
+            if (!sessionStorage.getItem(SESSION_KEY)) return showLogin();
+            try {
+                const response = await portalFetch('/me');
+                if (response.ok) showDashboard((await response.json()).distributor);
+            } catch (error) { }
+        })();
+    </script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>

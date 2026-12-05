@@ -45,6 +45,8 @@ builder.Services.AddScoped<OrderProcessingService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductAdminService>();
 builder.Services.AddScoped<DistributorOpsService>();
+builder.Services.AddScoped<AppSettingsService>();
+builder.Services.AddSingleton<DistributorSessionStore>();
 builder.Services.AddScoped<NotificationService>();
 
 // Add services to the container
@@ -71,6 +73,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+await SchemaUpdater.EnsureAsync(app.Services);
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())

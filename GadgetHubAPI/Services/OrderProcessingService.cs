@@ -15,6 +15,7 @@ namespace GadgetHubAPI.Services
         private readonly IMapper _mapper;
         private readonly ILogger<OrderProcessingService> _logger;
         private readonly ServiceUrlsOptions _serviceUrls;
+        private readonly AppSettingsService _settings;
 
         public OrderProcessingService(
             HttpClient httpClient,
@@ -24,7 +25,8 @@ namespace GadgetHubAPI.Services
             DistributorService distributorService,
             IMapper mapper,
             ILogger<OrderProcessingService> logger,
-            ServiceUrlsOptions serviceUrls)
+            ServiceUrlsOptions serviceUrls,
+            AppSettingsService settings)
         {
             _httpClient = httpClient;
             _orderRepo = orderRepo;
@@ -34,6 +36,7 @@ namespace GadgetHubAPI.Services
             _mapper = mapper;
             _logger = logger;
             _serviceUrls = serviceUrls;
+            _settings = settings;
         }
 
         public async Task<OrderReadDTO> ProcessOrderWithDistributors(OrderCreateDTO orderRequest)
@@ -87,6 +90,20 @@ namespace GadgetHubAPI.Services
                 // Step 2: Save quotations to database
                 await _quotationComparisonRepo.SaveQuotationComparisons(quotations, order.Id);
                 _logger.LogInformation($"Saved {quotations.Count} quotations to database");
+
+                if (await _settings.GetBoolAsync(AppSettingsService.ManualSelectionKey))
+                {
+                    var saved = await _quotationComparisonRepo.GetByOrderId(order.Id);
+                    var cheapest = saved
+                        .GroupBy(q => q.ProductId)
+                        .Select(g => g.OrderBy(q => q.UnitPrice).First())
+                        .ToList();
+                    UpdateOrderItemsWithPrices(order.Id, cheapest);
+                    order.Status = "Pending Selection";
+                    order.Notes = "Waiting for an admin to choose the distributors.";
+                    _orderRepo.UpdateOrder(order);
+                    return _mapper.Map<OrderReadDTO>(order);
+                }
 
                 // Step 3: Compare quotations and select best ones
                 var bestQuotations = SelectBestQuotations(quotations, order.Id);

@@ -15,6 +15,9 @@ namespace GadgetHubAPI.Data
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<QuotationComparison> QuotationComparisons { get; set; }
         public DbSet<UserSession> UserSessions { get; set; }
+        public DbSet<Enquiry> Enquiries { get; set; }
+        public DbSet<CustomerCart> CustomerCarts { get; set; }
+        public DbSet<AppSetting> AppSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

@@ -40,6 +40,55 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
+        [HttpGet("search")]
+        public async Task<ActionResult<List<ProductComparisonDTO>>> SearchProducts(
+            [FromQuery] string? q,
+            [FromQuery] string category = "all",
+            [FromQuery] decimal? minPrice = null,
+            [FromQuery] decimal? maxPrice = null,
+            [FromQuery] bool inStock = false,
+            [FromQuery] string sort = "relevance")
+        {
+            try
+            {
+                var term = (q ?? string.Empty).Trim();
+                if (term.Length > 100)
+                {
+                    return BadRequest(new { message = "Search term is too long." });
+                }
+
+                var products = (await _productService.GetBestProductsByCategory(category)).AsEnumerable();
+                if (term.Length > 0)
+                {
+                    products = products.Where(p =>
+                        p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        p.Description.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        p.Category.Contains(term, StringComparison.OrdinalIgnoreCase));
+                }
+                if (minPrice.HasValue) products = products.Where(p => p.Price >= minPrice.Value);
+                if (maxPrice.HasValue) products = products.Where(p => p.Price <= maxPrice.Value);
+                if (inStock) products = products.Where(p => p.Stock > 0);
+
+                products = sort switch
+                {
+                    "price-asc" => products.OrderBy(p => p.Price),
+                    "price-desc" => products.OrderByDescending(p => p.Price),
+                    "name" => products.OrderBy(p => p.Name),
+                    _ => term.Length > 0
+                        ? products.OrderByDescending(p => p.Name.StartsWith(term, StringComparison.OrdinalIgnoreCase))
+                                  .ThenByDescending(p => p.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                        : products
+                };
+
+                return Ok(products.ToList());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching products");
+                return StatusCode(500, "Internal server error");
+            }
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductComparisonDTO>> GetProductById(int id)
         {

@@ -45,6 +45,20 @@ namespace GadgetHubAPI.Services
             return failed;
         }
 
+        public async Task<string?> GetOrderStatusAsync(string distributor, string orderNumber)
+        {
+            try
+            {
+                var order = await CreateClient().GetFromJsonAsync<JsonElement>($"{_serviceUrls.GetDistributorUrl(distributor)}/api/order/by-number/{Uri.EscapeDataString(orderNumber)}");
+                return order.TryGetProperty("status", out var status) ? status.GetString() : null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not read order {OrderNumber} from {Distributor}", orderNumber, distributor);
+                return null;
+            }
+        }
+
         private async Task<DistributorHealthDTO> CheckOneAsync(string distributor)
         {
             var result = new DistributorHealthDTO { Distributor = distributor };

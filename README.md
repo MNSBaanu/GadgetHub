@@ -15,9 +15,13 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 ## Features
 
 - Compare prices across three distributor APIs
-- Customer storefront with cart, wishlist, and checkout
-- Admin dashboard for orders, products, and customers
-- Quotation-based order processing
+- Customer storefront with server-side search, a cart that syncs across devices, a wishlist and checkout
+- Order tracking and customer order cancellation
+- Customer dashboard with account settings
+- Admin dashboard for orders, products, customers, enquiries and quotations, with top products and distributor health
+- Quotation-based order processing, with optional manual distributor selection by the admin
+- Contact form with admin replies
+- Distributor portal where each distributor manages its orders, prices and stock
 
 ![GadgetHub - your ultimate Apple destination](docs/hero.png)
 
@@ -42,6 +46,11 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 | GadgetCentralAPI | Distributor API |
 
 
+
+## Guides
+
+- [Setup guide](docs/SETUP.md): configuration, databases and running locally
+- [Testing guide](docs/TESTING.md): automated tests and a manual test checklist
 
 ## Prerequisites
 

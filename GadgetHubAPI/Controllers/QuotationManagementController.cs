@@ -150,6 +150,14 @@ namespace GadgetHubAPI.Controllers
                     _logger.LogError($"Order {orderId} not found");
                     return NotFound("Order not found");
                 }
+                if (order.Status != "Pending Selection")
+                {
+                    return BadRequest(new { message = $"Order {order.OrderNumber} is {order.Status} and no longer awaits a distributor decision." });
+                }
+                if (request.SelectedQuotations.Any(sq => _quotationComparisonRepo.GetQuotationComparisonById(sq.QuotationId)?.OrderId != orderId))
+                {
+                    return BadRequest(new { message = "All selected quotations must belong to the same order." });
+                }
 
                 // STEP 1: Mark selected quotations as "Confirmed" and others as "Cancelled"
                 _logger.LogInformation($"✅ Step 1: Updating quotation statuses for order {orderId}");
@@ -546,6 +554,8 @@ namespace GadgetHubAPI.Controllers
                     {
                         Id = $"{order.Id}-{product.Id}",
                         OrderId = order.Id,
+                        OrderNumber = order.OrderNumber,
+                        OrderStatus = order.Status,
                         ProductId = product.Id,
                         ProductName = product.Name,
                         Quantity = 1, // Default quantity since it's not stored in QuotationComparison
@@ -941,6 +951,8 @@ namespace GadgetHubAPI.Controllers
     {
         public string Id { get; set; } = string.Empty;
         public int OrderId { get; set; }
+        public string OrderNumber { get; set; } = string.Empty;
+        public string OrderStatus { get; set; } = string.Empty;
         public int ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public int Quantity { get; set; }

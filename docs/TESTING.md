@@ -1,0 +1,64 @@
+# GadgetHub testing guide
+
+## Automated tests
+
+```bash
+dotnet test GadgetHub.Tests
+```
+
+The xUnit project uses the EF Core InMemory provider, so it needs no SQL Server. It covers:
+
+| File | What it checks |
+| --- | --- |
+| `AuthTests.cs` | Password login and the legacy hash upgrade, wrong passwords, customer sessions (expired and deactivated accounts), admin sessions |
+| `DistributorTests.cs` | The distributor API key rule: reads are open, and writes need the key when one is configured |
+| `ProductAdminTests.cs` | Product sync upsert with shared IDs, and admin product validation |
+| `DistributorPortalTests.cs` | Distributor portal login, wrong passwords, lockout and logout |
+
+CI runs these tests on every push.
+
+## Manual test checklist
+
+Run all five services (see [SETUP.md](SETUP.md)), then work through each flow.
+
+### Customer
+
+- [ ] Register at `/Register`, then log in at `/Login`.
+- [ ] On `/Products`, type in the search box. Results come from `/api/Product/search` and update as you type. Category tiles still filter.
+- [ ] Add items to the cart, then log in from another browser. The same cart appears there (server-side cart).
+- [ ] Remove an item in one browser and reload the other. The item is gone there too.
+- [ ] Check out. The confirmation screen shows the order number and **Track This Order** opens `/OrderTracking?order=...`.
+- [ ] On `/Dashboard`, **Cancel Order** works before the order ships and is hidden once it has shipped.
+- [ ] Change password, update address and delete account from the account settings.
+- [ ] Send a message from `/Contact`. When logged in, your previous messages and any admin replies show below the form.
+
+### Admin (`/AdminDashboard`)
+
+- [ ] The overview shows stats, the revenue chart, recent orders, **Top Products** and **Distributor Health** (Refresh re-checks).
+- [ ] Products: add, edit and delete a product. The result message lists each distributor's sync result.
+- [ ] Orders: view an order and change its status.
+- [ ] Customers: view a customer, and edit or deactivate them.
+- [ ] Enquiries: filter by status, open an enquiry and reply. The reply appears for the customer on `/Contact`.
+- [ ] Quotations: turn on **Manual distributor selection** and place an order as a customer. It shows as "Pending Selection". Pick a distributor for each product and click **Process Selected**. The order becomes "Confirmed".
+
+### Distributor (`/DistributorPortal`)
+
+- [ ] Log in with the distributor's `DistributorPortal:Passwords` value. A wrong password is rejected, and after five failures further attempts from your address are blocked for 15 minutes.
+- [ ] The Orders tab lists that distributor's orders. Set an order to **Shipped**. When every distributor on the order has shipped, the customer's order shows "Shipped". Delivered works the same way.
+- [ ] Orders the customer cancelled show as Cancelled and can't be changed.
+- [ ] The Products tab lets you change price and stock and save. The storefront price reflects the change on the next load.
+
+## API smoke tests
+
+Swagger is enabled in Development for each API (`/swagger`). Useful endpoints:
+
+| Endpoint | Auth |
+| --- | --- |
+| `GET /api/Product/search?q=iphone&category=all&sort=price-asc` | none |
+| `POST /api/Enquiry` | none (5 per email per hour) |
+| `GET/PUT /api/Cart` | customer (`X-Session-Id`) |
+| `POST /api/Order/{id}/cancel` | customer |
+| `GET /api/Admin/top-products`, `GET /api/Admin/distributor-health` | admin (`X-Admin-Session`) |
+| `GET/PUT /api/Admin/settings/manual-selection` | admin |
+| `POST /api/DistributorPortal/login` | none |
+| `GET /api/DistributorPortal/orders` | distributor (`X-Distributor-Session`) |

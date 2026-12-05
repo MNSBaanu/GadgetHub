@@ -1,0 +1,49 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace GadgetHubAPI.Data
+{
+    public static class SchemaUpdater
+    {
+        private const string Sql = @"
+IF OBJECT_ID(N'[Enquiries]') IS NULL
+CREATE TABLE [Enquiries] (
+    [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_Enquiries] PRIMARY KEY,
+    [Name] nvarchar(100) NOT NULL,
+    [Email] nvarchar(200) NOT NULL,
+    [Subject] nvarchar(200) NOT NULL,
+    [Message] nvarchar(2000) NOT NULL,
+    [Status] nvarchar(30) NOT NULL,
+    [AdminReply] nvarchar(2000) NULL,
+    [CustomerId] int NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [RepliedAt] datetime2 NULL
+);
+IF OBJECT_ID(N'[CustomerCarts]') IS NULL
+CREATE TABLE [CustomerCarts] (
+    [CustomerId] int NOT NULL CONSTRAINT [PK_CustomerCarts] PRIMARY KEY,
+    [ItemsJson] nvarchar(max) NOT NULL,
+    [UpdatedAt] datetime2 NOT NULL
+);
+IF OBJECT_ID(N'[AppSettings]') IS NULL
+CREATE TABLE [AppSettings] (
+    [Key] nvarchar(100) NOT NULL CONSTRAINT [PK_AppSettings] PRIMARY KEY,
+    [Value] nvarchar(500) NOT NULL
+);";
+
+        public static async Task EnsureAsync(IServiceProvider services)
+        {
+            using var scope = services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<GadgetHubDBContext>();
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<GadgetHubDBContext>>();
+            if (!context.Database.IsRelational()) return;
+            try
+            {
+                await context.Database.ExecuteSqlRawAsync(Sql);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Schema update failed");
+            }
+        }
+    }
+}

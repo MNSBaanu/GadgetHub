@@ -1,0 +1,254 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8f9fa;
+    color: #1a1a1a;
+}
+
+.dp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.dp-logo {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #1a1a1a;
+    text-decoration: none;
+}
+
+.dp-logo span {
+    font-weight: 400;
+    color: #6b7280;
+    margin-left: 0.35rem;
+}
+
+.dp-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 600;
+}
+
+.dp-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.dp-login {
+    max-width: 420px;
+    margin: 3rem auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.dp-login h1,
+.dp-title {
+    font-size: 1.6rem;
+    margin: 0 0 0.5rem;
+}
+
+.dp-login form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.dp-login label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.dp-main input,
+.dp-main select {
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.dp-btn {
+    font: inherit;
+    font-weight: 600;
+    background: #1a1a1a;
+    color: #ffffff;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+}
+
+.dp-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.dp-btn-outline {
+    background: #ffffff;
+    color: #1a1a1a;
+}
+
+.dp-btn-small {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.dp-muted {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.dp-message {
+    min-height: 1.2em;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #15803d;
+}
+
+.dp-message.error {
+    color: #b91c1c;
+}
+
+.dp-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.dp-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.dp-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.dp-stat-label {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.dp-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.dp-tabs button {
+    font: inherit;
+    font-weight: 600;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.dp-tabs button[aria-selected="true"] {
+    color: #1a1a1a;
+    border-bottom-color: #1a1a1a;
+}
+
+.dp-panel {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.dp-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.dp-table-wrap {
+    overflow-x: auto;
+}
+
+.dp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.dp-table th,
+.dp-table td {
+    text-align: left;
+    padding: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: top;
+}
+
+.dp-table th {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.dp-table input[type="number"] {
+    width: 8rem;
+}
+
+.dp-low td {
+    background: #fff7ed;
+}
+
+.dp-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.dp-badge.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 768px) {
+    .dp-header,
+    .dp-main {
+        padding: 1rem;
+    }
+
+    .dp-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dp-toolbar {
+        flex-direction: column;
+    }
+
+    .dp-login {
+        margin: 1.5rem auto;
+        padding: 1.5rem;
+    }
+}

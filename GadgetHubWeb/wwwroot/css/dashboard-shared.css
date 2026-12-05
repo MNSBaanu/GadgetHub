@@ -3539,3 +3539,23 @@ body {
     font-size: 0.85rem;
     color: #6b7280;
 }
+
+.manual-selection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.manual-selection-bar .form-hint {
+    margin: 0;
+}
+
+.enquiry-message {
+    white-space: pre-wrap;
+}
