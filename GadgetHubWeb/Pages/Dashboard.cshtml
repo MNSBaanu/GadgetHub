@@ -177,7 +177,7 @@
                     <div class="dashboard-section" id="ordersSection" style="display: none;">
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>Recent Orders</h2>
-                            <button class="close-section" onclick="closeDetailedSection()">�</button>
+                            <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                         <div class="orders-list" id="recentOrders">
                             <div class="no-orders">
@@ -248,7 +248,7 @@
                     <div class="dashboard-section" id="wishlistSection" style="display: none;">
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>My Wishlist</h2>
-                            <button class="close-section" onclick="closeDetailedSection()">�</button>
+                            <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                         <div class="wishlist-items" id="wishlistItems">
                             <div class="no-items">
@@ -261,7 +261,7 @@
                     <div class="dashboard-section" id="accountSection" style="display: none;">
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
                             <h2>Account Settings</h2>
-                            <button class="close-section" onclick="closeDetailedSection()">�</button>
+                            <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-card" role="button" tabindex="0" onclick="openPasswordModal()">
@@ -286,11 +286,11 @@
                     </div>
 
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
-                            <button class="close-section" onclick="closeDetailedSection()">�</button>
+                            <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                     </div>
 
                         <div class="section-header" role="button" tabindex="0">
-                            <button class="close-section" onclick="closeDetailedSection()">�</button>
+                            <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                     </div>
                 </div>
@@ -301,7 +301,7 @@
         <div class="edit-panel" id="editPanel" onclick="arguments[0].stopPropagation()">
             <div class="edit-panel-header">
                 <h2>Edit Profile</h2>
-                <button class="close-btn" onclick="closeEditPanel()">�</button>
+                <button type="button" class="close-btn" aria-label="Close" onclick="closeEditPanel()">×</button>
             </div>
             <div class="edit-panel-content">
                 <!-- Success Message Container -->
@@ -359,7 +359,7 @@
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
                 <h2 id="passwordModalTitle">Change Password</h2>
-                <button class="close-btn" onclick="closePasswordModal()">�</button>
+                <button type="button" class="close-btn" aria-label="Close" onclick="closePasswordModal()">×</button>
             </div>
             <div class="modal-body">
                 <form id="passwordForm" class="password-form">
@@ -375,6 +375,7 @@
                         <label for="confirmPassword">Confirm New Password</label>
                         <input type="password" id="confirmPassword" name="confirmPassword" required>
                     </div>
+                    <p class="form-message" id="passwordMessage" role="alert"></p>
                     <div class="form-actions">
                         <button type="button" class="btn-cancel" onclick="closePasswordModal()">Cancel</button>
                         <button type="submit" class="btn-save">Update Password</button>
@@ -389,7 +390,7 @@
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="preferencesModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
                 <h2 id="preferencesModalTitle">Account Preferences</h2>
-                <button class="close-btn" onclick="closePreferencesModal()">�</button>
+                <button type="button" class="close-btn" aria-label="Close" onclick="closePreferencesModal()">×</button>
             </div>
             <div class="modal-body">
                 <form id="preferencesForm" class="preferences-form">
@@ -447,16 +448,33 @@
     <div class="modal-overlay" id="addressModal" onclick="closeAddressModal()">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle" onclick="arguments[0].stopPropagation()">
             <div class="modal-header">
-                <h2 id="addressModalTitle">Manage Addresses</h2>
-                <button class="close-btn" onclick="closeAddressModal()">�</button>
+                <h2 id="addressModalTitle">Shipping Address</h2>
+                <button type="button" class="close-btn" aria-label="Close" onclick="closeAddressModal()">×</button>
             </div>
             <div class="modal-body">
-                <div class="address-list" id="addressList">
-                    <div class="no-addresses">
-                        <p>No addresses saved yet.</p>
+                <form id="addressForm">
+                    <div class="form-group">
+                        <label for="addressPhone">Phone</label>
+                        <input type="tel" id="addressPhone" name="phone" autocomplete="tel">
                     </div>
-                </div>
-                <button class="btn-primary" onclick="openAddAddressModal()">Add New Address</button>
+                    <div class="form-group">
+                        <label for="addressLine">Address</label>
+                        <input type="text" id="addressLine" name="address" autocomplete="street-address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addressCity">City</label>
+                        <input type="text" id="addressCity" name="city" autocomplete="address-level2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addressCountry">Country</label>
+                        <input type="text" id="addressCountry" name="country" autocomplete="country-name" required>
+                    </div>
+                    <p class="form-message" id="addressMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAddressModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Save Address</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -475,7 +493,7 @@
                     <p>Deleting your account will permanently remove:</p>
                     <ul>
                         <li>Your profile information</li>
-                        <li>All order history</li>
+                        <li>Access to your order history</li>
                         <li>Saved addresses and preferences</li>
                         <li>Account access and login credentials</li>
                     </ul>
@@ -485,6 +503,7 @@
                         <label for="deletePassword">Confirm your password to delete account:</label>
                         <input type="password" id="deletePassword" name="password" required>
                     </div>
+                    <p class="form-message" id="deleteMessage" role="alert"></p>
                     <div class="form-group">
                         <label for="deleteConfirmation">
                             <input type="checkbox" id="deleteConfirmation" name="confirmation" required>
@@ -1470,6 +1489,7 @@
         function closePasswordModal() {
             document.getElementById('passwordModal').style.display = 'none';
             document.getElementById('passwordForm').reset();
+            document.getElementById('passwordMessage').textContent = '';
         }
 
         function openDeleteAccountModal() {
@@ -1479,6 +1499,7 @@
         function closeDeleteAccountModal() {
             document.getElementById('deleteAccountModal').style.display = 'none';
             document.getElementById('deleteAccountForm').reset();
+            document.getElementById('deleteMessage').textContent = '';
         }
 
         // Handle delete account form submission
@@ -1487,66 +1508,93 @@
             if (deleteAccountForm) {
                 deleteAccountForm.addEventListener('submit', async function(e) {
                     e.preventDefault();
-                    
-                    const password = document.getElementById('deletePassword').value;
-                    const confirmation = document.getElementById('deleteConfirmation').checked;
-                    
-                    if (!confirmation) {
-                        // Please confirm that you understand this action is permanent
+                    const message = document.getElementById('deleteMessage');
+                    message.textContent = '';
+                    if (!document.getElementById('deleteConfirmation').checked) {
+                        message.textContent = 'Please confirm that you understand this is permanent.';
                         return;
                     }
-                    
-                    if (!password) {
-                        // Please enter your password to confirm account deletion
-                        return;
-                    }
-                    
-                    // Double confirmation
-                    // Are you absolutely sure you want to delete your account? This action cannot be undone!
-                    // Proceeding with account deletion
-                    
-                    try {
-                        const sessionId = localStorage.getItem('sessionId');
-                        if (!sessionId) {
-                            // Session not found. Please log in again
-                            return;
-                        }
-                        
-                        // Delete account functionality not implemented yet
-                        // For now, just logout the user
-                        // Delete account feature not available yet. Logging out instead.
+                    const result = await accountRequest('POST', 'delete-account', { password: document.getElementById('deletePassword').value });
+                    if (result.ok) {
                         logout();
-                        return;
-                    } catch (error) {
-                        console.error('Error in delete account:', error);
-                        // An error occurred. Please try again.
+                    } else {
+                        message.textContent = result.message || 'Could not delete your account. Please try again.';
                     }
                 });
             }
         });
 
-        function openAddressModal() {
+        async function accountRequest(method, path, body) {
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Auth/${path}`, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body ? JSON.stringify(body) : undefined
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 401) {
+                    return { ok: false, message: 'Your session has expired. Please log in again.' };
+                }
+                return { ok: response.ok, data, message: data.message };
+            } catch (error) {
+                return { ok: false, message: 'Could not reach the server. Please try again.' };
+            }
+        }
+
+        async function openAddressModal() {
+            const message = document.getElementById('addressMessage');
+            message.textContent = '';
             document.getElementById('addressModal').style.display = 'flex';
+            const result = await accountRequest('GET', 'profile');
+            if (result.ok) {
+                document.getElementById('addressPhone').value = result.data.phone || '';
+                document.getElementById('addressLine').value = result.data.address || '';
+                document.getElementById('addressCity').value = result.data.city || '';
+                document.getElementById('addressCountry').value = result.data.country || '';
+            } else {
+                message.textContent = result.message || 'Could not load your address.';
+            }
         }
 
         function closeAddressModal() {
             document.getElementById('addressModal').style.display = 'none';
         }
 
-        // Password form submission
-        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        document.getElementById('addressForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const formData = new FormData(this);
-            const data = Object.fromEntries(formData);
+            const message = document.getElementById('addressMessage');
+            const result = await accountRequest('PUT', 'profile', Object.fromEntries(new FormData(this)));
+            if (result.ok) {
+                closeAddressModal();
+            } else {
+                message.textContent = result.message || 'Could not save your address.';
+            }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(this));
+            const message = document.getElementById('passwordMessage');
+            message.classList.remove('success');
 
             if (data.newPassword !== data.confirmPassword) {
-                // New passwords do not match!
+                message.textContent = 'New passwords do not match.';
+                return;
+            }
+            if (data.newPassword.length < 6) {
+                message.textContent = 'New password must be at least 6 characters.';
                 return;
             }
 
-            // Simulate password update
-            // Password updated successfully!
-            closePasswordModal();
+            const result = await accountRequest('POST', 'change-password', { currentPassword: data.currentPassword, newPassword: data.newPassword });
+            if (result.ok) {
+                this.reset();
+                message.classList.add('success');
+                message.textContent = 'Password updated.';
+                setTimeout(closePasswordModal, 1200);
+            } else {
+                message.textContent = result.message || 'Could not update your password.';
+            }
         });
 
 

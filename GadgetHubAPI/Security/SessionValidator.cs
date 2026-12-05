@@ -59,7 +59,7 @@ namespace GadgetHubAPI.Security
 
             var session = await _context.UserSessions
                 .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.SessionId == sessionId && s.ExpiresAt > DateTime.UtcNow);
+                .FirstOrDefaultAsync(s => s.SessionId == sessionId && s.ExpiresAt > DateTime.UtcNow && s.Customer!.IsActive);
             return session?.CustomerId;
         }
     }

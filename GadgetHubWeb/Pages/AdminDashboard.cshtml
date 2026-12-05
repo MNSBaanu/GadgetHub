@@ -322,6 +322,16 @@
     </footer>
 
     <!-- Admin Profile Edit Panel -->
+    <div class="modal-overlay" id="adminModal" onclick="closeAdminModal()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="adminModalTitle"></h2>
+                <button type="button" class="close-btn" aria-label="Close" onclick="closeAdminModal()">×</button>
+            </div>
+            <div class="modal-body" id="adminModalBody"></div>
+        </div>
+    </div>
+
     <div class="edit-panel-overlay" id="adminEditPanelOverlay" onclick="closeAdminEditPanel()">
         <div class="edit-panel" id="adminEditPanel" onclick="event.stopPropagation()">
             <div class="edit-panel-header">
@@ -667,73 +677,16 @@
 
         // Load orders
         async function loadOrders() {
+            const ordersList = document.getElementById('ordersList');
             try {
-                console.log('🔍 ADMIN: Trying to load orders from API...');
-                
-                // First try the simple test endpoint
-                const testResponse = await fetch('@ServiceUrls.GadgetHubApi/api/Order/simple');
-                if (testResponse.ok) {
-                    const testData = await testResponse.json();
-                    console.log('✅ ADMIN: Simple test endpoint works:', testData);
-                    
-                    // If simple works, try the full endpoint
-                    const response = await fetch('@ServiceUrls.GadgetHubApi/api/Order/all');
-                    if (response.ok) {
-                        const data = await response.json();
-                        console.log('✅ ADMIN: Full endpoint works:', data);
-                        
-                        if (data && Array.isArray(data)) {
-                            adminData.orders = data.map(order => ({
-                                orderId: order.orderNumber,
-                                customerName: order.customerName,
-                                totalAmount: order.totalAmount,
-                                status: order.status,
-                                orderDate: order.orderDate
-                            }));
-                            displayOrders(adminData.orders);
-                            return;
-                        }
-                    } else {
-                        console.log('⚠️ ADMIN: Full endpoint failed, using simple test data');
-                        // Use the simple test data
-                        adminData.orders = testData.map(order => ({
-                            orderId: order.orderNumber,
-                            customerName: order.customerName,
-                            totalAmount: order.totalAmount,
-                            status: order.status,
-                            orderDate: order.orderDate
-                        }));
-                        displayOrders(adminData.orders);
-                        return;
-                    }
-                }
-                
-                // Fallback to demo data
-                console.log('⚠️ ADMIN: API not working, using demo data');
-                adminData.orders = [
-                    {
-                        orderId: 'GH-2025-001',
-                        customerName: 'Demo Customer',
-                        totalAmount: 1500,
-                        status: 'Confirmed',
-                        orderDate: new Date()
-                    }
-                ];
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Order/all');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                adminData.orders = Array.isArray(data) ? data : [];
                 displayOrders(adminData.orders);
-                
             } catch (error) {
-                console.error('💥 ADMIN: Error loading orders:', error);
-                // Show demo data instead
-                adminData.orders = [
-                    {
-                        orderId: 'GH-2025-001',
-                        customerName: 'Demo Customer',
-                        totalAmount: 1500,
-                        status: 'Confirmed',
-                        orderDate: new Date()
-                    }
-                ];
-                displayOrders(adminData.orders);
+                console.error('Error loading orders:', error);
+                if (ordersList) ordersList.innerHTML = '<p class="no-data">Could not load orders. Please refresh.</p>';
             }
         }
 
@@ -767,38 +720,16 @@
 
         // Load customers
         async function loadCustomers() {
+            const customersList = document.getElementById('customersList');
             try {
-                // Loading customers from API
                 const response = await fetch('@ServiceUrls.GadgetHubApi/api/Customer');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                
-                if (data && Array.isArray(data)) {
-                    adminData.customers = data.map(customer => ({
-                        id: customer.id,
-                        firstName: customer.firstName,
-                        lastName: customer.lastName,
-                        email: customer.email,
-                        phone: customer.phone || 'N/A',
-                        createdDate: customer.createdDate,
-                        lastLoginDate: customer.lastLogin
-                    }));
-                    displayCustomers(adminData.customers);
-                }
+                adminData.customers = Array.isArray(data) ? data : [];
+                displayCustomers(adminData.customers);
             } catch (error) {
                 console.error('Error loading customers:', error);
-                // Show demo data instead
-                adminData.customers = [
-                    {
-                        id: 1,
-                        firstName: 'Demo',
-                        lastName: 'Customer',
-                        email: 'demo@example.com',
-                        phone: 'N/A',
-                        createdDate: new Date(),
-                        lastLoginDate: new Date()
-                    }
-                ];
-                displayCustomers(adminData.customers);
+                if (customersList) customersList.innerHTML = '<p class="no-data">Could not load customers. Please refresh.</p>';
             }
         }
 
@@ -908,14 +839,14 @@
             ordersList.innerHTML = orders.map(order => `
                 <div class="order-item">
                     <div class="order-info">
-                        <h4>Order #${order.orderId}</h4>
-                        <p>Customer: ${order.customerName}</p>
-                        <p>Total: LKR ${order.totalAmount.toLocaleString()}</p>
-                        <p>Status: <span class="status-badge ${order.status.toLowerCase()}">${order.status}</span></p>
+                        <h4>Order #${escapeText(order.orderNumber)}</h4>
+                        <p>Customer: ${escapeText(order.customerName)}</p>
+                        <p>Total: ${formatLkr(order.totalAmount)}</p>
+                        <p>Status: <span class="status-badge ${escapeText(String(order.status).toLowerCase())}">${escapeText(order.status)}</span></p>
                     </div>
                     <div class="order-actions">
-                        <button class="btn btn-sm btn-primary" onclick="viewOrderDetails('${order.orderId}')">View Details</button>
-                        <button class="btn btn-sm btn-secondary" onclick="updateOrderStatus('${order.orderId}')">Update Status</button>
+                        <button class="btn btn-sm btn-primary" onclick="viewOrderDetails(${order.id})">View Details</button>
+                        <button class="btn btn-sm btn-secondary" onclick="updateOrderStatus(${order.id})">Update Status</button>
                     </div>
                 </div>
             `).join('');
@@ -930,6 +861,8 @@
                 ordersList.innerHTML = '<p class="no-data">No completed orders with quotations found</p>';
                 return;
             }
+
+            adminData.completedOrders = completedOrders;
 
             ordersList.innerHTML = completedOrders.map(order => `
                 <div class="order-item completed-order">
@@ -977,14 +910,14 @@
             customersList.innerHTML = customers.map(customer => `
                 <div class="customer-item">
                     <div class="customer-info">
-                        <h4>${customer.firstName} ${customer.lastName}</h4>
-                        <p>Email: ${customer.email}</p>
-                        <p>Phone: ${customer.phone || 'N/A'}</p>
+                        <h4>${escapeText(customer.firstName)} ${escapeText(customer.lastName)}${customer.isActive === false ? ' <span class="overview-status">Inactive</span>' : ''}</h4>
+                        <p>Email: ${escapeText(customer.email)}</p>
+                        <p>Phone: ${escapeText(customer.phone || 'N/A')}</p>
                         <p>Member since: ${new Date(customer.createdDate).toLocaleDateString()}</p>
                     </div>
                     <div class="customer-actions">
-                        <button class="btn btn-sm btn-primary" onclick="viewCustomerDetails('${customer.id}')">View Details</button>
-                        <button class="btn btn-sm btn-secondary" onclick="editCustomer('${customer.id}')">Edit</button>
+                        <button class="btn btn-sm btn-primary" onclick="viewCustomerDetails(${customer.id})">View Details</button>
+                        <button class="btn btn-sm btn-secondary" onclick="editCustomer(${customer.id})">Edit</button>
                     </div>
                 </div>
             `).join('');
@@ -1487,36 +1420,197 @@
             }
         }
 
-        function viewOrderDetails(orderId) {
-            // View order details
+        const ORDER_STATUSES = ['Received', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+
+        function formatLkr(value) {
+            return `LKR ${(parseFloat(value) || 0).toLocaleString()}`;
         }
 
-        function updateOrderStatus(orderId) {
-            // Update order status
+        function openAdminModal(title, html) {
+            document.getElementById('adminModalTitle').textContent = title;
+            document.getElementById('adminModalBody').innerHTML = html;
+            document.getElementById('adminModal').style.display = 'flex';
+            const first = document.querySelector('#adminModalBody input, #adminModalBody select, #adminModalBody button');
+            if (first) first.focus();
         }
 
-        function viewCustomerDetails(customerId) {
-            // View customer details
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
         }
 
-        function editCustomer(customerId) {
-            // Edit customer
+        async function adminPut(url, body) {
+            const message = document.getElementById('adminFormMessage');
+            try {
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (response.ok) return true;
+                message.textContent = response.status === 409
+                    ? 'That email is already used by another customer.'
+                    : `Save failed (error ${response.status}).`;
+            } catch (error) {
+                message.textContent = 'Could not reach the server. Please try again.';
+            }
+            return false;
         }
 
-        function viewProductDetails(productId) {
-            // View product details
+        async function findAdminOrder(key) {
+            if (adminData.orders.length === 0) await loadOrders();
+            return adminData.orders.find(o => String(o.id) === String(key) || o.orderNumber === key);
         }
 
-        function editProduct(productId) {
-            // Edit product
+        async function viewOrderDetails(key) {
+            const order = await findAdminOrder(key);
+            if (!order) {
+                openAdminModal('Order not found', '<p class="no-data">This order could not be loaded.</p>');
+                return;
+            }
+            const items = (order.orderItems || []).map(i => `
+                <tr>
+                    <td>${escapeText(i.productName)}</td>
+                    <td>${i.quantity}</td>
+                    <td>${formatLkr(i.unitPrice)}</td>
+                    <td>${formatLkr(i.totalPrice)}</td>
+                </tr>`).join('');
+            openAdminModal(`Order #${order.orderNumber}`, `
+                <dl class="detail-list">
+                    <dt>Customer</dt><dd>${escapeText(order.customerName)}</dd>
+                    <dt>Date</dt><dd>${new Date(order.orderDate).toLocaleString()}</dd>
+                    <dt>Status</dt><dd><span class="overview-status">${escapeText(order.status)}</span></dd>
+                    ${order.shippedDate ? `<dt>Shipped</dt><dd>${new Date(order.shippedDate).toLocaleDateString()}</dd>` : ''}
+                    ${order.deliveredDate ? `<dt>Delivered</dt><dd>${new Date(order.deliveredDate).toLocaleDateString()}</dd>` : ''}
+                    <dt>Total</dt><dd>${formatLkr(order.totalAmount)}</dd>
+                </dl>
+                <div class="overview-table-wrap">
+                    <table class="overview-table">
+                        <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Total</th></tr></thead>
+                        <tbody>${items || '<tr><td colspan="4" class="overview-empty">No items</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
+                    <button type="button" class="btn-save" onclick="updateOrderStatus(${order.id})">Update Status</button>
+                </div>`);
         }
 
-        function openGeneralSettings() {
-            // Open general settings
+        async function updateOrderStatus(id) {
+            const order = await findAdminOrder(id);
+            if (!order) return;
+            const current = String(order.status || '').toLowerCase();
+            const options = ORDER_STATUSES.map(s => `<option value="${s}"${s.toLowerCase() === current ? ' selected' : ''}>${s}</option>`).join('');
+            openAdminModal(`Update Order #${order.orderNumber}`, `
+                <form id="orderStatusForm">
+                    <div class="form-group">
+                        <label for="orderStatusSelect">Status</label>
+                        <select id="orderStatusSelect" class="admin-select">${options}</select>
+                    </div>
+                    <p class="form-message" id="adminFormMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </form>`);
+            document.getElementById('orderStatusForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const status = document.getElementById('orderStatusSelect').value;
+                const body = { status };
+                if (status === 'Shipped') body.shippedDate = new Date().toISOString();
+                if (status === 'Delivered') body.deliveredDate = new Date().toISOString();
+                if (await adminPut(`@ServiceUrls.GadgetHubApi/api/Order/${order.id}/status`, body)) {
+                    closeAdminModal();
+                    await loadOrders();
+                    loadAdminStats();
+                }
+            });
         }
 
-        function openSecuritySettings() {
-            // Open security settings
+        function viewSelectedQuotations(orderId) {
+            const order = (adminData.completedOrders || []).find(o => String(o.orderId) === String(orderId));
+            if (!order) return;
+            const rows = (order.selectedQuotations || []).map(q => `
+                <tr>
+                    <td>${escapeText(q.productName)}</td>
+                    <td>${escapeText(q.distributorName)}</td>
+                    <td>${q.estimatedDeliveryDays} days</td>
+                    <td>${formatLkr(q.unitPrice)}</td>
+                    <td>${formatLkr(q.totalPrice)}</td>
+                </tr>`).join('');
+            openAdminModal(`Quotations for #${order.orderNumber}`, `
+                <div class="overview-table-wrap">
+                    <table class="overview-table">
+                        <thead><tr><th scope="col">Product</th><th scope="col">Distributor</th><th scope="col">Delivery</th><th scope="col">Unit price</th><th scope="col">Total</th></tr></thead>
+                        <tbody>${rows || '<tr><td colspan="5" class="overview-empty">No quotations selected</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
+                </div>`);
+        }
+
+        async function findAdminCustomer(id) {
+            if (adminData.customers.length === 0) await loadCustomers();
+            return adminData.customers.find(c => String(c.id) === String(id));
+        }
+
+        async function viewCustomerDetails(id) {
+            const customer = await findAdminCustomer(id);
+            if (!customer) return;
+            if (adminData.orders.length === 0) await loadOrders();
+            const orders = adminData.orders.filter(o => o.customerId === customer.id);
+            const spent = orders.reduce((sum, o) => sum + (parseFloat(o.totalAmount) || 0), 0);
+            openAdminModal(`${customer.firstName} ${customer.lastName}`, `
+                <dl class="detail-list">
+                    <dt>Email</dt><dd>${escapeText(customer.email)}</dd>
+                    <dt>Phone</dt><dd>${escapeText(customer.phone || 'N/A')}</dd>
+                    <dt>Address</dt><dd>${escapeText([customer.address, customer.city, customer.country].filter(Boolean).join(', ') || 'N/A')}</dd>
+                    <dt>Member since</dt><dd>${new Date(customer.createdDate).toLocaleDateString()}</dd>
+                    <dt>Account</dt><dd>${customer.isActive === false ? 'Inactive' : 'Active'}</dd>
+                    <dt>Orders</dt><dd>${orders.length}</dd>
+                    <dt>Total spent</dt><dd>${formatLkr(spent)}</dd>
+                </dl>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
+                    <button type="button" class="btn-save" onclick="editCustomer(${customer.id})">Edit</button>
+                </div>`);
+        }
+
+        async function editCustomer(id) {
+            const customer = await findAdminCustomer(id);
+            if (!customer) return;
+            const field = (name, label, type = 'text') => `
+                <div class="form-group">
+                    <label for="cust_${name}">${label}</label>
+                    <input type="${type}" id="cust_${name}" name="${name}" value="${escapeText(customer[name] || '')}" required>
+                </div>`;
+            openAdminModal(`Edit ${customer.firstName} ${customer.lastName}`, `
+                <form id="customerEditForm">
+                    ${field('firstName', 'First name')}
+                    ${field('lastName', 'Last name')}
+                    ${field('email', 'Email', 'email')}
+                    ${field('phone', 'Phone', 'tel')}
+                    ${field('address', 'Address')}
+                    ${field('city', 'City')}
+                    ${field('country', 'Country')}
+                    <div class="form-group">
+                        <label class="checkbox-inline"><input type="checkbox" id="cust_isActive"${customer.isActive === false ? '' : ' checked'}> Account active</label>
+                    </div>
+                    <p class="form-message" id="adminFormMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </form>`);
+            document.getElementById('customerEditForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const body = Object.fromEntries(new FormData(this));
+                body.isActive = document.getElementById('cust_isActive').checked;
+                if (await adminPut(`@ServiceUrls.GadgetHubApi/api/Customer/${customer.id}`, body)) {
+                    closeAdminModal();
+                    await loadCustomers();
+                }
+            });
         }
 
         function saveSettings() {

@@ -26,4 +26,9 @@ namespace GadgetHubAPI.DTO
         [Required]
         public string Country { get; set; } = string.Empty;
     }
+
+    public class CustomerUpdateDTO : CustomerWriteDTO
+    {
+        public bool IsActive { get; set; } = true;
+    }
 }

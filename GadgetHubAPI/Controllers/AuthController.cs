@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Model;
+using GadgetHubAPI.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -185,6 +186,90 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
+        [HttpGet("profile")]
+        [RequireCustomer]
+        public async Task<IActionResult> GetProfile()
+        {
+            var customer = await _context.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == HttpContext.CustomerId());
+            if (customer == null)
+                return NotFound();
+
+            return Ok(new
+            {
+                firstName = customer.FirstName,
+                lastName = customer.LastName,
+                email = customer.Email,
+                phone = customer.Phone,
+                address = customer.Address,
+                city = customer.City,
+                country = customer.Country
+            });
+        }
+
+        [HttpPut("profile")]
+        [RequireCustomer]
+        public async Task<IActionResult> UpdateAddress([FromBody] UpdateAddressRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Address) || string.IsNullOrWhiteSpace(request.City) || string.IsNullOrWhiteSpace(request.Country))
+                return BadRequest(new { success = false, message = "Address, city and country are required" });
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == HttpContext.CustomerId());
+            if (customer == null)
+                return NotFound();
+
+            customer.Phone = request.Phone.Trim();
+            customer.Address = request.Address.Trim();
+            customer.City = request.City.Trim();
+            customer.Country = request.Country.Trim();
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
+        [HttpPost("change-password")]
+        [RequireCustomer]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+        {
+            if (string.IsNullOrEmpty(request.NewPassword) || request.NewPassword.Length < 6)
+                return BadRequest(new { success = false, message = "New password must be at least 6 characters" });
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == HttpContext.CustomerId());
+            if (customer == null)
+                return NotFound();
+
+            if (!VerifyPassword(customer, request.CurrentPassword))
+                return BadRequest(new { success = false, message = "Current password is incorrect" });
+
+            customer.Password = HashPassword(request.NewPassword);
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
+        [HttpPost("delete-account")]
+        [RequireCustomer]
+        public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountRequest request)
+        {
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == HttpContext.CustomerId());
+            if (customer == null)
+                return NotFound();
+
+            if (!VerifyPassword(customer, request.Password))
+                return BadRequest(new { success = false, message = "Password is incorrect" });
+
+            customer.IsActive = false;
+            customer.Password = null;
+            customer.FirstName = "Deleted";
+            customer.LastName = "User";
+            customer.Email = $"deleted-{customer.Id}@deleted.gadgethub";
+            customer.Phone = string.Empty;
+            customer.Address = string.Empty;
+            customer.City = string.Empty;
+            customer.Country = string.Empty;
+
+            _context.UserSessions.RemoveRange(_context.UserSessions.Where(s => s.CustomerId == customer.Id));
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
         private static readonly PasswordHasher<Customer> PasswordHasher = new();
 
         private string HashPassword(string password)
@@ -256,5 +341,24 @@ namespace GadgetHubAPI.Controllers
     public class ValidateSessionRequest
     {
         public string SessionId { get; set; } = string.Empty;
+    }
+
+    public class UpdateAddressRequest
+    {
+        public string Phone { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
+    }
+
+    public class ChangePasswordRequest
+    {
+        public string CurrentPassword { get; set; } = string.Empty;
+        public string NewPassword { get; set; } = string.Empty;
+    }
+
+    public class DeleteAccountRequest
+    {
+        public string Password { get; set; } = string.Empty;
     }
 }

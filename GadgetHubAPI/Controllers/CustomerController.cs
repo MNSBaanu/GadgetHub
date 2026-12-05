@@ -48,13 +48,26 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpPut("{id}")]
-        public ActionResult UpdateCustomer(int id, CustomerWriteDTO customerDto)
+        public ActionResult UpdateCustomer(int id, CustomerUpdateDTO customerDto)
         {
-            var customer = _mapper.Map<Customer>(customerDto);
-            customer.Id = id;
+            var customer = _customerRepo.GetCustomerById(id);
+            if (customer == null)
+                return NotFound();
+            if (_customerRepo.EmailInUse(customerDto.Email, id))
+                return Conflict(new { message = "Email is already used by another customer" });
+
+            customer.FirstName = customerDto.FirstName.Trim();
+            customer.LastName = customerDto.LastName.Trim();
+            customer.Email = customerDto.Email.Trim();
+            customer.Phone = customerDto.Phone.Trim();
+            customer.Address = customerDto.Address.Trim();
+            customer.City = customerDto.City.Trim();
+            customer.Country = customerDto.Country.Trim();
+            customer.IsActive = customerDto.IsActive;
+
             if (_customerRepo.UpdateCustomer(customer))
                 return Ok();
-            return NotFound();
+            return StatusCode(500);
         }
 
         [HttpDelete("{id}")]

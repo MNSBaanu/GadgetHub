@@ -72,6 +72,9 @@ public class AuthTests
     public async Task SessionValidator_ReturnsCustomerOnlyForLiveSessions()
     {
         using var context = NewContext();
+        context.Customers.Add(new Customer { Id = 7, Email = "a@b.c", IsActive = true });
+        context.Customers.Add(new Customer { Id = 9, Email = "d@e.f", IsActive = false });
+        context.UserSessions.Add(new UserSession { SessionId = "inactive", CustomerId = 9, Email = "d@e.f", CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(1) });
         context.UserSessions.Add(new UserSession { SessionId = "live", CustomerId = 7, Email = "a@b.c", CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(1) });
         context.UserSessions.Add(new UserSession { SessionId = "old", CustomerId = 8, Email = "a@b.c", CreatedAt = DateTime.UtcNow.AddDays(-9), ExpiresAt = DateTime.UtcNow.AddDays(-1) });
         await context.SaveChangesAsync();
@@ -79,6 +82,7 @@ public class AuthTests
 
         Assert.Equal(7, await validator.GetCustomerIdAsync(RequestWith(SessionValidator.CustomerHeader, "live")));
         Assert.Null(await validator.GetCustomerIdAsync(RequestWith(SessionValidator.CustomerHeader, "old")));
+        Assert.Null(await validator.GetCustomerIdAsync(RequestWith(SessionValidator.CustomerHeader, "inactive")));
         Assert.Null(await validator.GetCustomerIdAsync(new DefaultHttpContext().Request));
         Assert.False(await validator.IsAdminAsync(new DefaultHttpContext().Request));
     }

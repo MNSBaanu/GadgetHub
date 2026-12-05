@@ -25,6 +25,11 @@ namespace GadgetHubAPI.Data
             return _context.Customers.FirstOrDefault(c => c.Id == id);
         }
 
+        public bool EmailInUse(string email, int excludeId)
+        {
+            return _context.Customers.Any(c => c.Email == email.Trim() && c.Id != excludeId);
+        }
+
         public bool AddCustomer(Customer customer)
         {
             try
