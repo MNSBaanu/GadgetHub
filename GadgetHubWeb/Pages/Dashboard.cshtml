@@ -151,6 +151,22 @@
                                 <div class="stat-text">Active Orders</div>
                             </div>
                         </div>
+
+                        <div class="overview-grid">
+                            <div class="overview-panel">
+                                <div class="overview-panel-header">
+                                    <h2>Active Order</h2>
+                                </div>
+                                <div id="activeOrderTracker" aria-live="polite"><p class="overview-empty">Loading…</p></div>
+                            </div>
+                            <div class="overview-panel">
+                                <div class="overview-panel-header">
+                                    <h2>Recent Orders</h2>
+                                    <button type="button" class="overview-link" onclick="openOrdersSection()">View all</button>
+                                </div>
+                                <div id="overviewRecentOrders"><p class="overview-empty">Loading…</p></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -662,6 +678,59 @@
 
         setInterval(checkForNewOrders, 30000);
 
+        const ORDER_STEPS = ['Received', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
+
+        function escapeText(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
+        function renderOverviewOrders(orders) {
+            const tracker = document.getElementById('activeOrderTracker');
+            const list = document.getElementById('overviewRecentOrders');
+            const sorted = [...orders].sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+
+            if (sorted.length === 0) {
+                tracker.innerHTML = '<p class="overview-empty">No active orders. <a href="/Products">Start shopping</a></p>';
+                list.innerHTML = '<p class="overview-empty">You have no orders yet.</p>';
+                return;
+            }
+
+            const active = sorted.find(o => !['delivered', 'cancelled', 'failed', 'error'].includes(String(o.status || '').toLowerCase()));
+            if (active) {
+                const idx = ORDER_STEPS.findIndex(s => s.toLowerCase() === String(active.status || '').toLowerCase());
+                const current = idx < 0 ? 0 : idx;
+                tracker.innerHTML = `
+                    <div class="tracker-head">
+                        <span class="tracker-number">#${escapeText(active.orderNumber)}</span>
+                        <button type="button" class="overview-link" onclick="trackFromOverview('${escapeText(active.orderNumber)}')">Track</button>
+                    </div>
+                    <ol class="tracker-steps">
+                        ${ORDER_STEPS.map((s, i) => `<li class="${i < current ? 'done' : i === current ? 'current' : ''}"${i === current ? ' aria-current="step"' : ''}><span class="tracker-dot"></span><span class="tracker-label">${s}</span></li>`).join('')}
+                    </ol>`;
+            } else {
+                tracker.innerHTML = '<p class="overview-empty">All your orders have been delivered.</p>';
+            }
+
+            list.innerHTML = sorted.slice(0, 5).map(o => `
+                <div class="overview-order">
+                    <div>
+                        <div class="overview-order-number">#${escapeText(o.orderNumber)}</div>
+                        <div class="overview-order-date">${new Date(o.orderDate).toLocaleDateString()}</div>
+                    </div>
+                    <span class="overview-status">${escapeText(o.status)}</span>
+                    <div class="overview-order-total">LKR ${(parseFloat(o.totalAmount) || 0).toLocaleString()}</div>
+                    <button type="button" class="overview-link" onclick="trackFromOverview('${escapeText(o.orderNumber)}')">Track</button>
+                </div>`).join('');
+        }
+
+        function trackFromOverview(orderNumber) {
+            openOrderTracking();
+            document.getElementById('trackingOrderNumber').value = orderNumber;
+            trackOrderFromDashboard();
+        }
+
         async function loadUserStats() {
             try {
                 const userData = JSON.parse(localStorage.getItem('userData') || '{}');
@@ -674,6 +743,7 @@
 
                     if (result && Array.isArray(result) && result.length > 0) {
                         const orders = result;
+                        renderOverviewOrders(orders);
                         const totalOrders = orders.length;
 
 
@@ -734,6 +804,7 @@
                 console.error('Error loading from localStorage:', localStorageError);
             }
 
+            renderOverviewOrders([]);
             document.getElementById('totalOrders').textContent = '0';
             document.getElementById('totalSpent').textContent = 'LKR 0';
             document.getElementById('loyaltyPoints').textContent = '0';
