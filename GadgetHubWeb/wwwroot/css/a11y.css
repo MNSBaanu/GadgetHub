@@ -1,3 +1,7 @@
+html {
+    font-size: 87.5%;
+}
+
 .skip-link {
     position: absolute;
     left: 1rem;
