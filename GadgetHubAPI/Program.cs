@@ -44,6 +44,7 @@ builder.Services.AddScoped<DistributorService>();
 builder.Services.AddScoped<OrderProcessingService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductAdminService>();
+builder.Services.AddScoped<DistributorOpsService>();
 builder.Services.AddScoped<NotificationService>();
 
 // Add services to the container

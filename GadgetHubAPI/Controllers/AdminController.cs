@@ -3,6 +3,7 @@ using System.Text.Json;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.Security;
+using Microsoft.EntityFrameworkCore;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -16,20 +17,42 @@ namespace GadgetHubAPI.Controllers
         private readonly ProductRepo _productRepo;
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly CustomerRepo _customerRepo;
+        private readonly GadgetHubDBContext _context;
+        private readonly DistributorOpsService _distributorOps;
 
         public AdminController(
             ILogger<AdminController> logger,
             OrderRepo orderRepo,
             ProductRepo productRepo,
             QuotationComparisonRepo quotationComparisonRepo,
-            CustomerRepo customerRepo)
+            CustomerRepo customerRepo,
+            GadgetHubDBContext context,
+            DistributorOpsService distributorOps)
         {
             _logger = logger;
             _orderRepo = orderRepo;
             _productRepo = productRepo;
             _quotationComparisonRepo = quotationComparisonRepo;
             _customerRepo = customerRepo;
+            _context = context;
+            _distributorOps = distributorOps;
         }
+
+        [HttpGet("top-products")]
+        public async Task<IActionResult> GetTopProducts([FromQuery] int count = 5)
+        {
+            var top = await _context.OrderItems.AsNoTracking()
+                .Where(i => i.Order!.Status != "Cancelled")
+                .GroupBy(i => new { i.ProductId, Name = i.Product!.Name })
+                .Select(g => new { productId = g.Key.ProductId, name = g.Key.Name, unitsSold = g.Sum(i => i.Quantity), revenue = g.Sum(i => i.TotalPrice) })
+                .OrderByDescending(p => p.unitsSold)
+                .Take(Math.Clamp(count, 1, 20))
+                .ToListAsync();
+            return Ok(top);
+        }
+
+        [HttpGet("distributor-health")]
+        public async Task<IActionResult> GetDistributorHealth() => Ok(await _distributorOps.CheckHealthAsync());
 
         [HttpGet("dashboard-stats")]
         public IActionResult GetDashboardStats()

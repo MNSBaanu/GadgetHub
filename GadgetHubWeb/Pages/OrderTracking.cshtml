@@ -266,6 +266,12 @@ document.getElementById('orderNumber').addEventListener('keypress', function(e) 
         trackOrder();
     }
 });
+
+const orderFromUrl = new URLSearchParams(window.location.search).get('order');
+if (orderFromUrl) {
+    document.getElementById('orderNumber').value = orderFromUrl;
+    trackOrder();
+}
 </script>
 
 <style>

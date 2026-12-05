@@ -744,6 +744,30 @@
                 </div>`).join('');
         }
 
+        const CANCELLABLE_STATUSES = ['received', 'processing', 'pending quotations', 'pending selection', 'confirmed'];
+
+        function canCancelOrder(order) {
+            return order.id && CANCELLABLE_STATUSES.includes(String(order.status || '').toLowerCase());
+        }
+
+        async function cancelOrder(orderId, orderNumber) {
+            if (!confirm(`Cancel order #${orderNumber}? This cannot be undone.`)) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/${orderId}/cancel`, { method: 'POST' });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    alert(data.message || 'Could not cancel this order. Please try again.');
+                    return;
+                }
+                alert(`Order #${orderNumber} has been cancelled.`);
+                loadUserStats();
+                loadRecentOrders();
+                loadAllOrders();
+            } catch (error) {
+                alert('Could not reach the server. Please try again.');
+            }
+        }
+
         function trackFromOverview(orderNumber) {
             openOrderTracking();
             document.getElementById('trackingOrderNumber').value = orderNumber;
@@ -892,6 +916,7 @@
                                             <div class="order-actions">
                                                 <button class="btn-secondary" onclick="viewOrderDetails('${order.orderNumber}')">View Details</button>
                                                 <button class="btn-primary" onclick="reorderItems('${order.orderNumber}')">Reorder</button>
+                                                ${canCancelOrder(order) ? `<button class="btn-danger-outline" onclick="cancelOrder(${order.id}, '${escapeText(order.orderNumber)}')">Cancel Order</button>` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -1048,6 +1073,7 @@
                                             <div class="order-actions">
                                                 <button class="btn-secondary" onclick="viewOrderDetails('${order.orderNumber}')">View Details</button>
                                                 <button class="btn-primary" onclick="reorderItems('${order.orderNumber}')">Reorder</button>
+                                                ${canCancelOrder(order) ? `<button class="btn-danger-outline" onclick="cancelOrder(${order.id}, '${escapeText(order.orderNumber)}')">Cancel Order</button>` : ''}
                                             </div>
                                         </div>
                                     </div>

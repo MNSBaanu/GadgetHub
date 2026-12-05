@@ -18,6 +18,7 @@ namespace GadgetHubAPI.Controllers
         private readonly IMapper _mapper;
         private readonly ILogger<OrderController> _logger;
         private readonly GadgetHubDBContext _context;
+        private readonly DistributorOpsService _distributorOps;
 
         public OrderController(
             OrderRepo orderRepo,
@@ -26,7 +27,8 @@ namespace GadgetHubAPI.Controllers
             DistributorService distributorService,
             IMapper mapper,
             ILogger<OrderController> logger,
-            GadgetHubDBContext context)
+            GadgetHubDBContext context,
+            DistributorOpsService distributorOps)
         {
             _orderRepo = orderRepo;
             _quotationComparisonRepo = quotationComparisonRepo;
@@ -35,6 +37,7 @@ namespace GadgetHubAPI.Controllers
             _mapper = mapper;
             _logger = logger;
             _context = context;
+            _distributorOps = distributorOps;
         }
 
         [HttpPost("create")]
@@ -277,6 +280,43 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogError(ex, "Error updating order status");
                 return StatusCode(500, "Internal server error");
             }
+        }
+
+        private static readonly string[] CancellableStatuses = { "Received", "Processing", "Pending Quotations", "Pending Selection", "Confirmed" };
+
+        [HttpPost("{id}/cancel")]
+        [RequireCustomer]
+        public async Task<ActionResult> CancelOrder(int id)
+        {
+            var order = _orderRepo.GetOrderById(id);
+            if (order == null)
+            {
+                return NotFound();
+            }
+            if (order.CustomerId != HttpContext.CustomerId())
+            {
+                return StatusCode(403);
+            }
+            if (!CancellableStatuses.Contains(order.Status, StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { message = $"Orders that are {order.Status} can no longer be cancelled." });
+            }
+
+            var distributors = (await _quotationComparisonRepo.GetByOrderId(order.Id))
+                .Where(q => q.Status == "Confirmed")
+                .Select(q => q.DistributorName)
+                .Distinct()
+                .ToList();
+            var failed = await _distributorOps.CancelOrderAsync(order.OrderNumber, distributors);
+            if (failed.Count > 0)
+            {
+                return StatusCode(502, new { message = $"Could not cancel with {string.Join(", ", failed)}. Please try again or contact support." });
+            }
+
+            order.Status = "Cancelled";
+            _orderRepo.UpdateOrder(order);
+            _logger.LogInformation("Order {OrderNumber} cancelled by customer", order.OrderNumber);
+            return Ok(new { status = order.Status });
         }
 
         [HttpGet("{id}/tracking")]

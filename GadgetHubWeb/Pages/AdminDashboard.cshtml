@@ -161,6 +161,33 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="overview-grid">
+                        <div class="overview-panel">
+                            <div class="overview-panel-header">
+                                <h2>Top Products</h2>
+                            </div>
+                            <div class="overview-table-wrap">
+                                <table class="overview-table">
+                                    <thead>
+                                        <tr><th scope="col">#</th><th scope="col">Product</th><th scope="col">Units sold</th><th scope="col">Revenue</th></tr>
+                                    </thead>
+                                    <tbody id="adminTopProducts">
+                                        <tr><td colspan="4" class="overview-empty">Loading…</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="overview-panel">
+                            <div class="overview-panel-header">
+                                <h2>Distributor Health</h2>
+                                <button type="button" class="overview-link" onclick="loadDistributorHealth()">Refresh</button>
+                            </div>
+                            <ul id="distributorHealth" class="health-list" aria-live="polite">
+                                <li class="overview-empty">Checking…</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
 
 
@@ -577,6 +604,8 @@
             try {
                 await Promise.all([
                     loadAdminStats(),
+                    loadTopProducts(),
+                    loadDistributorHealth(),
                     loadOrders(),
                     loadCustomers(),
                     loadProducts()
@@ -625,6 +654,45 @@
                     <span class="revenue-fill" style="height:${Math.max(m.total / max * 100, m.total ? 3 : 0)}%"></span>
                     <span class="revenue-label">${m.label}</span>
                 </div>`).join('');
+        }
+
+        async function loadTopProducts() {
+            const body = document.getElementById('adminTopProducts');
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Admin/top-products?count=5');
+                if (!response.ok) throw new Error(response.status);
+                const products = await response.json();
+                body.innerHTML = products.length === 0
+                    ? '<tr><td colspan="4" class="overview-empty">No sales yet.</td></tr>'
+                    : products.map((p, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${escapeText(p.name || 'Product ' + p.productId)}</td>
+                            <td>${p.unitsSold}</td>
+                            <td>${formatLkr(p.revenue)}</td>
+                        </tr>`).join('');
+            } catch (error) {
+                body.innerHTML = '<tr><td colspan="4" class="overview-empty">Could not load top products.</td></tr>';
+            }
+        }
+
+        async function loadDistributorHealth() {
+            const list = document.getElementById('distributorHealth');
+            list.innerHTML = '<li class="overview-empty">Checking…</li>';
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Admin/distributor-health');
+                if (!response.ok) throw new Error(response.status);
+                const results = await response.json();
+                list.innerHTML = results.map(d => `
+                    <li class="health-item">
+                        <span class="health-dot ${d.online ? 'online' : 'offline'}" aria-hidden="true"></span>
+                        <span class="health-name">${escapeText(d.distributor)}</span>
+                        <span class="health-status">${d.online ? 'Online' : 'Offline'}</span>
+                        <span class="health-meta">${d.online ? `${d.responseMs} ms · ${d.productCount ?? 0} products` : '—'}</span>
+                    </li>`).join('');
+            } catch (error) {
+                list.innerHTML = '<li class="overview-empty">Could not check distributors.</li>';
+            }
         }
 
         async function loadAdminStats() {
