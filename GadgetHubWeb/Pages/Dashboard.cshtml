@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -751,15 +752,6 @@
                 const customerId = userData.id;
                 
                 if (customerId) {
-                    
-                    try {
-                        const testResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/all`);
-                        if (!testResponse.ok) {
-                            throw new Error('API is not accessible');
-                        }
-                    } catch (apiError) {
-                        throw new Error('GadgetHubAPI is not running or not accessible');
-                    }
                     
                     const timestamp = new Date().getTime();
                     const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/customer/${customerId}?t=${timestamp}`);

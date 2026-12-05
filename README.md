@@ -73,8 +73,9 @@ dotnet run --project GadgetHubWeb
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | admin@gadgethub.com | admin123 |
 | User | user1@gmail.com | user123 |
+
+Admin credentials are set in `AdminCredentials` in the web app's configuration and are not published.
 
 ## Contributing
 

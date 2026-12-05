@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GadgetHubAPI.Data;
@@ -36,7 +37,7 @@ namespace GadgetHubAPI.Controllers
                 }
 
                 // Verify password
-                if (!VerifyPassword(request.Password, customer.Password ?? string.Empty))
+                if (!VerifyPassword(customer, request.Password))
                 {
                     return Ok(new { success = false, message = "Invalid email or password" });
                 }
@@ -178,20 +179,43 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
+        private static readonly PasswordHasher<Customer> PasswordHasher = new();
+
         private string HashPassword(string password)
+        {
+            return PasswordHasher.HashPassword(null!, password);
+        }
+
+        private static string LegacySha256Hash(string password)
         {
             using var sha256 = SHA256.Create();
             var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
             return Convert.ToBase64String(hashedBytes);
         }
 
-        private bool VerifyPassword(string password, string hashedPassword)
+        private bool VerifyPassword(Customer customer, string password)
         {
-            if (string.IsNullOrEmpty(hashedPassword))
+            var storedHash = customer.Password;
+            if (string.IsNullOrEmpty(storedHash) || string.IsNullOrEmpty(password))
                 return false;
 
-            var hashedInput = HashPassword(password);
-            return hashedInput == hashedPassword;
+            if (storedHash == LegacySha256Hash(password))
+            {
+                customer.Password = HashPassword(password);
+                return true;
+            }
+
+            try
+            {
+                var result = PasswordHasher.VerifyHashedPassword(customer, storedHash, password);
+                if (result == PasswordVerificationResult.SuccessRehashNeeded)
+                    customer.Password = HashPassword(password);
+                return result != PasswordVerificationResult.Failed;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
 
         private string GenerateSessionId()

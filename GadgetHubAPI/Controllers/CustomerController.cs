@@ -3,11 +3,13 @@ using AutoMapper;
 using GadgetHubAPI.Model;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [RequireAdmin]
     public class CustomerController : ControllerBase
     {
         private readonly IMapper _mapper;

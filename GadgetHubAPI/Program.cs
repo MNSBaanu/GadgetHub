@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.Configuration;
+using GadgetHubAPI.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,11 @@ builder.Services.AddScoped<CustomerRepo>();
 builder.Services.AddScoped<OrderRepo>();
 builder.Services.AddScoped<QuotationComparisonRepo>();
 
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<SessionValidator>();
+builder.Services.AddTransient<DistributorApiKeyHandler>();
+builder.Services.AddHttpClient("Distributor").AddHttpMessageHandler<DistributorApiKeyHandler>();
+
 // HTTP client for distributor services with SSL certificate handling
 builder.Services.AddHttpClient<DistributorService>(client =>
 {
@@ -28,9 +34,9 @@ builder.Services.AddHttpClient<DistributorService>(client =>
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler()
 {
     ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
-});
+}).AddHttpMessageHandler<DistributorApiKeyHandler>();
 
-builder.Services.AddHttpClient<OrderProcessingService>();
+builder.Services.AddHttpClient<OrderProcessingService>().AddHttpMessageHandler<DistributorApiKeyHandler>();
 builder.Services.AddHttpClient<ProductService>();
 
 // AutoMapper
@@ -47,12 +53,19 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Add CORS
+var corsOrigins = new List<string>
+{
+    "https://gadgethub.runasp.net",
+    "http://localhost:7234",
+    "https://localhost:7234"
+};
+corsOrigins.AddRange(builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ?? Array.Empty<string>());
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy("AllowGadgetHubWeb", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins(corsOrigins.Distinct().ToArray())
               .AllowAnyMethod()
               .AllowAnyHeader();
     });
@@ -70,7 +83,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 // Use CORS
-app.UseCors("AllowAll");
+app.UseCors("AllowGadgetHubWeb");
 
 app.UseAuthorization();
 app.MapControllers();

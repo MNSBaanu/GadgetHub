@@ -8,9 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 
-// Add CORS services
-builder.Services.AddCors();
-
 // Add database context - use existing GadgetHubDBContext
 builder.Services.AddDbContext<GadgetHubDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("GadgetHubDB")));
@@ -18,8 +15,7 @@ builder.Services.AddDbContext<GadgetHubDBContext>(options =>
 // Add HttpClient for API calls
 builder.Services.AddHttpClient();
 
-// Add AuthService
-builder.Services.AddScoped<AuthService>();
+builder.Services.AddSingleton<AdminSessionStore>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ServiceUrlResolver>();
 
@@ -35,12 +31,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
-// Add CORS support
-app.UseCors(builder => builder
-    .AllowAnyOrigin()
-    .AllowAnyMethod()
-    .AllowAnyHeader());
 
 app.UseRouting();
 

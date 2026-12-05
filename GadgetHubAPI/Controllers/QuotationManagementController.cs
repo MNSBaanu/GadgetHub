@@ -5,6 +5,7 @@ using GadgetHubAPI.Data;
 using GadgetHubAPI.Configuration;
 using AutoMapper;
 using System.Text.Json;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -39,6 +40,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("pending-orders")]
+        [RequireAdmin]
         public ActionResult<List<QuotationManagementDTO>> GetPendingQuotations()
         {
             try
@@ -123,6 +125,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpPost("process-selected")]
+        [RequireAdmin]
         public async Task<ActionResult> ProcessSelectedQuotations([FromBody] ProcessSelectedQuotationsRequest request)
         {
             try
@@ -504,6 +507,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("quotations")]
+        [RequireAdmin]
         public ActionResult<List<QuotationDisplayDTO>> GetQuotations()
         {
             try
@@ -576,6 +580,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("completed-orders/selected-quotations")]
+        [RequireAdmin]
         public ActionResult<List<CompletedOrderQuotationDTO>> GetCompletedOrdersWithSelectedQuotations()
         {
             try
@@ -589,11 +594,12 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting completed orders with selected quotations: {Message}", ex.Message);
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return StatusCode(500, "Internal server error");
             }
         }
 
         [HttpGet("order/{orderId}/quotations")]
+        [RequireAdmin]
         public async Task<ActionResult<QuotationManagementDTO>> GetOrderQuotations(int orderId)
         {
             try
@@ -689,7 +695,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"📡 Getting quotations from {distributorName} to find matching quotation for product {quotation.ProductId}");
 
                 // Get all quotations from distributor
-                using var httpClient = new HttpClient();
+                using var httpClient = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient("Distributor");
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
 
                 var quotationsResponse = await httpClient.GetAsync(quotationsEndpoint);
@@ -829,7 +835,7 @@ namespace GadgetHubAPI.Controllers
                 }
 
                 // Send order to distributor
-                using var httpClient = new HttpClient();
+                using var httpClient = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient("Distributor");
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
 
                 // Log the full JSON payload being sent

@@ -64,6 +64,24 @@ app.UseHttpsRedirection();
 // Use CORS - Must be before Authorization
 app.UseCors("AllowGadgetHub");
 
+var distributorApiKey = app.Configuration["DistributorApiKey"];
+if (string.IsNullOrEmpty(distributorApiKey))
+{
+    app.Logger.LogWarning("DistributorApiKey is not set: write endpoints accept requests without an API key.");
+}
+app.Use(async (context, next) =>
+{
+    var method = context.Request.Method;
+    var isReadOnly = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+    if (!isReadOnly && !string.IsNullOrEmpty(distributorApiKey)
+        && context.Request.Headers["X-Api-Key"].ToString() != distributorApiKey)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return;
+    }
+    await next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 

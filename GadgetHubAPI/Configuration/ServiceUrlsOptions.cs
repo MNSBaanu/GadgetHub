@@ -7,6 +7,7 @@ namespace GadgetHubAPI.Configuration
         public string ElectroCom { get; set; } = string.Empty;
         public string TechWorld { get; set; } = string.Empty;
         public string GadgetCentral { get; set; } = string.Empty;
+        public string GadgetHubWeb { get; set; } = string.Empty;
 
         public string GetDistributorUrl(string distributorName) => distributorName switch
         {

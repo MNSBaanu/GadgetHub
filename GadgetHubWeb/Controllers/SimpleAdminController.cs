@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using GadgetHubWeb.Services;
 
 namespace GadgetHubWeb.Controllers
 {
@@ -8,11 +9,13 @@ namespace GadgetHubWeb.Controllers
     {
         private readonly ILogger<SimpleAdminController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly AdminSessionStore _sessions;
 
-        public SimpleAdminController(ILogger<SimpleAdminController> logger, IConfiguration configuration)
+        public SimpleAdminController(ILogger<SimpleAdminController> logger, IConfiguration configuration, AdminSessionStore sessions)
         {
             _logger = logger;
             _configuration = configuration;
+            _sessions = sessions;
         }
 
         [HttpPost("login")]
@@ -39,8 +42,8 @@ namespace GadgetHubWeb.Controllers
                 if (isValid)
                 {
                     // Generate session ID
-                    var sessionId = Guid.NewGuid().ToString();
-                    _logger.LogInformation($"Simple admin login successful, session created: {sessionId}");
+                    var sessionId = _sessions.Create();
+                    _logger.LogInformation("Simple admin login successful");
                     
                     return Ok(new
                     {
@@ -63,14 +66,8 @@ namespace GadgetHubWeb.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Simple admin login error for email: {request?.Email}");
-                return StatusCode(500, new { success = false, message = "Internal server error", error = ex.Message });
+                return StatusCode(500, new { success = false, message = "Internal server error" });
             }
-        }
-
-        [HttpGet("test")]
-        public IActionResult Test()
-        {
-            return Ok(new { success = true, message = "Simple admin controller is working" });
         }
     }
 }

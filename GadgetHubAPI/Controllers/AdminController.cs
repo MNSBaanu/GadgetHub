@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Services;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [RequireAdmin]
     public class AdminController : ControllerBase
     {
         private readonly ILogger<AdminController> _logger;
@@ -14,10 +16,6 @@ namespace GadgetHubAPI.Controllers
         private readonly ProductRepo _productRepo;
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly CustomerRepo _customerRepo;
-
-        // Hardcoded admin credentials
-        private const string ADMIN_EMAIL = "admin@gadgethub.com";
-        private const string ADMIN_PASSWORD = "admin123";
 
         public AdminController(
             ILogger<AdminController> logger,
@@ -31,87 +29,6 @@ namespace GadgetHubAPI.Controllers
             _productRepo = productRepo;
             _quotationComparisonRepo = quotationComparisonRepo;
             _customerRepo = customerRepo;
-        }
-
-        [HttpPost("login")]
-        public IActionResult Login([FromBody] AdminLoginRequest request)
-        {
-            try
-            {
-                // Validate hardcoded admin credentials
-                if (request.Email == ADMIN_EMAIL && request.Password == ADMIN_PASSWORD)
-                {
-                    // Generate admin session
-                    var sessionId = Guid.NewGuid().ToString();
-                    
-                    return Ok(new
-                    {
-                        success = true,
-                        sessionId = sessionId,
-                        admin = new
-                        {
-                            email = ADMIN_EMAIL,
-                            role = "Administrator",
-                            permissions = new[] { "products", "orders", "customers", "analytics" }
-                        }
-                    });
-                }
-
-                return Ok(new { success = false, message = "Invalid admin credentials" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during admin login");
-                return Ok(new { success = false, message = "An error occurred during admin login" });
-            }
-        }
-
-        [HttpPost("validate-session")]
-        public IActionResult ValidateSession([FromBody] AdminValidateSessionRequest request)
-        {
-            try
-            {
-                // For simplicity, we'll accept any session ID for admin
-                // In production, you'd want to store and validate admin sessions
-                if (!string.IsNullOrEmpty(request.SessionId))
-                {
-                    return Ok(new
-                    {
-                        success = true,
-                        admin = new
-                        {
-                            email = ADMIN_EMAIL,
-                            role = "Administrator",
-                            permissions = new[] { "products", "orders", "customers", "analytics" }
-                        }
-                    });
-                }
-
-                return Ok(new { success = false, message = "Invalid admin session" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during admin session validation");
-                return Ok(new { success = false, message = "An error occurred during admin session validation" });
-            }
-        }
-
-        [HttpPost("logout")]
-        public IActionResult Logout([FromBody] AdminLogoutRequest request)
-        {
-            try
-            {
-                // For simplicity, we'll just return success
-                // In production, you'd want to invalidate the session
-                _logger.LogInformation($"Admin logout requested for session: {request.SessionId}");
-                
-                return Ok(new { success = true, message = "Admin logged out successfully" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during admin logout");
-                return Ok(new { success = false, message = "An error occurred during admin logout" });
-            }
         }
 
         [HttpGet("dashboard-stats")]
@@ -207,21 +124,5 @@ namespace GadgetHubAPI.Controllers
             }
         }
 
-    }
-
-    public class AdminLoginRequest
-    {
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-    }
-
-    public class AdminValidateSessionRequest
-    {
-        public string SessionId { get; set; } = string.Empty;
-    }
-
-    public class AdminLogoutRequest
-    {
-        public string SessionId { get; set; } = string.Empty;
     }
 }

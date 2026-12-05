@@ -21,9 +21,10 @@ namespace GadgetHubAPI.Configuration
             {
                 return new ServiceUrlsOptions
                 {
-                    ElectroCom = "http://gadgethub-electrocom.runasp.net",
-                    TechWorld = "http://gadgethub-techworld.runasp.net",
-                    GadgetCentral = "http://gadgethub-gadgetcentral.runasp.net"
+                    ElectroCom = "https://gadgethub-electrocom.runasp.net",
+                    TechWorld = "https://gadgethub-techworld.runasp.net",
+                    GadgetCentral = "https://gadgethub-gadgetcentral.runasp.net",
+                    GadgetHubWeb = "https://gadgethub.runasp.net"
                 };
             }
 
@@ -31,7 +32,8 @@ namespace GadgetHubAPI.Configuration
             {
                 ElectroCom = _configuration["ServiceUrls:ElectroCom"] ?? "http://localhost:7077",
                 TechWorld = _configuration["ServiceUrls:TechWorld"] ?? "http://localhost:7102",
-                GadgetCentral = _configuration["ServiceUrls:GadgetCentral"] ?? "http://localhost:7007"
+                GadgetCentral = _configuration["ServiceUrls:GadgetCentral"] ?? "http://localhost:7007",
+                GadgetHubWeb = _configuration["ServiceUrls:GadgetHubWeb"] ?? "http://localhost:7234"
             };
         }
     }

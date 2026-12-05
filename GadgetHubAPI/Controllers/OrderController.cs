@@ -3,6 +3,7 @@ using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
 using AutoMapper;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -37,10 +38,21 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpPost("create")]
+        [RequireCustomer]
         public async Task<ActionResult<OrderReadDTO>> CreateOrder([FromBody] OrderCreateDTO orderRequest)
         {
             try
             {
+                var sessionCustomerId = HttpContext.CustomerId();
+                if (sessionCustomerId != null)
+                {
+                    orderRequest.CustomerId = sessionCustomerId.Value;
+                }
+                if (orderRequest.OrderItems.Count == 0 || orderRequest.OrderItems.Any(i => i.Quantity < 1 || i.Quantity > 100))
+                {
+                    return BadRequest("Order must contain items with a quantity between 1 and 100");
+                }
+
                 _logger.LogInformation($"Creating order for customer: {orderRequest.CustomerId}");
                 
                 // Create a simple order first without complex processing
@@ -55,7 +67,11 @@ namespace GadgetHubAPI.Controllers
                 {
                     // Get the current best product price (same as displayed on frontend)
                     var currentPrice = await GetCurrentProductPrice(orderItem.ProductId);
-                    orderItem.UnitPrice = currentPrice;
+                    if (currentPrice == null)
+                    {
+                        return BadRequest($"Product {orderItem.ProductId} is not available");
+                    }
+                    orderItem.UnitPrice = currentPrice.Value;
                     orderItem.TotalPrice = orderItem.UnitPrice * orderItem.Quantity;
                     _logger.LogInformation($"Using current product price: {orderItem.UnitPrice:C} (Product ID: {orderItem.ProductId})");
                 }
@@ -98,12 +114,15 @@ namespace GadgetHubAPI.Controllers
             }
         }
         
+        private bool CanAccess(int customerId) => HttpContext.IsAdmin() || HttpContext.CustomerId() == customerId;
+
         private string GenerateOrderNumber()
         {
             return $"GH-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         }
 
         [HttpGet("{id}")]
+        [RequireCustomer]
         public ActionResult<OrderReadDTO> GetOrder(int id)
         {
             try
@@ -112,6 +131,10 @@ namespace GadgetHubAPI.Controllers
                 if (order == null)
                 {
                     return NotFound();
+                }
+                if (!CanAccess(order.CustomerId))
+                {
+                    return StatusCode(403);
                 }
 
                 var orderDTO = _mapper.Map<OrderReadDTO>(order);
@@ -125,8 +148,13 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("customer/{customerId}")]
+        [RequireCustomer]
         public ActionResult<List<OrderReadDTO>> GetOrdersByCustomer(int customerId)
         {
+            if (!CanAccess(customerId))
+            {
+                return StatusCode(403);
+            }
             try
             {
                 var orders = _orderRepo.GetOrdersByCustomerId(customerId);
@@ -142,6 +170,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("all")]
+        [RequireAdmin]
         public ActionResult<List<OrderReadDTO>> GetAllOrders()
         {
             try
@@ -207,11 +236,12 @@ namespace GadgetHubAPI.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "💥 CRITICAL ERROR in GetAllOrders: {Message}", ex.Message);
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return StatusCode(500, "Internal server error");
             }
         }
 
         [HttpPut("{id}/status")]
+        [RequireAdmin]
         public ActionResult UpdateOrderStatus(int id, [FromBody] OrderStatusUpdateDTO statusUpdate)
         {
             try
@@ -220,6 +250,10 @@ namespace GadgetHubAPI.Controllers
                 if (order == null)
                 {
                     return NotFound();
+                }
+                if (!CanAccess(order.CustomerId))
+                {
+                    return StatusCode(403);
                 }
 
                 var previousStatus = order.Status;
@@ -244,6 +278,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("{id}/tracking")]
+        [RequireCustomer]
         public async Task<ActionResult<OrderTrackingDTO>> GetOrderTracking(int id)
         {
             try
@@ -252,6 +287,10 @@ namespace GadgetHubAPI.Controllers
                 if (order == null)
                 {
                     return NotFound();
+                }
+                if (!CanAccess(order.CustomerId))
+                {
+                    return StatusCode(403);
                 }
 
                 var quotations = await _quotationComparisonRepo.GetByOrderId(order.Id);
@@ -278,6 +317,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpGet("{id}/delivery-estimate")]
+        [RequireCustomer]
         public async Task<ActionResult<DeliveryEstimateDTO>> GetDeliveryEstimate(int id)
         {
             try
@@ -286,6 +326,10 @@ namespace GadgetHubAPI.Controllers
                 if (order == null)
                 {
                     return NotFound();
+                }
+                if (!CanAccess(order.CustomerId))
+                {
+                    return StatusCode(403);
                 }
 
                 var quotations = await _quotationComparisonRepo.GetByOrderId(order.Id);
@@ -466,7 +510,7 @@ namespace GadgetHubAPI.Controllers
             order.TotalAmount = order.OrderItems.Sum(oi => oi.TotalPrice);
         }
 
-        private async Task<decimal> GetCurrentProductPrice(int productId)
+        private async Task<decimal?> GetCurrentProductPrice(int productId)
         {
             try
             {
@@ -485,13 +529,13 @@ namespace GadgetHubAPI.Controllers
                 else
                 {
                     _logger.LogWarning($"Product {productId} not found in ProductService, using fallback price");
-                    return 100.00m; // Fallback price
+                    return null;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error getting current product price for product {productId}");
-                return 100.00m; // Fallback price
+                return null;
             }
         }
 

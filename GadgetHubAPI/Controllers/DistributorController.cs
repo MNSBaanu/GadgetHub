@@ -3,11 +3,13 @@ using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Configuration;
+using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [RequireAdmin]
     public class DistributorController : ControllerBase
     {
         private readonly DistributorService _distributorService;
