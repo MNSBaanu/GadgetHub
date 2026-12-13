@@ -121,6 +121,19 @@ public class AuthTests
     }
 
     [Fact]
+    public async Task Register_SignsTheNewCustomerIn()
+    {
+        using var context = NewContext();
+        var result = await NewController(context).Register(new RegisterRequest { FirstName = "Ada", LastName = "Lovelace", Email = " ada@example.com ", Password = "secret1" });
+
+        var body = Assert.IsType<OkObjectResult>(result).Value!;
+        var sessionId = (string)body.GetType().GetProperty("sessionId")!.GetValue(body)!;
+        var session = Assert.Single(context.UserSessions);
+        Assert.Equal(session.SessionId, sessionId);
+        Assert.Equal("ada@example.com", context.Customers.Single().Email);
+    }
+
+    [Fact]
     public async Task ChangePassword_SignsOutOtherSessions()
     {
         using var context = NewContext();

@@ -53,37 +53,7 @@ namespace GadgetHubAPI.Controllers
                 }
                 _throttle.RecordSuccess(email, client);
 
-                // Create session
-                var sessionId = GenerateSessionId();
-                var session = new UserSession
-                {
-                    SessionId = sessionId,
-                    CustomerId = customer.Id,
-                    Email = customer.Email,
-                    CreatedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddDays(7)
-                };
-
-                // Update last login
-                customer.LastLogin = DateTime.UtcNow;
-
-                _context.UserSessions.Add(session);
-                await _context.SaveChangesAsync();
-
-                // Return success response
-                return Ok(new
-                {
-                    success = true,
-                    sessionId = sessionId,
-                    user = new
-                    {
-                        id = customer.Id,
-                        firstName = customer.FirstName,
-                        lastName = customer.LastName,
-                        email = customer.Email,
-                        phone = customer.Phone
-                    }
-                });
+                return Ok(await SignInAsync(customer, "Login successful"));
             }
             catch (Exception ex)
             {
@@ -131,7 +101,8 @@ namespace GadgetHubAPI.Controllers
                 _context.Customers.Add(customer);
                 await _context.SaveChangesAsync();
 
-                return Ok(new { success = true, message = "Registration successful" });
+                // The register page signs the new customer straight in, so it needs a session like login gives.
+                return Ok(await SignInAsync(customer, "Registration successful"));
             }
             catch (Exception ex)
             {
@@ -332,6 +303,36 @@ namespace GadgetHubAPI.Controllers
             {
                 return false;
             }
+        }
+
+        private async Task<object> SignInAsync(Customer customer, string message)
+        {
+            var sessionId = GenerateSessionId();
+            _context.UserSessions.Add(new UserSession
+            {
+                SessionId = sessionId,
+                CustomerId = customer.Id,
+                Email = customer.Email,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            });
+            customer.LastLogin = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return new
+            {
+                success = true,
+                message,
+                sessionId,
+                user = new
+                {
+                    id = customer.Id,
+                    firstName = customer.FirstName,
+                    lastName = customer.LastName,
+                    email = customer.Email,
+                    phone = customer.Phone
+                }
+            };
         }
 
         private string GenerateSessionId()

@@ -473,7 +473,7 @@ namespace GadgetHubAPI.Controllers
                    $"Maximum delivery time: {maxDays} days from order date.";
         }
 
-        private List<TrackingDetailDTO> GenerateTrackingDetails(Model.Order order, List<Model.QuotationComparison> quotations)
+        public static List<TrackingDetailDTO> GenerateTrackingDetails(Model.Order order, List<Model.QuotationComparison> quotations)
         {
             var trackingDetails = new List<TrackingDetailDTO>();
             
@@ -485,8 +485,23 @@ namespace GadgetHubAPI.Controllers
                 Description = $"Order {order.OrderNumber} has been created"
             });
             
-            // Add shipped date if available
-            if (order.ShippedDate.HasValue)
+            // ShippedDate and DeliveredDate hold estimates until the order really ships or arrives,
+            // so only the status decides whether these events have happened.
+            var shipped = order.Status is "Shipped" or "Delivered";
+            var delivered = order.Status == "Delivered";
+
+            // Add quotation details if available
+            if (quotations.Any())
+            {
+                trackingDetails.Add(new TrackingDetailDTO
+                {
+                    Status = "Quotations Received",
+                    Date = quotations.Min(q => q.CreatedDate),
+                    Description = $"Received {quotations.Count} quotations from {quotations.Select(q => q.DistributorName).Distinct().Count()} distributors"
+                });
+            }
+
+            if (shipped && order.ShippedDate.HasValue)
             {
                 trackingDetails.Add(new TrackingDetailDTO
                 {
@@ -496,8 +511,7 @@ namespace GadgetHubAPI.Controllers
                 });
             }
             
-            // Add delivered date if available
-            if (order.DeliveredDate.HasValue)
+            if (delivered && order.DeliveredDate.HasValue)
             {
                 trackingDetails.Add(new TrackingDetailDTO
                 {
@@ -506,18 +520,7 @@ namespace GadgetHubAPI.Controllers
                     Description = $"Order has been delivered"
                 });
             }
-            
-            // Add quotation details if available
-            if (quotations.Any())
-            {
-                trackingDetails.Add(new TrackingDetailDTO
-                {
-                    Status = "Quotations Received",
-                    Date = DateTime.UtcNow,
-                    Description = $"Received {quotations.Count} quotations from {quotations.Select(q => q.DistributorName).Distinct().Count()} distributors"
-                });
-            }
-            
+
             return trackingDetails;
         }
 
