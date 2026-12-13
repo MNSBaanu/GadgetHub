@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Configuration;
 
@@ -10,17 +11,32 @@ namespace GadgetHubAPI.Services
         private readonly ILogger<ProductService> _logger;
         private readonly ServiceUrlsOptions _serviceUrls;
         private readonly CatalogSelectionService _selections;
+        private readonly IMemoryCache _cache;
+
+        // Every storefront page needs all three catalogues; keep them briefly instead of calling the distributors
+        // on each request. Product edits made through GadgetHub clear the cache at once (InvalidateCatalogue).
+        public static readonly TimeSpan CatalogueLifetime = TimeSpan.FromSeconds(30);
+        private const string CacheKeyPrefix = "distributor-catalogue:";
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
         public ProductService(
             HttpClient httpClient,
             ILogger<ProductService> logger,
             ServiceUrlsOptions serviceUrls,
-            CatalogSelectionService selections)
+            CatalogSelectionService selections,
+            IMemoryCache cache)
         {
             _httpClient = httpClient;
             _logger = logger;
             _serviceUrls = serviceUrls;
             _selections = selections;
+            _cache = cache;
+        }
+
+        public static void InvalidateCatalogue(IMemoryCache cache)
+        {
+            foreach (var distributor in new[] { "ElectroCom", "TechWorld", "GadgetCentral" })
+                cache.Remove(CacheKeyPrefix + distributor);
         }
 
         public async Task<List<ProductComparisonDTO>> GetBestProductsByCategory(string category = "all")
@@ -29,15 +45,13 @@ namespace GadgetHubAPI.Services
             {
                 var allProducts = new List<ProductComparisonDTO>();
 
-                // Fetch products from all distributors
-                var electroComProducts = await GetProductsFromElectroCom(category);
-                var techWorldProducts = await GetProductsFromTechWorld(category);
-                var gadgetCentralProducts = await GetProductsFromGadgetCentral(category);
-
-                // Combine all products
-                allProducts.AddRange(electroComProducts);
-                allProducts.AddRange(techWorldProducts);
-                allProducts.AddRange(gadgetCentralProducts);
+                // Fetch products from all distributors at once (the category is filtered below)
+                var catalogues = await Task.WhenAll(
+                    GetProductsFromDistributor("ElectroCom", _serviceUrls.ElectroCom, deliveryDays: 3),
+                    GetProductsFromDistributor("TechWorld", _serviceUrls.TechWorld, deliveryDays: 5),
+                    GetProductsFromDistributor("GadgetCentral", _serviceUrls.GadgetCentral, deliveryDays: 4));
+                foreach (var catalogue in catalogues)
+                    allProducts.AddRange(catalogue.Select(Copy));
 
                 // Group by ProductId and find the best product using comprehensive scoring
                 // Note: Scoring uses original prices (before markup) for fair comparison
@@ -70,22 +84,25 @@ namespace GadgetHubAPI.Services
             }
         }
 
-        private async Task<List<ProductComparisonDTO>> GetProductsFromElectroCom(string category)
+        private async Task<List<ProductComparisonDTO>> GetProductsFromDistributor(string distributor, string baseUrl, int deliveryDays)
         {
+            var cacheKey = CacheKeyPrefix + distributor;
+            if (_cache.TryGetValue(cacheKey, out List<ProductComparisonDTO>? cached) && cached != null)
+                return cached;
+
             try
             {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)); // 30 second timeout
-                var response = await _httpClient.GetAsync($"{_serviceUrls.ElectroCom}/api/product?category={category}", cts.Token);
-                
-                if (response.IsSuccessStatusCode)
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var response = await _httpClient.GetAsync($"{baseUrl}/api/product", cts.Token);
+                if (!response.IsSuccessStatusCode)
                 {
-                    var content = await response.Content.ReadAsStringAsync();
-                    var products = JsonSerializer.Deserialize<List<ProductReadDTO>>(content, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                    _logger.LogWarning("{Distributor} API returned {StatusCode}", distributor, response.StatusCode);
+                    return new List<ProductComparisonDTO>();
+                }
 
-                    return products?.Select(p => new ProductComparisonDTO
+                var content = await response.Content.ReadAsStringAsync(cts.Token);
+                var products = (JsonSerializer.Deserialize<List<ProductReadDTO>>(content, JsonOptions) ?? new())
+                    .Select(p => new ProductComparisonDTO
                     {
                         ProductId = p.Id,
                         Name = p.Name,
@@ -94,116 +111,29 @@ namespace GadgetHubAPI.Services
                         Price = ApplyProfitMargin(p.Price), // Apply 20% profit margin for display
                         Stock = p.Stock,
                         Category = p.Category,
-                        DistributorName = "ElectroCom",
-                        DeliveryTime = 3, // 3 days delivery
+                        DistributorName = distributor,
+                        DeliveryTime = deliveryDays,
                         ImageUrl = GetProductImageUrl(p.Category, p.Name)
-                    }).ToList() ?? new List<ProductComparisonDTO>();
-                }
-                else
-                {
-                    _logger.LogWarning($"ElectroCom API returned {response.StatusCode} for category {category}");
-                }
+                    })
+                    .ToList();
+
+                // Only successful answers are cached, so a distributor that is down is retried on the next request.
+                _cache.Set(cacheKey, products, CatalogueLifetime);
+                return products;
             }
             catch (OperationCanceledException)
             {
-                _logger.LogWarning($"ElectroCom API timeout for category {category}");
+                _logger.LogWarning("{Distributor} API timed out", distributor);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching products from ElectroCom");
+                _logger.LogError(ex, "Error fetching products from {Distributor}", distributor);
             }
             return new List<ProductComparisonDTO>();
         }
 
-        private async Task<List<ProductComparisonDTO>> GetProductsFromTechWorld(string category)
-        {
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)); // 30 second timeout
-                var response = await _httpClient.GetAsync($"{_serviceUrls.TechWorld}/api/product?category={category}", cts.Token);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    var content = await response.Content.ReadAsStringAsync();
-                    var products = JsonSerializer.Deserialize<List<ProductReadDTO>>(content, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
-
-                    return products?.Select(p => new ProductComparisonDTO
-                    {
-                        ProductId = p.Id,
-                        Name = p.Name,
-                        Description = p.Description,
-                        OriginalPrice = p.Price, // Store original price for scoring
-                        Price = ApplyProfitMargin(p.Price), // Apply 20% profit margin for display
-                        Stock = p.Stock,
-                        Category = p.Category,
-                        DistributorName = "TechWorld",
-                        DeliveryTime = 5, // 5 days delivery
-                        ImageUrl = GetProductImageUrl(p.Category, p.Name)
-                    }).ToList() ?? new List<ProductComparisonDTO>();
-                }
-                else
-                {
-                    _logger.LogWarning($"TechWorld API returned {response.StatusCode} for category {category}");
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogWarning($"TechWorld API timeout for category {category}");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching products from TechWorld");
-            }
-            return new List<ProductComparisonDTO>();
-        }
-
-        private async Task<List<ProductComparisonDTO>> GetProductsFromGadgetCentral(string category)
-        {
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)); // 30 second timeout
-                var response = await _httpClient.GetAsync($"{_serviceUrls.GadgetCentral}/api/product?category={category}", cts.Token);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    var content = await response.Content.ReadAsStringAsync();
-                    var products = JsonSerializer.Deserialize<List<ProductReadDTO>>(content, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
-
-                    return products?.Select(p => new ProductComparisonDTO
-                    {
-                        ProductId = p.Id,
-                        Name = p.Name,
-                        Description = p.Description,
-                        OriginalPrice = p.Price, // Store original price for scoring
-                        Price = ApplyProfitMargin(p.Price), // Apply 20% profit margin for display
-                        Stock = p.Stock,
-                        Category = p.Category,
-                        DistributorName = "GadgetCentral",
-                        DeliveryTime = 4, // 4 days delivery
-                        ImageUrl = GetProductImageUrl(p.Category, p.Name)
-                    }).ToList() ?? new List<ProductComparisonDTO>();
-                }
-                else
-                {
-                    _logger.LogWarning($"GadgetCentral API returned {response.StatusCode} for category {category}");
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogWarning($"GadgetCentral API timeout for category {category}");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching products from GadgetCentral");
-            }
-            return new List<ProductComparisonDTO>();
-        }
+        // Callers change the DTOs they get back (scores, specifications), so never hand out the cached instances.
+        private static ProductComparisonDTO Copy(ProductComparisonDTO p) => p.Clone();
 
         private ProductComparisonDTO? SelectPinnedProduct(List<ProductComparisonDTO> products, string? pinnedDistributor)
         {

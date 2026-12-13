@@ -17,7 +17,7 @@ public class OrderTrackingTests
         new(new DbContextOptionsBuilder<GadgetHubDBContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
     private static QuotationManagementController Controller(GadgetHubDBContext context) =>
-        new(null!, null!, null!, NullLogger<QuotationManagementController>.Instance, null!, new ServiceUrlsOptions(), context);
+        new(null!, new QuotationComparisonRepo(context), null!, NullLogger<QuotationManagementController>.Instance, null!, new ServiceUrlsOptions(), context);
 
     private static Order NewOrder(string status = "Processing") => new()
     {
@@ -151,5 +151,20 @@ public class OrderTrackingTests
         Assert.Equal("Ada Lovelace", order.CustomerName);
         var quotation = Assert.Single(order.SelectedQuotations);
         Assert.Equal(("ElectroCom", "iPad"), (quotation.DistributorName, quotation.ProductName));
+    }
+
+    [Fact]
+    public async Task OrderQuotationsEndpoint_ListsTheOrderItems()
+    {
+        using var context = NewContext();
+        context.Orders.Add(NewOrder("Pending Selection"));
+        context.QuotationComparisons.Add(new QuotationComparison { OrderId = 1, ProductId = 5, DistributorName = "TechWorld", Status = "Pending", UnitPrice = 240m });
+        await context.SaveChangesAsync();
+
+        var result = await Controller(context).GetOrderQuotations(1);
+        var dto = Assert.IsType<QuotationManagementDTO>(Assert.IsType<OkObjectResult>(result.Result).Value);
+        var product = Assert.Single(dto.ProductQuotations);
+        Assert.Equal("iPad", product.ProductName);
+        Assert.Equal("TechWorld", Assert.Single(product.DistributorQuotations).DistributorName);
     }
 }

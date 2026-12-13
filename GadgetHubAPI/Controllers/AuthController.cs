@@ -307,6 +307,10 @@ namespace GadgetHubAPI.Controllers
 
         private async Task<object> SignInAsync(Customer customer, string message)
         {
+            // Sessions are never cleaned up otherwise; drop this customer's expired ones on each sign-in.
+            var now = DateTime.UtcNow;
+            _context.UserSessions.RemoveRange(_context.UserSessions.Where(s => s.CustomerId == customer.Id && s.ExpiresAt <= now));
+
             var sessionId = GenerateSessionId();
             _context.UserSessions.Add(new UserSession
             {

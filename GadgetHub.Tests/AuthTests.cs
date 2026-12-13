@@ -134,6 +134,25 @@ public class AuthTests
     }
 
     [Fact]
+    public async Task Login_RemovesTheCustomersExpiredSessions()
+    {
+        using var context = NewContext();
+        var customer = NewCustomer(LegacyHash("secret123"));
+        context.Customers.Add(customer);
+        await context.SaveChangesAsync();
+        context.UserSessions.Add(new UserSession { SessionId = "expired", CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow.AddDays(-9), ExpiresAt = DateTime.UtcNow.AddDays(-2) });
+        context.UserSessions.Add(new UserSession { SessionId = "still-valid", CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(3) });
+        await context.SaveChangesAsync();
+
+        Assert.IsType<OkObjectResult>(await NewController(context).Login(new LoginRequest { Email = "test@example.com", Password = "secret123" }));
+
+        var remaining = context.UserSessions.Select(s => s.SessionId).ToList();
+        Assert.DoesNotContain("expired", remaining);
+        Assert.Contains("still-valid", remaining);
+        Assert.Equal(2, remaining.Count);
+    }
+
+    [Fact]
     public async Task ChangePassword_SignsOutOtherSessions()
     {
         using var context = NewContext();

@@ -24,6 +24,9 @@ namespace GadgetHubAPI.DTO
         // Comparison details
         public string ComparisonDetails { get; set; } = string.Empty;
         public string WhyBest { get; set; } = string.Empty;
+
+        // All properties are values or strings, so a shallow copy is independent of the original.
+        public ProductComparisonDTO Clone() => (ProductComparisonDTO)MemberwiseClone();
     }
 
 }

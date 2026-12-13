@@ -43,7 +43,9 @@ ALTER TABLE [Orders] ADD [ShippingAddress] nvarchar(500) NULL;
 IF COL_LENGTH(N'Orders', N'ShippingPhone') IS NULL
 ALTER TABLE [Orders] ADD [ShippingPhone] nvarchar(30) NULL;
 IF COL_LENGTH(N'Products', N'Specifications') IS NULL
-ALTER TABLE [Products] ADD [Specifications] nvarchar(2000) NULL;";
+ALTER TABLE [Products] ADD [Specifications] nvarchar(2000) NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Orders_OrderNumber' AND object_id = OBJECT_ID(N'[Orders]'))
+CREATE INDEX [IX_Orders_OrderNumber] ON [Orders] ([OrderNumber]);";
 
         public static async Task EnsureAsync(IServiceProvider services)
         {

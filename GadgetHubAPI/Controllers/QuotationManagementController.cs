@@ -163,8 +163,11 @@ namespace GadgetHubAPI.Controllers
                 // STEP 1: Mark selected quotations as "Confirmed" and others as "Cancelled"
                 _logger.LogInformation($"✅ Step 1: Updating quotation statuses for order {orderId}");
                 
-                var allQuotationsForOrder = _quotationComparisonRepo.GetQuotationComparisons()
+                var allQuotationsForOrder = _context.QuotationComparisons
+                    .Include(qc => qc.Order).ThenInclude(o => o!.Customer)
+                    .Include(qc => qc.Product)
                     .Where(qc => qc.OrderId == orderId)
+                    .OrderByDescending(qc => qc.CreatedDate)
                     .ToList();
 
                 var selectedQuotationIds = request.SelectedQuotations.Select(sq => sq.QuotationId).ToList();
@@ -328,10 +331,7 @@ namespace GadgetHubAPI.Controllers
             {
                 // In a real system, you would store this in a Notifications table
                 // For now, we'll store it in the order's notes field
-                var order = _quotationComparisonRepo.GetQuotationComparisons()
-                    .Where(qc => qc.Order != null && qc.Order.OrderNumber == orderNumber)
-                    .Select(qc => qc.Order)
-                    .FirstOrDefault();
+                var order = _context.Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
                 
                 if (order != null)
                 {
@@ -562,7 +562,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"Getting quotations for order {orderId}");
                 
                 // Get order details
-                var order = GetOrderById(orderId);
+                var order = GetOrderWithItems(orderId);
                 if (order == null)
                 {
                     return NotFound("Order not found");
@@ -628,13 +628,16 @@ namespace GadgetHubAPI.Controllers
             return new List<Model.Order>();
         }
 
-        private Model.Order? GetOrderById(int orderId)
-        {
-            // Get the order from the database
-            var order = _quotationComparisonRepo.GetQuotationComparisons()
-                .FirstOrDefault(qc => qc.OrderId == orderId)?.Order;
-            return order;
-        }
+        // Tracked, with the customer, for the update path (UpdateOrder saves what is loaded here).
+        private Model.Order? GetOrderById(int orderId) =>
+            _context.Orders.Include(o => o.Customer).FirstOrDefault(o => o.Id == orderId);
+
+        // Read-only, with items and products, for display.
+        private Model.Order? GetOrderWithItems(int orderId) =>
+            _context.Orders.AsNoTracking()
+                .Include(o => o.Customer)
+                .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
+                .FirstOrDefault(o => o.Id == orderId);
 
         private async Task UpdateDistributorQuotationStatus(string distributorName, Model.QuotationComparison quotation, string status)
         {

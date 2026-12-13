@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using System.Net;
 using System.Net.Http.Json;
 using GadgetHubAPI.Configuration;
@@ -10,6 +11,7 @@ namespace GadgetHubAPI.Services
 {
     public class ProductAdminService
     {
+        private readonly IMemoryCache _cache;
         public static readonly string[] Distributors = { "ElectroCom", "TechWorld", "GadgetCentral" };
 
         private readonly GadgetHubDBContext _context;
@@ -17,8 +19,9 @@ namespace GadgetHubAPI.Services
         private readonly ServiceUrlsOptions _serviceUrls;
         private readonly ILogger<ProductAdminService> _logger;
 
-        public ProductAdminService(GadgetHubDBContext context, IHttpClientFactory httpClientFactory, ServiceUrlsOptions serviceUrls, ILogger<ProductAdminService> logger)
+        public ProductAdminService(GadgetHubDBContext context, IHttpClientFactory httpClientFactory, ServiceUrlsOptions serviceUrls, ILogger<ProductAdminService> logger, IMemoryCache cache)
         {
+            _cache = cache;
             _context = context;
             _httpClientFactory = httpClientFactory;
             _serviceUrls = serviceUrls;
@@ -114,6 +117,7 @@ namespace GadgetHubAPI.Services
                 return (false, new List<DistributorSyncResultDTO>());
 
             var results = (await Task.WhenAll(Distributors.Select(d => RemoveFromDistributorAsync(d, id)))).ToList();
+            ProductService.InvalidateCatalogue(_cache);
             if (results.All(r => r.Success))
             {
                 _context.Products.Remove(product);
@@ -131,7 +135,9 @@ namespace GadgetHubAPI.Services
                     ? PushToDistributorAsync(name, product, offer)
                     : RemoveFromDistributorAsync(name, product.Id);
             });
-            return (await Task.WhenAll(tasks)).ToList();
+            var results = (await Task.WhenAll(tasks)).ToList();
+            ProductService.InvalidateCatalogue(_cache);
+            return results;
         }
 
         private async Task<DistributorSyncResultDTO> PushToDistributorAsync(string distributor, Product product, DistributorOfferDTO offer)
