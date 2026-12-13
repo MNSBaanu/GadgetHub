@@ -4,7 +4,7 @@ How to run GadgetHub locally and which settings production needs.
 
 ## 1. Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - SQL Server (LocalDB, Express or full)
 - The database backups or scripts in `Database/` (kept locally, not in the repository)
 
