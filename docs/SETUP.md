@@ -42,7 +42,7 @@ Put secrets in `appsettings.Development.json` locally and `appsettings.Productio
 | --- | --- | --- |
 | `ServiceUrls:*` | GadgetHubWeb, GadgetHubAPI | Base URLs of the other services. The defaults point at the local ports above. |
 | `AdminCredentials:Email`, `AdminCredentials:Password` | GadgetHubWeb | Admin dashboard login |
-| `DistributorApiKey` | GadgetHubAPI and all three distributor APIs | Shared key that GadgetHubAPI sends as `X-Api-Key`. When it is set, the distributor APIs reject writes that don't include it. Use the same value in all four projects. |
+| `DistributorApiKey` | GadgetHubAPI and all three distributor APIs | Shared key that GadgetHubAPI sends as `X-Api-Key`. Use the same value in all four projects. The distributor APIs only serve the product catalogue (`GET /api/product...`) without it; orders, quotations and every write need the key. **Required outside Development:** if it is missing there, those endpoints refuse every request. In Development they stay open when no key is set. |
 | `DistributorPortal:Passwords:ElectroCom`, `:TechWorld`, `:GadgetCentral` | GadgetHubAPI | Distributor portal passwords. A distributor can't log in until its password is set. |
 | `CorsOrigins` | GadgetHubAPI | Extra allowed browser origins, if any |
 

@@ -295,8 +295,6 @@ namespace GadgetHubAPI.Controllers
                 var notification = new
                 {
                     orderNumber = order.OrderNumber,
-                    customerName = order.Customer?.FirstName + " " + order.Customer?.LastName,
-                    customerEmail = order.Customer?.Email,
                     orderDate = order.OrderDate.ToString("yyyy-MM-dd HH:mm:ss"),
                     totalAmount = order.TotalAmount,
                     status = "Confirmed",
@@ -377,7 +375,10 @@ namespace GadgetHubAPI.Controllers
                 if (notificationMatch.Success)
                 {
                     var notificationJson = notificationMatch.Groups[1].Value;
-                    var notification = System.Text.Json.JsonSerializer.Deserialize<dynamic>(notificationJson);
+                    // Tracking is public: never return personal details, including ones stored by older versions.
+                    var notification = System.Text.Json.Nodes.JsonNode.Parse(notificationJson) as System.Text.Json.Nodes.JsonObject;
+                    notification?.Remove("customerName");
+                    notification?.Remove("customerEmail");
                     
                     _logger.LogInformation($"✅ Customer notifications provided for {orderNumber}");
                     return Ok(new { 
@@ -469,8 +470,6 @@ namespace GadgetHubAPI.Controllers
                     orderDate = order.OrderDate.ToString("yyyy-MM-dd HH:mm:ss"),
                     status = order.Status,
                     totalAmount = order.TotalAmount,
-                    customerName = order.Customer?.FirstName + " " + order.Customer?.LastName,
-                    customerEmail = order.Customer?.Email,
                     estimatedDeliveryDate = DateTime.UtcNow.AddDays(maxDeliveryDays).ToString("yyyy-MM-dd"),
                     estimatedDeliveryDays = maxDeliveryDays,
                     confirmedDistributors = confirmedQuotations.Select(q => q.DistributorName).ToList(),

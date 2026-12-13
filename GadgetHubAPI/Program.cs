@@ -24,6 +24,7 @@ builder.Services.AddScoped<QuotationComparisonRepo>();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<SessionValidator>();
+builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddTransient<DistributorApiKeyHandler>();
 builder.Services.AddHttpClient("Distributor").AddHttpMessageHandler<DistributorApiKeyHandler>();
 
@@ -34,15 +35,12 @@ builder.Services.AddHttpClient<DistributorService>(client =>
 }).AddHttpMessageHandler<DistributorApiKeyHandler>();
 
 builder.Services.AddHttpClient<OrderProcessingService>().AddHttpMessageHandler<DistributorApiKeyHandler>();
-builder.Services.AddHttpClient<ProductService>();
+builder.Services.AddHttpClient<ProductService>().AddHttpMessageHandler<DistributorApiKeyHandler>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 // Business services
-builder.Services.AddScoped<DistributorService>();
-builder.Services.AddScoped<OrderProcessingService>();
-builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductAdminService>();
 builder.Services.AddScoped<DistributorOpsService>();
 builder.Services.AddScoped<AppSettingsService>();

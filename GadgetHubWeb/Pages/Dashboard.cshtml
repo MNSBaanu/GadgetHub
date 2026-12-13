@@ -2148,14 +2148,12 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-6">
-                                <p><strong>Order Number:</strong> ${data.orderNumber}</p>
+                                <p><strong>Order Number:</strong> ${escapeText(data.orderNumber)}</p>
                                 <p><strong>Order Date:</strong> ${data.orderDate}</p>
                                 <p><strong>Total Amount:</strong> LKR ${data.totalAmount.toLocaleString()}</p>
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Status:</strong> <span class="badge bg-success">${data.status}</span></p>
-                                <p><strong>Customer:</strong> ${data.customerName}</p>
-                                <p><strong>Email:</strong> ${data.customerEmail}</p>
                             </div>
                         </div>
                     </div>
@@ -2205,7 +2203,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <strong>${item.productName}</strong>
+                                        <strong>${escapeText(item.productName)}</strong>
                                     </div>
                                     <div class="col-md-2">
                                         <span class="badge bg-secondary">Qty: ${item.quantity}</span>

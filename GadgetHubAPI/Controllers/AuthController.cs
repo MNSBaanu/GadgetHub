@@ -16,32 +16,42 @@ namespace GadgetHubAPI.Controllers
     {
         private readonly GadgetHubDBContext _context;
         private readonly ILogger<AuthController> _logger;
+        private readonly LoginThrottle _throttle;
 
-        public AuthController(GadgetHubDBContext context, ILogger<AuthController> logger)
+        public const int MinPasswordLength = 6;
+
+        public AuthController(GadgetHubDBContext context, ILogger<AuthController> logger, LoginThrottle throttle)
         {
             _context = context;
             _logger = logger;
+            _throttle = throttle;
         }
+
+        private string ClientAddress => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             try
             {
+                var email = (request.Email ?? string.Empty).Trim();
+                var client = ClientAddress;
+                if (_throttle.IsLockedOut(email, client))
+                {
+                    return StatusCode(429, new { success = false, message = "Too many failed attempts. Try again in 15 minutes." });
+                }
+
                 // Check if user exists
                 var customer = await _context.Customers
-                    .FirstOrDefaultAsync(c => c.Email == request.Email && c.IsActive);
-
-                if (customer == null)
-                {
-                    return Unauthorized(new { success = false, message = "Invalid email or password" });
-                }
+                    .FirstOrDefaultAsync(c => c.Email == email && c.IsActive);
 
                 // Verify password
-                if (!VerifyPassword(customer, request.Password))
+                if (customer == null || !VerifyPassword(customer, request.Password))
                 {
+                    _throttle.RecordFailure(email, client);
                     return Unauthorized(new { success = false, message = "Invalid email or password" });
                 }
+                _throttle.RecordSuccess(email, client);
 
                 // Create session
                 var sessionId = GenerateSessionId();
@@ -87,6 +97,13 @@ namespace GadgetHubAPI.Controllers
         {
             try
             {
+                var validationError = ValidateRegistration(request);
+                if (validationError != null)
+                {
+                    return BadRequest(new { success = false, message = validationError });
+                }
+                request.Email = request.Email.Trim();
+
                 // Check if email already exists
                 var existingCustomer = await _context.Customers
                     .FirstOrDefaultAsync(c => c.Email == request.Email);
@@ -99,8 +116,8 @@ namespace GadgetHubAPI.Controllers
                 // Create new customer
                 var customer = new Customer
                 {
-                    FirstName = request.FirstName,
-                    LastName = request.LastName,
+                    FirstName = request.FirstName.Trim(),
+                    LastName = request.LastName.Trim(),
                     Email = request.Email,
                     Phone = request.Phone,
                     Address = request.Address,
@@ -153,7 +170,7 @@ namespace GadgetHubAPI.Controllers
             {
                 var session = await _context.UserSessions
                     .Include(s => s.Customer)
-                    .FirstOrDefaultAsync(s => s.SessionId == request.SessionId && s.ExpiresAt > DateTime.UtcNow);
+                    .FirstOrDefaultAsync(s => s.SessionId == request.SessionId && s.ExpiresAt > DateTime.UtcNow && s.Customer!.IsActive);
 
                 if (session == null)
                 {
@@ -229,8 +246,8 @@ namespace GadgetHubAPI.Controllers
         [RequireCustomer]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
         {
-            if (string.IsNullOrEmpty(request.NewPassword) || request.NewPassword.Length < 6)
-                return BadRequest(new { success = false, message = "New password must be at least 6 characters" });
+            if (string.IsNullOrEmpty(request.NewPassword) || request.NewPassword.Length < MinPasswordLength)
+                return BadRequest(new { success = false, message = $"New password must be at least {MinPasswordLength} characters" });
 
             var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == HttpContext.CustomerId());
             if (customer == null)
@@ -240,6 +257,11 @@ namespace GadgetHubAPI.Controllers
                 return BadRequest(new { success = false, message = "Current password is incorrect" });
 
             customer.Password = HashPassword(request.NewPassword);
+
+            // Sign out every other device: a stolen session must not survive a password change.
+            var currentSession = Request.Headers[SessionValidator.CustomerHeader].ToString();
+            _context.UserSessions.RemoveRange(
+                _context.UserSessions.Where(s => s.CustomerId == customer.Id && s.SessionId != currentSession));
             await _context.SaveChangesAsync();
             return Ok(new { success = true });
         }
@@ -257,6 +279,20 @@ namespace GadgetHubAPI.Controllers
 
             await new CustomerRepo(_context).AnonymizeAsync(customer);
             return Ok(new { success = true });
+        }
+
+        public static string? ValidateRegistration(RegisterRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.FirstName) || string.IsNullOrWhiteSpace(request.LastName))
+                return "First and last name are required";
+            if (request.FirstName.Trim().Length > 100 || request.LastName.Trim().Length > 100)
+                return "Names must be at most 100 characters";
+            var email = request.Email?.Trim() ?? string.Empty;
+            if (email.Length > 200 || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email) || !email.Contains('.'))
+                return "Enter a valid email address";
+            if (string.IsNullOrEmpty(request.Password) || request.Password.Length < MinPasswordLength)
+                return $"Password must be at least {MinPasswordLength} characters";
+            return null;
         }
 
         private static readonly PasswordHasher<Customer> PasswordHasher = new();
