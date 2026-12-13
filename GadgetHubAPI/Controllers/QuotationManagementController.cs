@@ -1,9 +1,9 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Configuration;
-using AutoMapper;
 using System.Text.Json;
 using GadgetHubAPI.Security;
 
@@ -16,7 +16,6 @@ namespace GadgetHubAPI.Controllers
         private readonly DistributorService _distributorService;
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly OrderProcessingService _orderProcessingService;
-        private readonly IMapper _mapper;
         private readonly ILogger<QuotationManagementController> _logger;
         private readonly HttpClient _httpClient;
         private readonly ServiceUrlsOptions _serviceUrls;
@@ -25,7 +24,6 @@ namespace GadgetHubAPI.Controllers
             DistributorService distributorService,
             QuotationComparisonRepo quotationComparisonRepo,
             OrderProcessingService orderProcessingService,
-            IMapper mapper,
             ILogger<QuotationManagementController> logger,
             HttpClient httpClient,
             ServiceUrlsOptions serviceUrls)
@@ -33,7 +31,6 @@ namespace GadgetHubAPI.Controllers
             _distributorService = distributorService;
             _quotationComparisonRepo = quotationComparisonRepo;
             _orderProcessingService = orderProcessingService;
-            _mapper = mapper;
             _logger = logger;
             _httpClient = httpClient;
             _serviceUrls = serviceUrls;
@@ -236,7 +233,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"📦 Orders placed with {confirmedDistributors.Count} distributors");
                 _logger.LogInformation($"🚫 Quotations cancelled with {cancelledDistributors.Count} distributors");
                 
-                var processedOrder = _mapper.Map<OrderReadDTO>(order);
+                var processedOrder = order.ToReadDto();
                 
                 // STEP 5: Send customer notification
                 await SendCustomerNotification(order, confirmedQuotations, confirmedDistributors);

@@ -1,5 +1,5 @@
+using DistributorCore.Mapping;
 using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using DistributorCore.Model;
 using DistributorCore.DTO;
 using DistributorCore.Data;
@@ -10,12 +10,10 @@ namespace DistributorCore.Controllers
     [ApiController]
     public class QuotationController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly QuotationRepo _quotationRepo;
 
-        public QuotationController(IMapper mapper, QuotationRepo quotationRepo)
+        public QuotationController(QuotationRepo quotationRepo)
         {
-            _mapper = mapper;
             _quotationRepo = quotationRepo;
         }
 
@@ -26,14 +24,14 @@ namespace DistributorCore.Controllers
             if (quotation == null)
                 return BadRequest("Unable to create quotation. Product not found or insufficient stock.");
 
-            return Ok(_mapper.Map<QuotationResponseDTO>(quotation));
+            return Ok(quotation.ToResponseDto());
         }
 
         [HttpGet]
         public ActionResult<List<QuotationResponseDTO>> GetQuotations()
         {
             var quotations = _quotationRepo.GetQuotations();
-            return Ok(_mapper.Map<List<QuotationResponseDTO>>(quotations));
+            return Ok(quotations.Select(q => q.ToResponseDto()).ToList());
         }
 
         [HttpGet("{id}")]
@@ -43,7 +41,7 @@ namespace DistributorCore.Controllers
             if (quotation == null)
                 return NotFound();
 
-            return Ok(_mapper.Map<QuotationResponseDTO>(quotation));
+            return Ok(quotation.ToResponseDto());
         }
 
         [HttpPut("{id}/status")]

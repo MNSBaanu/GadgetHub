@@ -21,7 +21,6 @@ namespace DistributorCore
             builder.Services.AddScoped<DistributorDbContext>(sp => sp.GetRequiredService<TContext>());
             builder.Services.AddScoped<ProductRepo>();
             builder.Services.AddScoped<QuotationRepo>();
-            builder.Services.AddAutoMapper(typeof(DistributorSettings).Assembly);
 
             var corsOrigins = new List<string>
             {

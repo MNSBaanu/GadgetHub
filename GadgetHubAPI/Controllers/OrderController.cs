@@ -1,8 +1,8 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
-using AutoMapper;
 using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
@@ -15,7 +15,6 @@ namespace GadgetHubAPI.Controllers
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly OrderProcessingService _orderProcessingService;
         private readonly DistributorService _distributorService;
-        private readonly IMapper _mapper;
         private readonly ILogger<OrderController> _logger;
         private readonly GadgetHubDBContext _context;
         private readonly DistributorOpsService _distributorOps;
@@ -25,7 +24,6 @@ namespace GadgetHubAPI.Controllers
             QuotationComparisonRepo quotationComparisonRepo,
             OrderProcessingService orderProcessingService,
             DistributorService distributorService,
-            IMapper mapper,
             ILogger<OrderController> logger,
             GadgetHubDBContext context,
             DistributorOpsService distributorOps)
@@ -34,7 +32,6 @@ namespace GadgetHubAPI.Controllers
             _quotationComparisonRepo = quotationComparisonRepo;
             _orderProcessingService = orderProcessingService;
             _distributorService = distributorService;
-            _mapper = mapper;
             _logger = logger;
             _context = context;
             _distributorOps = distributorOps;
@@ -59,7 +56,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"Creating order for customer: {orderRequest.CustomerId}");
                 
                 // Create a simple order first without complex processing
-                var order = _mapper.Map<Model.Order>(orderRequest);
+                var order = orderRequest.ToEntity();
                 order.OrderNumber = GenerateOrderNumber();
                 order.OrderDate = DateTime.UtcNow;
                 order.Status = "Processing";
@@ -107,7 +104,7 @@ namespace GadgetHubAPI.Controllers
                     _logger.LogWarning(quotationEx, $"⚠️ Quotation request failed for order {order.OrderNumber}, but order was created successfully");
                 }
                 
-                var orderDTO = _mapper.Map<OrderReadDTO>(order);
+                var orderDTO = order.ToReadDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)
@@ -142,7 +139,7 @@ namespace GadgetHubAPI.Controllers
                     return StatusCode(403);
                 }
 
-                var orderDTO = _mapper.Map<OrderReadDTO>(order);
+                var orderDTO = order.ToReadDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)
@@ -163,7 +160,7 @@ namespace GadgetHubAPI.Controllers
             try
             {
                 var orders = _orderRepo.GetOrdersByCustomerId(customerId);
-                var orderDTOs = _mapper.Map<List<OrderReadDTO>>(orders);
+                var orderDTOs = orders.Select(o => o.ToReadDto()).ToList();
                 
                 return Ok(orderDTOs);
             }

@@ -37,9 +37,6 @@ builder.Services.AddHttpClient<DistributorService>(client =>
 builder.Services.AddHttpClient<OrderProcessingService>().AddHttpMessageHandler<DistributorApiKeyHandler>();
 builder.Services.AddHttpClient<ProductService>().AddHttpMessageHandler<DistributorApiKeyHandler>();
 
-// AutoMapper
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
 // Business services
 builder.Services.AddScoped<ProductAdminService>();
 builder.Services.AddScoped<DistributorOpsService>();
