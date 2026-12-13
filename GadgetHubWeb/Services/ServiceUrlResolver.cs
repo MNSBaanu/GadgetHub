@@ -3,17 +3,17 @@ namespace GadgetHubWeb.Services
     public class ServiceUrlResolver
     {
         private readonly IConfiguration _configuration;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IHostEnvironment _environment;
 
-        public ServiceUrlResolver(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        public ServiceUrlResolver(IConfiguration configuration, IHostEnvironment environment)
         {
             _configuration = configuration;
-            _httpContextAccessor = httpContextAccessor;
+            _environment = environment;
         }
 
-        public bool IsProductionHost =>
-            (_httpContextAccessor.HttpContext?.Request.Host.Host ?? "")
-            .Contains("runasp.net", StringComparison.OrdinalIgnoreCase);
+        // Decided by the hosting environment, not the request's Host header, so a request cannot change which
+        // services this app talks to. Deployed sites run as Production; local runs are Development (launchSettings).
+        public bool IsProductionHost => !_environment.IsDevelopment();
 
         public string GadgetHubApi => Resolve(
             "ServiceUrls:GadgetHubApi",

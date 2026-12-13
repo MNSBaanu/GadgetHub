@@ -1,9 +1,9 @@
+using DistributorCore.Mapping;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using DistributorCore.Data;
 using DistributorCore.DTO;
 using DistributorCore.Model;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 
 namespace DistributorCore.Controllers
@@ -13,14 +13,12 @@ namespace DistributorCore.Controllers
     public class OrderController : ControllerBase
     {
         private readonly DistributorDbContext _context;
-        private readonly IMapper _mapper;
         private readonly ILogger<OrderController> _logger;
         private readonly DistributorSettings _settings;
 
-        public OrderController(DistributorDbContext context, IMapper mapper, ILogger<OrderController> logger, DistributorSettings settings)
+        public OrderController(DistributorDbContext context, ILogger<OrderController> logger, DistributorSettings settings)
         {
             _context = context;
-            _mapper = mapper;
             _logger = logger;
             _settings = settings;
         }
@@ -33,7 +31,7 @@ namespace DistributorCore.Controllers
                 _logger.LogInformation($"📥 {_settings.Name}: Creating order: {orderRequest.OrderNumber}");
                 _logger.LogInformation($"💰 Order Total: {orderRequest.TotalAmount:C}, Items: {orderRequest.OrderItems.Count}");
 
-                var order = _mapper.Map<Order>(orderRequest);
+                var order = orderRequest.ToEntity();
                 order.Status = "Received";
                 order.OrderDate = DateTime.UtcNow;
 
@@ -46,7 +44,7 @@ namespace DistributorCore.Controllers
                     .ThenInclude(oi => oi.Product)
                     .FirstOrDefaultAsync(o => o.Id == order.Id);
 
-                var orderDTO = _mapper.Map<OrderResponseDTO>(createdOrder);
+                var orderDTO = createdOrder!.ToResponseDto();
                 
                 _logger.LogInformation($"✅ {_settings.Name}: Order created successfully in database");
                 _logger.LogInformation($"📊 Order ID: {orderDTO.Id}, OrderNumber: {orderDTO.OrderNumber}");
@@ -93,7 +91,7 @@ namespace DistributorCore.Controllers
                     return NotFound();
                 }
 
-                var orderDTO = _mapper.Map<OrderResponseDTO>(order);
+                var orderDTO = order.ToResponseDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)
@@ -114,7 +112,7 @@ namespace DistributorCore.Controllers
                     .OrderByDescending(o => o.OrderDate)
                     .ToListAsync();
 
-                var orderDTOs = _mapper.Map<List<OrderResponseDTO>>(orders);
+                var orderDTOs = orders.Select(o => o.ToResponseDto()).ToList();
                 return Ok(orderDTOs);
             }
             catch (Exception ex)
@@ -170,7 +168,7 @@ namespace DistributorCore.Controllers
                     return NotFound();
                 }
 
-                var orderDTO = _mapper.Map<OrderResponseDTO>(order);
+                var orderDTO = order.ToResponseDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)

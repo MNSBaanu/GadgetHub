@@ -10,8 +10,8 @@ The xUnit project uses the EF Core InMemory provider, so it needs no SQL Server.
 
 | File | What it checks |
 | --- | --- |
-| `AuthTests.cs` | Password login and the legacy hash upgrade, wrong passwords, customer sessions (expired and deactivated accounts), admin sessions |
-| `DistributorTests.cs` | The distributor API key rule: reads are open, and writes need the key when one is configured |
+| `AuthTests.cs` | Password login and the legacy hash upgrade, wrong passwords, customer sessions (expired and deactivated accounts), admin sessions, login lockout, registration validation, signing out other devices on password change |
+| `DistributorTests.cs` | The distributor API key rule: only catalogue reads are open; orders, quotations and writes need the key, and without a configured key only Development is open |
 | `ProductAdminTests.cs` | Product sync upsert with shared IDs, and admin product validation |
 | `DistributorPortalTests.cs` | Distributor portal login, wrong passwords, lockout and logout |
 | `SoftDeleteTests.cs` | Deleted orders disappear from queries, and deleted customers are anonymized and hidden |

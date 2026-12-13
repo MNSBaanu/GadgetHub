@@ -35,13 +35,25 @@ public class AuthTests
         IsActive = true
     };
 
+    private static AuthController NewController(GadgetHubDBContext context, LoginThrottle? throttle = null, string? sessionHeader = null)
+    {
+        var http = new DefaultHttpContext();
+        http.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.1");
+        if (sessionHeader != null)
+            http.Request.Headers[SessionValidator.CustomerHeader] = sessionHeader;
+        return new AuthController(context, NullLogger<AuthController>.Instance, throttle ?? new LoginThrottle(new MemoryCache(new MemoryCacheOptions())))
+        {
+            ControllerContext = new ControllerContext { HttpContext = http }
+        };
+    }
+
     [Fact]
     public async Task Login_WithLegacyHash_SucceedsAndUpgradesHash()
     {
         using var context = NewContext();
         context.Customers.Add(NewCustomer(LegacyHash("secret123")));
         await context.SaveChangesAsync();
-        var controller = new AuthController(context, NullLogger<AuthController>.Instance);
+        var controller = NewController(context);
 
         var result = await controller.Login(new LoginRequest { Email = "test@example.com", Password = "secret123" });
 
@@ -60,12 +72,118 @@ public class AuthTests
         using var context = NewContext();
         context.Customers.Add(NewCustomer(LegacyHash("secret123")));
         await context.SaveChangesAsync();
-        var controller = new AuthController(context, NullLogger<AuthController>.Instance);
+        var controller = NewController(context);
 
         var result = await controller.Login(new LoginRequest { Email = "test@example.com", Password = "wrong" });
 
         Assert.IsType<UnauthorizedObjectResult>(result);
         Assert.Empty(context.UserSessions);
+    }
+
+    [Fact]
+    public async Task Login_LocksOutAfterRepeatedFailures()
+    {
+        using var context = NewContext();
+        context.Customers.Add(NewCustomer(LegacyHash("secret123")));
+        await context.SaveChangesAsync();
+        var controller = NewController(context);
+
+        for (var i = 0; i < LoginThrottle.MaxFailuresPerAccount; i++)
+            Assert.IsType<UnauthorizedObjectResult>(await controller.Login(new LoginRequest { Email = "test@example.com", Password = "wrong" }));
+
+        var locked = await controller.Login(new LoginRequest { Email = "test@example.com", Password = "secret123" });
+        Assert.Equal(429, Assert.IsType<ObjectResult>(locked).StatusCode);
+        Assert.Empty(context.UserSessions);
+    }
+
+    [Fact]
+    public void LoginThrottle_LimitsOneClientAcrossManyAccounts()
+    {
+        var throttle = new LoginThrottle(new MemoryCache(new MemoryCacheOptions()));
+        for (var i = 0; i < LoginThrottle.MaxFailuresPerClient; i++)
+            throttle.RecordFailure($"user{i}@example.com", "1.2.3.4");
+
+        Assert.True(throttle.IsLockedOut("someone-new@example.com", "1.2.3.4"));
+        Assert.False(throttle.IsLockedOut("someone-new@example.com", "5.6.7.8"));
+    }
+
+    [Theory]
+    [InlineData("", "User", "a@example.com", "secret1")]
+    [InlineData("Test", "User", "not-an-email", "secret1")]
+    [InlineData("Test", "User", "a@example.com", "123")]
+    public async Task Register_RejectsInvalidInput(string first, string last, string email, string password)
+    {
+        using var context = NewContext();
+        var result = await NewController(context).Register(new RegisterRequest { FirstName = first, LastName = last, Email = email, Password = password });
+
+        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Empty(context.Customers);
+    }
+
+    [Fact]
+    public async Task Register_SignsTheNewCustomerIn()
+    {
+        using var context = NewContext();
+        var result = await NewController(context).Register(new RegisterRequest { FirstName = "Ada", LastName = "Lovelace", Email = " ada@example.com ", Password = "secret1" });
+
+        var body = Assert.IsType<OkObjectResult>(result).Value!;
+        var sessionId = (string)body.GetType().GetProperty("sessionId")!.GetValue(body)!;
+        var session = Assert.Single(context.UserSessions);
+        Assert.Equal(session.SessionId, sessionId);
+        Assert.Equal("ada@example.com", context.Customers.Single().Email);
+    }
+
+    [Fact]
+    public async Task Login_RemovesTheCustomersExpiredSessions()
+    {
+        using var context = NewContext();
+        var customer = NewCustomer(LegacyHash("secret123"));
+        context.Customers.Add(customer);
+        await context.SaveChangesAsync();
+        context.UserSessions.Add(new UserSession { SessionId = "expired", CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow.AddDays(-9), ExpiresAt = DateTime.UtcNow.AddDays(-2) });
+        context.UserSessions.Add(new UserSession { SessionId = "still-valid", CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(3) });
+        await context.SaveChangesAsync();
+
+        Assert.IsType<OkObjectResult>(await NewController(context).Login(new LoginRequest { Email = "test@example.com", Password = "secret123" }));
+
+        var remaining = context.UserSessions.Select(s => s.SessionId).ToList();
+        Assert.DoesNotContain("expired", remaining);
+        Assert.Contains("still-valid", remaining);
+        Assert.Equal(2, remaining.Count);
+    }
+
+    [Fact]
+    public async Task ChangePassword_SignsOutOtherSessions()
+    {
+        using var context = NewContext();
+        var customer = NewCustomer(LegacyHash("secret123"));
+        context.Customers.Add(customer);
+        await context.SaveChangesAsync();
+        foreach (var id in new[] { "current", "other-device" })
+            context.UserSessions.Add(new UserSession { SessionId = id, CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(1) });
+        await context.SaveChangesAsync();
+
+        var controller = NewController(context, sessionHeader: "current");
+        controller.HttpContext.Items["CustomerId"] = customer.Id;
+        var result = await controller.ChangePassword(new ChangePasswordRequest { CurrentPassword = "secret123", NewPassword = "newsecret" });
+
+        Assert.IsType<OkObjectResult>(result);
+        Assert.Equal("current", Assert.Single(context.UserSessions).SessionId);
+    }
+
+    [Fact]
+    public async Task ValidateSession_RejectsInactiveCustomers()
+    {
+        using var context = NewContext();
+        var customer = NewCustomer(LegacyHash("secret123"));
+        customer.IsActive = false;
+        context.Customers.Add(customer);
+        await context.SaveChangesAsync();
+        context.UserSessions.Add(new UserSession { SessionId = "s", CustomerId = customer.Id, Email = customer.Email, CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddDays(1) });
+        await context.SaveChangesAsync();
+
+        var result = await NewController(context).ValidateSession(new ValidateSessionRequest { SessionId = "s" });
+        Assert.IsType<UnauthorizedObjectResult>(result);
     }
 
     [Fact]

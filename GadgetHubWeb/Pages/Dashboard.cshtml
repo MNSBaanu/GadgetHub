@@ -2089,7 +2089,7 @@
 
             try {
                 // First check for customer notifications (order confirmations)
-                const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${orderNumber}`);
+                const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${encodeURIComponent(orderNumber)}`);
                 let hasNotifications = false;
                 
                 if (notificationResponse.ok) {
@@ -2100,7 +2100,7 @@
                 }
 
                 // Then get order tracking details
-                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${orderNumber}`);
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${encodeURIComponent(orderNumber)}`);
                 
                 if (response.ok) {
                     const data = await response.json();
@@ -2148,14 +2148,12 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-6">
-                                <p><strong>Order Number:</strong> ${data.orderNumber}</p>
-                                <p><strong>Order Date:</strong> ${data.orderDate}</p>
+                                <p><strong>Order Number:</strong> ${escapeText(data.orderNumber)}</p>
+                                <p><strong>Order Date:</strong> ${escapeText(data.orderDate)}</p>
                                 <p><strong>Total Amount:</strong> LKR ${data.totalAmount.toLocaleString()}</p>
                             </div>
                             <div class="col-md-6">
-                                <p><strong>Status:</strong> <span class="badge bg-success">${data.status}</span></p>
-                                <p><strong>Customer:</strong> ${data.customerName}</p>
-                                <p><strong>Email:</strong> ${data.customerEmail}</p>
+                                <p><strong>Status:</strong> <span class="badge bg-success">${escapeText(data.status)}</span></p>
                             </div>
                         </div>
                     </div>
@@ -2173,15 +2171,15 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-6">
-                                <p><strong>Estimated Delivery:</strong> ${data.estimatedDeliveryDate}</p>
-                                <p><strong>Delivery Time:</strong> ${data.estimatedDeliveryDays} days</p>
+                                <p><strong>Estimated Delivery:</strong> ${escapeText(data.estimatedDeliveryDate || 'To be confirmed')}</p>
+                                <p><strong>Delivery Time:</strong> ${data.estimatedDeliveryDays == null ? '—' : Number(data.estimatedDeliveryDays) + ' days'}</p>
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Status:</strong> <span class="badge bg-info">Processing</span></p>
                             </div>
                         </div>
                         <div class="alert alert-info">
-                            <i class="fas fa-info-circle"></i> ${data.message}
+                            <i class="fas fa-info-circle"></i> ${escapeText(data.message)}
                         </div>
                     </div>
                 </div>
@@ -2205,7 +2203,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <strong>${item.productName}</strong>
+                                        <strong>${escapeText(item.productName)}</strong>
                                     </div>
                                     <div class="col-md-2">
                                         <span class="badge bg-secondary">Qty: ${item.quantity}</span>

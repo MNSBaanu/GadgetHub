@@ -68,8 +68,6 @@
                                     </div>
                                     <div class="col-md-6">
                                         <p><strong>Status:</strong> <span id="displayStatus" class="badge bg-success"></span></p>
-                                        <p><strong>Customer:</strong> <span id="displayCustomerName"></span></p>
-                                        <p><strong>Email:</strong> <span id="displayCustomerEmail"></span></p>
                                     </div>
                                 </div>
                             </div>
@@ -86,7 +84,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <p><strong>Estimated Delivery:</strong> <span id="displayDeliveryDate"></span></p>
-                                        <p><strong>Delivery Time:</strong> <span id="displayDeliveryDays"></span> days</p>
+                                        <p><strong>Delivery Time:</strong> <span id="displayDeliveryDays"></span></p>
                                     </div>
                                     <div class="col-md-6">
                                         <p><strong>Processing By:</strong> <span id="displayDistributors"></span></p>
@@ -140,7 +138,7 @@ async function trackOrder() {
 
     try {
         // First check for customer notifications (distributor order IDs)
-        const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${orderNumber}`);
+        const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${encodeURIComponent(orderNumber)}`);
         let hasNotifications = false;
         
         if (notificationResponse.ok) {
@@ -154,7 +152,7 @@ async function trackOrder() {
         }
 
         // Then get order tracking details
-        const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${orderNumber}`);
+        const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${encodeURIComponent(orderNumber)}`);
         
         if (response.ok) {
             const data = await response.json();
@@ -178,13 +176,11 @@ function displayTrackingResults(data, hasNotifications = false) {
     document.getElementById('displayOrderDate').textContent = data.orderDate;
     document.getElementById('displayTotalAmount').textContent = `LKR ${data.totalAmount.toLocaleString()}`;
     document.getElementById('displayStatus').textContent = data.status;
-    document.getElementById('displayCustomerName').textContent = data.customerName;
-    document.getElementById('displayCustomerEmail').textContent = data.customerEmail;
 
     // Update delivery information
-    document.getElementById('displayDeliveryDate').textContent = data.estimatedDeliveryDate;
-    document.getElementById('displayDeliveryDays').textContent = data.estimatedDeliveryDays;
-    document.getElementById('displayDistributors').textContent = data.confirmedDistributors.join(', ');
+    document.getElementById('displayDeliveryDate').textContent = data.estimatedDeliveryDate || 'To be confirmed';
+    document.getElementById('displayDeliveryDays').textContent = data.estimatedDeliveryDays == null ? '—' : `${data.estimatedDeliveryDays} days`;
+    document.getElementById('displayDistributors').textContent = (data.confirmedDistributors || []).join(', ') || 'Not yet assigned';
     document.getElementById('displayMessage').textContent = data.message;
 
     // Update detailed delivery information
@@ -199,16 +195,16 @@ function displayTrackingResults(data, hasNotifications = false) {
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3">
-                            <strong>${item.distributor}</strong>
+                            <strong>${escapeHtml(item.distributor)}</strong>
                         </div>
                         <div class="col-md-3">
-                            <span class="badge bg-primary">Order ID: ${item.distributorOrderId}</span>
+                            <span class="badge bg-primary">Order ID: ${escapeHtml(item.distributorOrderId)}</span>
                         </div>
                         <div class="col-md-3">
-                            ${item.productName} (Qty: ${item.quantity})
+                            ${escapeHtml(item.productName)} (Qty: ${Number(item.quantity)})
                         </div>
                         <div class="col-md-3">
-                            <strong>Delivery: ${item.deliveryDate}</strong>
+                            <strong>Delivery: ${escapeHtml(item.deliveryDate)}</strong>
                         </div>
                     </div>
                     <div class="row mt-2">
@@ -266,6 +262,10 @@ document.getElementById('orderNumber').addEventListener('keypress', function(e) 
         trackOrder();
     }
 });
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
 
 const orderFromUrl = new URLSearchParams(window.location.search).get('order');
 if (orderFromUrl) {

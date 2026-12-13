@@ -1,5 +1,5 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using GadgetHubAPI.Model;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
@@ -12,12 +12,10 @@ namespace GadgetHubAPI.Controllers
     [RequireAdmin]
     public class CustomerController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly CustomerRepo _customerRepo;
 
-        public CustomerController(IMapper mapper, CustomerRepo customerRepo)
+        public CustomerController(CustomerRepo customerRepo)
         {
-            _mapper = mapper;
             _customerRepo = customerRepo;
         }
 
@@ -25,7 +23,7 @@ namespace GadgetHubAPI.Controllers
         public ActionResult<List<CustomerReadDTO>> GetCustomers([FromQuery] int? page, [FromQuery] int? pageSize)
         {
             var customers = _customerRepo.GetCustomers(page, pageSize);
-            return Ok(_mapper.Map<List<CustomerReadDTO>>(customers));
+            return Ok(customers.Select(c => c.ToReadDto()).ToList());
         }
 
         [HttpDelete("{id:int}")]
@@ -45,13 +43,13 @@ namespace GadgetHubAPI.Controllers
             if (customer == null)
                 return NotFound();
 
-            return Ok(_mapper.Map<CustomerReadDTO>(customer));
+            return Ok(customer.ToReadDto());
         }
 
         [HttpPost]
         public ActionResult AddCustomer(CustomerWriteDTO customerDto)
         {
-            var customer = _mapper.Map<Customer>(customerDto);
+            var customer = customerDto.ToEntity();
             if (_customerRepo.AddCustomer(customer))
                 return Ok();
             return BadRequest();

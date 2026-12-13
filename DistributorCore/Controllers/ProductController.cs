@@ -1,5 +1,5 @@
+using DistributorCore.Mapping;
 using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using DistributorCore.Model;
 using DistributorCore.DTO;
 using DistributorCore.Data;
@@ -10,12 +10,10 @@ namespace DistributorCore.Controllers
     [ApiController]
     public class ProductController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly ProductRepo _productRepo;
 
-        public ProductController(IMapper mapper, ProductRepo productRepo)
+        public ProductController(ProductRepo productRepo)
         {
-            _mapper = mapper;
             _productRepo = productRepo;
         }
 
@@ -23,7 +21,7 @@ namespace DistributorCore.Controllers
         public ActionResult<List<ProductReadDTO>> GetProducts()
         {
             var products = _productRepo.GetProducts();
-            return Ok(_mapper.Map<List<ProductReadDTO>>(products));
+            return Ok(products.Select(p => p.ToReadDto()).ToList());
         }
 
         [HttpGet("{id}")]
@@ -33,13 +31,13 @@ namespace DistributorCore.Controllers
             if (product == null)
                 return NotFound();
 
-            return Ok(_mapper.Map<ProductReadDTO>(product));
+            return Ok(product.ToReadDto());
         }
 
         [HttpPost]
         public ActionResult AddProduct(ProductWriteDTO productDto)
         {
-            var product = _mapper.Map<Product>(productDto);
+            var product = productDto.ToEntity();
             if (_productRepo.AddProduct(product))
                 return Ok();
             return BadRequest();
@@ -48,7 +46,7 @@ namespace DistributorCore.Controllers
         [HttpPut("sync/{id:int}")]
         public ActionResult SyncProduct(int id, ProductWriteDTO productDto)
         {
-            var values = _mapper.Map<Product>(productDto);
+            var values = productDto.ToEntity();
             if (_productRepo.UpsertProduct(id, values))
                 return Ok();
             return StatusCode(500);
@@ -57,7 +55,7 @@ namespace DistributorCore.Controllers
         [HttpPut("{id}")]
         public ActionResult UpdateProduct(int id, ProductWriteDTO productDto)
         {
-            var product = _mapper.Map<Product>(productDto);
+            var product = productDto.ToEntity();
             product.Id = id;
             if (_productRepo.UpdateProduct(product))
                 return Ok();
@@ -80,14 +78,14 @@ namespace DistributorCore.Controllers
         public ActionResult<List<ProductReadDTO>> GetProductsByCategory(string category)
         {
             var products = _productRepo.GetProductsByCategory(category);
-            return Ok(_mapper.Map<List<ProductReadDTO>>(products));
+            return Ok(products.Select(p => p.ToReadDto()).ToList());
         }
 
         [HttpGet("search")]
         public ActionResult<List<ProductReadDTO>> SearchProducts([FromQuery] string term)
         {
             var products = _productRepo.SearchProducts(term);
-            return Ok(_mapper.Map<List<ProductReadDTO>>(products));
+            return Ok(products.Select(p => p.ToReadDto()).ToList());
         }
     }
 }

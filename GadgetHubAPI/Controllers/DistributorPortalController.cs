@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -134,7 +135,7 @@ namespace GadgetHubAPI.Controllers
 
         [HttpPut("products/{id:int}")]
         [RequireDistributor]
-        public async Task<IActionResult> UpdateProduct(int id, [FromBody] DistributorProductUpdateRequest request)
+        public async Task<IActionResult> UpdateProduct(int id, [FromBody] DistributorProductUpdateRequest request, [FromServices] IMemoryCache cache)
         {
             var distributor = HttpContext.DistributorName();
             var client = CreateClient();
@@ -154,6 +155,7 @@ namespace GadgetHubAPI.Controllers
                 {
                     return StatusCode(502, new { message = $"{distributor} rejected the update ({(int)response.StatusCode})." });
                 }
+                ProductService.InvalidateCatalogue(cache);
                 return Ok(new { id, request.Price, request.Stock });
             }
             catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)

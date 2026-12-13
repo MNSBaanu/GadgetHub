@@ -1008,10 +1008,10 @@
             ordersList.innerHTML = completedOrders.map(order => `
                 <div class="order-item completed-order">
                     <div class="order-info">
-                        <h4>Order #${order.orderNumber}</h4>
-                        <p>Customer: ${order.customerName}</p>
+                        <h4>Order #${escapeText(order.orderNumber)}</h4>
+                        <p>Customer: ${escapeText(order.customerName)}</p>
                         <p>Total: LKR ${order.totalAmount.toLocaleString()}</p>
-                        <p>Status: <span class="status-badge ${order.status.toLowerCase()}">${order.status}</span></p>
+                        <p>Status: <span class="status-badge ${escapeText(order.status.toLowerCase())}">${escapeText(order.status)}</span></p>
                         <p>Date: ${new Date(order.orderDate).toLocaleDateString()}</p>
                     </div>
                     <div class="selected-quotations">
@@ -1019,7 +1019,7 @@
                         ${order.selectedQuotations.map(quotation => `
                             <div class="quotation-item">
                                 <div class="quotation-info">
-                                    <span class="product-name">${quotation.productName}</span>
+                                    <span class="product-name">${escapeText(quotation.productName)}</span>
                                     <span class="distributor-name">${quotation.distributorName}</span>
                                     <span class="delivery-time">${quotation.estimatedDeliveryDays} days</span>
                                 </div>
@@ -1429,7 +1429,7 @@
                 return `
                     <div class="${cardClass}" data-order-id="${quotation.orderId}">
                         <div class="quotation-header">
-                            <h3>${quotation.productName}</h3>
+                            <h3>${escapeText(quotation.productName)}</h3>
                             <div class="quotation-details">
                                 <span class="quantity">Quantity: ${quotation.quantity}</span>
                                 <span class="order-id">Order ${escapeText(quotation.orderNumber || quotation.orderId)} (${escapeText(quotation.orderStatus || '')})</span>

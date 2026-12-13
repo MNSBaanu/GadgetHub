@@ -2,7 +2,7 @@
 
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4?logo=dotnet&logoColor=white)
 ![Razor Pages](https://img.shields.io/badge/Razor%20Pages-Frontend-512BD4?logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-13-239120?logo=csharp&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Database-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![SOA](https://img.shields.io/badge/Architecture-SOA-0A66C2)
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=black)
@@ -30,8 +30,8 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 
 | Layer | Technology |
 | --- | --- |
-| Backend | ASP.NET Core Web API (.NET 8) |
-| Frontend | ASP.NET Core Razor Pages (.NET 8) |
+| Backend | ASP.NET Core Web API (.NET 10) |
+| Frontend | ASP.NET Core Razor Pages (.NET 10) |
 | Database | SQL Server + Entity Framework Core |
 
 ## Architecture
@@ -55,7 +55,7 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 
 ## Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - SQL Server (LocalDB, Express, or full)
 - Database backups/scripts in `Database/` (local only)
 

@@ -1,8 +1,8 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
-using AutoMapper;
 using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
@@ -14,18 +14,15 @@ namespace GadgetHubAPI.Controllers
     {
         private readonly DistributorService _distributorService;
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
-        private readonly IMapper _mapper;
         private readonly ILogger<QuotationController> _logger;
 
         public QuotationController(
             DistributorService distributorService,
             QuotationComparisonRepo quotationComparisonRepo,
-            IMapper mapper,
             ILogger<QuotationController> logger)
         {
             _distributorService = distributorService;
             _quotationComparisonRepo = quotationComparisonRepo;
-            _mapper = mapper;
             _logger = logger;
         }
 
@@ -59,7 +56,7 @@ namespace GadgetHubAPI.Controllers
             try
             {
                 var comparisons = await _quotationComparisonRepo.GetByOrderId(orderId);
-                var comparisonDTOs = _mapper.Map<List<QuotationComparisonDTO>>(comparisons);
+                var comparisonDTOs = comparisons.Select(c => c.ToDto()).ToList();
                 
                 return Ok(comparisonDTOs);
             }

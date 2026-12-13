@@ -59,6 +59,8 @@ namespace GadgetHubAPI.Data
                 entity.HasKey(o => o.Id);
                 entity.HasQueryFilter(o => !o.IsDeleted);
                 entity.Property(o => o.OrderNumber).IsRequired().HasMaxLength(50);
+                // Created by SchemaUpdater; order tracking and distributor updates look orders up by number.
+                entity.HasIndex(o => o.OrderNumber).HasDatabaseName("IX_Orders_OrderNumber");
                 entity.Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
                 entity.Property(o => o.Status).IsRequired().HasMaxLength(50);
                 entity.Property(o => o.Notes).HasMaxLength(1000);
