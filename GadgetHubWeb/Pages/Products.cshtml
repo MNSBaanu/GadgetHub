@@ -197,6 +197,8 @@
                     <p>Loading products...</p>
                 </div>
             </div>
+
+            <nav class="products-pagination" id="productsPagination" aria-label="Product pages" hidden></nav>
         </div>
     </section>
 
@@ -249,6 +251,60 @@
         let searchTimer = null;
         let searchRequest = 0;
 
+        const PAGE_SIZE = 12;
+        let allProducts = [];
+        let currentPage = 1;
+
+        function pageCount() {
+            return Math.max(1, Math.ceil(allProducts.length / PAGE_SIZE));
+        }
+
+        function showPage(page, scroll = true) {
+            currentPage = Math.min(Math.max(1, page), pageCount());
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = allProducts.slice(start, start + PAGE_SIZE);
+            const total = allProducts.length;
+            document.getElementById('productsCount').textContent = total <= PAGE_SIZE
+                ? `${total} product${total === 1 ? '' : 's'}`
+                : `Showing ${start + 1}–${start + pageItems.length} of ${total} products`;
+            displayProducts(pageItems);
+            renderPagination();
+            if (scroll) {
+                document.querySelector('.products-toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Page numbers to show: always the first and last page, plus the pages next to the current one.
+        function visiblePages(current, last) {
+            const pages = [];
+            for (let p = 1; p <= last; p++) {
+                if (p === 1 || p === last || Math.abs(p - current) <= 1) {
+                    if (pages.length && p - pages[pages.length - 1] > 1) pages.push('…');
+                    pages.push(p);
+                }
+            }
+            return pages;
+        }
+
+        function renderPagination() {
+            const nav = document.getElementById('productsPagination');
+            const last = pageCount();
+            if (allProducts.length <= PAGE_SIZE) {
+                nav.hidden = true;
+                nav.innerHTML = '';
+                return;
+            }
+            const button = (label, page, { disabled = false, current = false, aria = '' } = {}) =>
+                `<button type="button" class="page-btn${current ? ' current' : ''}" ${disabled ? 'disabled' : ''} ${current ? 'aria-current="page"' : ''} ${aria ? `aria-label="${aria}"` : ''} onclick="showPage(${page})">${label}</button>`;
+            nav.innerHTML =
+                button('<i class="fas fa-chevron-left"></i> Previous', currentPage - 1, { disabled: currentPage === 1, aria: 'Previous page' }) +
+                visiblePages(currentPage, last).map(p => p === '…'
+                    ? '<span class="page-gap" aria-hidden="true">…</span>'
+                    : button(p, p, { current: p === currentPage, aria: `Page ${p}` })).join('') +
+                button('Next <i class="fas fa-chevron-right"></i>', currentPage + 1, { disabled: currentPage === last, aria: 'Next page' });
+            nav.hidden = false;
+        }
+
         async function loadProducts(category = 'all') {
             currentCategory = category;
             const term = document.getElementById('searchInput').value.trim();
@@ -260,15 +316,18 @@
                 if (requestId !== searchRequest) return;
                 
                 if (response.ok) {
-                    const bestProducts = await response.json();
-                    document.getElementById('productsCount').textContent = `${bestProducts.length} product${bestProducts.length === 1 ? '' : 's'}`;
-                    displayProducts(bestProducts);
+                    allProducts = await response.json();
+                    showPage(1, false);
                 } else {
                     console.error('Failed to fetch products from GadgetHub API');
+                    allProducts = [];
+                    renderPagination();
                     displayNoProducts();
                 }
             } catch (error) {
                 console.error('Error loading products:', error);
+                allProducts = [];
+                renderPagination();
                 displayNoProducts();
             }
         }
