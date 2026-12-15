@@ -29,6 +29,17 @@ namespace GadgetHubAPI.Data
             await _context.SaveChangesAsync();
         }
 
+        // Turns a customer's account on or off. Turning it off also signs them out everywhere.
+        public async Task SetActiveAsync(Customer customer, bool isActive)
+        {
+            customer.IsActive = isActive;
+            if (!isActive)
+            {
+                _context.UserSessions.RemoveRange(_context.UserSessions.Where(s => s.CustomerId == customer.Id));
+            }
+            await _context.SaveChangesAsync();
+        }
+
         public List<Customer> GetCustomers(int? page = null, int? pageSize = null)
         {
             IQueryable<Customer> query = _context.Customers.AsNoTracking().Where(c => !c.Email.EndsWith(DeletedEmailDomain)).OrderBy(c => c.Id);

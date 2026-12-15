@@ -36,6 +36,16 @@ namespace GadgetHubAPI.Controllers
             return NoContent();
         }
 
+        [HttpPut("{id:int}/status")]
+        public async Task<IActionResult> SetStatus(int id, [FromBody] CustomerStatusDTO dto)
+        {
+            var customer = _customerRepo.GetCustomerById(id);
+            if (customer == null || customer.Email.EndsWith(CustomerRepo.DeletedEmailDomain))
+                return NotFound();
+            await _customerRepo.SetActiveAsync(customer, dto.IsActive);
+            return Ok(new { id = customer.Id, isActive = customer.IsActive });
+        }
+
         [HttpGet("{id}")]
         public ActionResult<CustomerReadDTO> GetCustomer(int id)
         {
@@ -56,7 +66,7 @@ namespace GadgetHubAPI.Controllers
         }
 
         [HttpPut("{id}")]
-        public ActionResult UpdateCustomer(int id, CustomerUpdateDTO customerDto)
+        public async Task<ActionResult> UpdateCustomer(int id, CustomerUpdateDTO customerDto)
         {
             var customer = _customerRepo.GetCustomerById(id);
             if (customer == null)
@@ -71,11 +81,14 @@ namespace GadgetHubAPI.Controllers
             customer.Address = customerDto.Address.Trim();
             customer.City = customerDto.City.Trim();
             customer.Country = customerDto.Country.Trim();
+            var deactivating = customer.IsActive && !customerDto.IsActive;
             customer.IsActive = customerDto.IsActive;
 
-            if (_customerRepo.UpdateCustomer(customer))
-                return Ok();
-            return StatusCode(500);
+            if (!_customerRepo.UpdateCustomer(customer))
+                return StatusCode(500);
+            if (deactivating)
+                await _customerRepo.SetActiveAsync(customer, false);
+            return Ok();
         }
     }
 }

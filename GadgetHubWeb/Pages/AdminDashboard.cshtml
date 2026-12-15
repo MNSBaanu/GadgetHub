@@ -86,6 +86,10 @@
                 <i class="fas fa-envelope sidebar-icon"></i>
             </div>
 
+            <!-- Admin accounts (main admin only) -->
+            <div class="sidebar-item" id="adminsSidebarItem" role="button" tabindex="0" onclick="openAdminsSection()" data-label="Admins" title="Admin Accounts" hidden>
+                <i class="fas fa-user-shield sidebar-icon"></i>
+            </div>
 
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
@@ -321,6 +325,33 @@
                     </div>
                 </div>
 
+                <div class="dashboard-section" id="adminsSection" style="display: none;">
+                    <div class="section-header" role="button" tabindex="0">
+                        <h2>Admin Accounts</h2>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openAdminAccountForm()">
+                                <i class="fas fa-plus"></i>
+                                Add Admin
+                            </button>
+                            <button class="btn btn-primary" onclick="loadAdminAccounts()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <p class="no-data">You are the main admin. People you add here can sign in on the normal login page and use the whole dashboard, except this section.</p>
+                    <div class="overview-table-wrap">
+                        <table class="overview-table">
+                            <thead>
+                                <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Last login</th><th scope="col">Actions</th></tr>
+                            </thead>
+                            <tbody id="adminAccountsList">
+                                <tr><td colspan="5" class="overview-empty">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="dashboard-section" id="settingsSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
                         <h2>System Settings</h2>
@@ -537,6 +568,122 @@
             loadEnquiries();
         }
 
+        let adminAccounts = [];
+
+        function openAdminsSection() {
+            hideAllSections();
+            document.getElementById('adminsSection').style.display = 'block';
+            currentSection = 'admins';
+            updateSidebarActiveState('openAdminsSection');
+            loadAdminAccounts();
+        }
+
+        // Only the main admin can manage admin accounts, so only they see the Admins menu item.
+        async function setupAdminsMenu() {
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/AdminAccount/me');
+                if (response.ok && (await response.json()).isMainAdmin) {
+                    document.getElementById('adminsSidebarItem').hidden = false;
+                }
+            } catch (error) {
+                console.error('Could not check admin permissions', error);
+            }
+        }
+
+        async function loadAdminAccounts() {
+            const body = document.getElementById('adminAccountsList');
+            try {
+                const response = await fetch('@ServiceUrls.GadgetHubApi/api/AdminAccount');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                adminAccounts = await response.json();
+                if (adminAccounts.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" class="overview-empty">No extra admins yet. Use “Add Admin” to give someone access.</td></tr>';
+                    return;
+                }
+                body.innerHTML = adminAccounts.map(a => `
+                    <tr>
+                        <td>${escapeText(a.name)}</td>
+                        <td>${escapeText(a.email)}</td>
+                        <td><span class="overview-status">${a.isActive ? 'Active' : 'Inactive'}</span></td>
+                        <td>${a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString() : 'Never'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="openAdminAccountForm(${a.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger-outline" onclick="deleteAdminAccount(${a.id})">Delete</button>
+                        </td>
+                    </tr>`).join('');
+            } catch (error) {
+                console.error('Error loading admin accounts:', error);
+                body.innerHTML = '<tr><td colspan="5" class="overview-empty">Could not load admin accounts. Please refresh.</td></tr>';
+            }
+        }
+
+        function openAdminAccountForm(id) {
+            const existing = id ? adminAccounts.find(a => a.id === id) : null;
+            openAdminModal(existing ? `Edit ${existing.name}` : 'Add admin', `
+                <form id="adminAccountForm">
+                    <div class="form-group">
+                        <label for="acct_name">Name</label>
+                        <input type="text" id="acct_name" name="name" maxlength="100" value="${escapeText(existing ? existing.name : '')}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="acct_email">Email</label>
+                        <input type="email" id="acct_email" name="email" maxlength="200" value="${escapeText(existing ? existing.email : '')}" ${existing ? 'disabled' : 'required'}>
+                    </div>
+                    <div class="form-group">
+                        <label for="acct_password">${existing ? 'New password (leave blank to keep the current one)' : 'Password'}</label>
+                        <input type="password" id="acct_password" name="password" minlength="8" maxlength="128" autocomplete="new-password" ${existing ? '' : 'required'}>
+                    </div>
+                    ${existing ? `<div class="form-group">
+                        <label class="checkbox-inline"><input type="checkbox" id="acct_isActive"${existing.isActive ? ' checked' : ''}> Account active</label>
+                    </div>` : ''}
+                    <p class="form-message" id="adminFormMessage" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </form>`);
+            document.getElementById('adminAccountForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const message = document.getElementById('adminFormMessage');
+                const form = Object.fromEntries(new FormData(this));
+                const body = existing
+                    ? { name: form.name, isActive: document.getElementById('acct_isActive').checked, password: form.password || null }
+                    : { name: form.name, email: form.email, password: form.password };
+                try {
+                    const response = await fetch(`@ServiceUrls.GadgetHubApi/api/AdminAccount${existing ? '/' + existing.id : ''}`, {
+                        method: existing ? 'PUT' : 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    if (!response.ok) {
+                        const data = await response.json().catch(() => ({}));
+                        message.textContent = data.message || `Save failed (error ${response.status}).`;
+                        return;
+                    }
+                    closeAdminModal();
+                    await loadAdminAccounts();
+                } catch (error) {
+                    message.textContent = 'Could not reach the server. Please try again.';
+                }
+            });
+        }
+
+        async function deleteAdminAccount(id) {
+            const account = adminAccounts.find(a => a.id === id);
+            if (!account) return;
+            if (!confirm(`Delete the admin account for ${account.name}? They are signed out and can no longer log in.`)) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/AdminAccount/${id}`, { method: 'DELETE' });
+                if (!response.ok) {
+                    alert(`Delete failed (error ${response.status}).`);
+                    return;
+                }
+                await loadAdminAccounts();
+            } catch (error) {
+                alert('Could not reach the server. Please try again.');
+            }
+        }
+
         let adminEnquiries = [];
 
         async function loadEnquiries() {
@@ -653,6 +800,7 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             checkAdminAuthentication();
+            setupAdminsMenu();
             setupHamburgerMenu();
             loadAdminDashboardData();
             updateProfileIcon();
@@ -1059,6 +1207,7 @@
                     <div class="customer-actions">
                         <button class="btn btn-sm btn-primary" onclick="viewCustomerDetails(${customer.id})">View Details</button>
                         <button class="btn btn-sm btn-secondary" onclick="editCustomer(${customer.id})">Edit</button>
+                        <button class="btn btn-sm btn-secondary" onclick="toggleCustomerActive(${customer.id})">${customer.isActive === false ? 'Activate' : 'Deactivate'}</button>
                         <button class="btn btn-sm btn-danger-outline" onclick="deleteCustomer(${customer.id})">Delete</button>
                     </div>
                 </div>
@@ -1723,13 +1872,17 @@
             try {
                 const adminSession = localStorage.getItem('adminSession');
                 if (adminSession) {
-                    await fetch('/api/admin/logout', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ sessionId: adminSession })
-                    });
+                    // The session is either the main admin's (web app) or an admin account's (API); end both.
+                    await Promise.allSettled([
+                        fetch('/api/admin/logout', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ sessionId: adminSession })
+                        }),
+                        fetch('@ServiceUrls.GadgetHubApi/api/AdminAccount/logout', { method: 'POST' })
+                    ]);
                 }
             } catch (error) {
                 console.error('Logout error:', error);
@@ -1893,6 +2046,28 @@
                 closeAdminModal();
                 await loadCustomers();
                 loadAdminStats();
+            } catch (error) {
+                alert('Could not reach the server. Please try again.');
+            }
+        }
+
+        async function toggleCustomerActive(id) {
+            const customer = await findAdminCustomer(id);
+            if (!customer) return;
+            const activate = customer.isActive === false;
+            const name = `${customer.firstName} ${customer.lastName}`;
+            if (!activate && !confirm(`Deactivate ${name}? They are signed out and cannot log in until you activate the account again.`)) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Customer/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isActive: activate })
+                });
+                if (!response.ok) {
+                    alert(`Could not ${activate ? 'activate' : 'deactivate'} the account (error ${response.status}).`);
+                    return;
+                }
+                await loadCustomers();
             } catch (error) {
                 alert('Could not reach the server. Please try again.');
             }
