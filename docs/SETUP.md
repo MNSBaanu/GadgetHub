@@ -64,7 +64,7 @@ Then open https://localhost:7234.
 | --- | --- |
 | Storefront | `/`, `/Products`, `/Cart`, `/Checkout` |
 | Customer dashboard | `/Dashboard` (after logging in at `/Login`) |
-| Admin dashboard | `/AdminDashboard` (log in with `AdminCredentials`) |
+| Admin dashboard | `/AdminDashboard` (log in with `AdminCredentials`, or an admin account the main admin added under **Admins**) |
 | Distributor portal | `/DistributorPortal` |
 | Contact form | `/Contact` |
 

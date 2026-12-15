@@ -19,6 +19,7 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 - Order tracking, order details pages, delivery estimates at checkout and customer order cancellation
 - Customer dashboard with account settings
 - Admin dashboard for orders, products, customers, enquiries and quotations, with top products and distributor health
+- Extra admin accounts managed by the main admin, and customer activate/deactivate
 - Admin control over which distributor the shop shows for each product, and which products are visible
 - Quotation-based order processing, with optional manual distributor selection by the admin
 - Contact form with admin replies
@@ -85,7 +86,7 @@ dotnet run --project GadgetHubWeb
 | --- | --- | --- |
 | User | user1@gmail.com | user123 |
 
-Admin credentials are set in `AdminCredentials` in the web app's configuration and are not published.
+The main admin's credentials are set in `AdminCredentials` in the web app's configuration and are not published. The main admin can add more admin accounts from the dashboard's **Admins** section.
 
 ## Contributing
 

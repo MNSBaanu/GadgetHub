@@ -127,6 +127,10 @@
     background: transparent;
 }
 
+.sidebar-item[hidden] {
+    display: none;
+}
+
 /* Sidebar Item Hover - Pinterest Style */
 .sidebar-item:hover {
     background: #1a1a1a;

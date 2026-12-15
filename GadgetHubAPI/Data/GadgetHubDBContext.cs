@@ -19,6 +19,8 @@ namespace GadgetHubAPI.Data
         public DbSet<CustomerCart> CustomerCarts { get; set; }
         public DbSet<AppSetting> AppSettings { get; set; }
         public DbSet<ProductSelection> ProductSelections { get; set; }
+        public DbSet<AdminAccount> AdminAccounts { get; set; }
+        public DbSet<AdminSession> AdminSessions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -30,6 +32,16 @@ namespace GadgetHubAPI.Data
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(200);
                 entity.Property(p => p.Description).IsRequired().HasMaxLength(1000);
                 entity.Property(p => p.Category).IsRequired().HasMaxLength(100);
+            });
+
+            builder.Entity<AdminAccount>(entity =>
+            {
+                entity.HasIndex(a => a.Email).IsUnique().HasDatabaseName("IX_AdminAccounts_Email");
+            });
+
+            builder.Entity<AdminSession>(entity =>
+            {
+                entity.HasOne(s => s.AdminAccount).WithMany().HasForeignKey(s => s.AdminAccountId).OnDelete(DeleteBehavior.Cascade);
             });
 
             // Configure Customer entity

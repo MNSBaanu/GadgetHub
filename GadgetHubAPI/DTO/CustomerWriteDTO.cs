@@ -31,4 +31,9 @@ namespace GadgetHubAPI.DTO
     {
         public bool IsActive { get; set; } = true;
     }
+
+    public class CustomerStatusDTO
+    {
+        public bool IsActive { get; set; }
+    }
 }

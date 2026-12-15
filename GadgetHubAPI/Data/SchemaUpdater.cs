@@ -36,6 +36,26 @@ CREATE TABLE [ProductSelections] (
     [IsHidden] bit NOT NULL,
     [UpdatedAt] datetime2 NOT NULL
 );
+IF OBJECT_ID(N'[AdminAccounts]') IS NULL
+CREATE TABLE [AdminAccounts] (
+    [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_AdminAccounts] PRIMARY KEY,
+    [Email] nvarchar(200) NOT NULL,
+    [Name] nvarchar(100) NOT NULL,
+    [PasswordHash] nvarchar(500) NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [LastLoginAt] datetime2 NULL,
+    CONSTRAINT [IX_AdminAccounts_Email] UNIQUE ([Email])
+);
+IF OBJECT_ID(N'[AdminSessions]') IS NULL
+CREATE TABLE [AdminSessions] (
+    [SessionId] nvarchar(100) NOT NULL CONSTRAINT [PK_AdminSessions] PRIMARY KEY,
+    [AdminAccountId] int NOT NULL CONSTRAINT [FK_AdminSessions_AdminAccounts] REFERENCES [AdminAccounts] ([Id]) ON DELETE CASCADE,
+    [CreatedAt] datetime2 NOT NULL,
+    [ExpiresAt] datetime2 NOT NULL
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AdminSessions_AdminAccountId' AND object_id = OBJECT_ID(N'[AdminSessions]'))
+CREATE INDEX [IX_AdminSessions_AdminAccountId] ON [AdminSessions] ([AdminAccountId]);
 IF COL_LENGTH(N'Orders', N'IsDeleted') IS NULL
 ALTER TABLE [Orders] ADD [IsDeleted] bit NOT NULL CONSTRAINT [DF_Orders_IsDeleted] DEFAULT 0;
 IF COL_LENGTH(N'Orders', N'ShippingAddress') IS NULL

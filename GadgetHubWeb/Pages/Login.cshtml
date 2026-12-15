@@ -247,19 +247,45 @@
                 .then(result => {
                     console.log('Admin login result:', result);
                     if (result.success) {
-                        // Store admin session data
-                        localStorage.setItem('adminSession', result.sessionId);
-                        localStorage.setItem('adminUser', JSON.stringify(result.admin));
-                        
-                        // Show success message
-                        showSuccess('Admin login successful! Redirecting to admin dashboard...');
-                        submitBtn.textContent = 'Login Successful!';
-                        submitBtn.style.backgroundColor = '#4CAF50';
-                        
-                        // Redirect to admin dashboard
-                        setTimeout(() => {
-                            window.location.href = '/AdminDashboard';
-                        }, 1000);
+                        finishAdminLogin(result);
+                    } else {
+                        loginAdminAccount();
+                    }
+                })
+                .catch(() => loginAdminAccount());
+            }
+
+            function finishAdminLogin(result) {
+                // Store admin session data
+                localStorage.setItem('adminSession', result.sessionId);
+                localStorage.setItem('adminUser', JSON.stringify(result.admin));
+
+                // Show success message
+                showSuccess('Admin login successful! Redirecting to admin dashboard...');
+                submitBtn.textContent = 'Login Successful!';
+                submitBtn.style.backgroundColor = '#4CAF50';
+
+                // Redirect to admin dashboard
+                setTimeout(() => {
+                    window.location.href = '/AdminDashboard';
+                }, 1000);
+            }
+
+            // Admin accounts added by the main admin are stored by the API.
+            function loginAdminAccount() {
+                fetch('@ServiceUrls.GadgetHubApi/api/AdminAccount/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: data.email, password: data.password })
+                })
+                .then(async response => {
+                    const result = await response.json().catch(() => ({}));
+                    if (response.ok && result.success) {
+                        finishAdminLogin(result);
+                    } else if (response.status === 429) {
+                        showError(result.message || 'Too many failed attempts. Try again later.');
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
                     } else {
                         loginCustomer();
                     }
