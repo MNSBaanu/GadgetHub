@@ -113,7 +113,7 @@
     }
 }
 
-/* Stats Row - 4 cards in one row */
+/* Stats Row */
 .stats-row {
     display: flex;
     gap: 1.5rem;
@@ -1606,7 +1606,7 @@ body {
 .wishlist-item .item-info .price {
     margin: 0;
     font-weight: 600;
-    color: #007AFF;
+    color: #1a1a1a;
 }
 
 .wishlist-item .item-actions {
@@ -2009,7 +2009,7 @@ body {
 
 .item-price {
     font-weight: 600;
-    color: #007AFF;
+    color: #1a1a1a;
 }
 
 .order-summary {
@@ -3194,7 +3194,7 @@ body {
 }
 
 .offer-muted {
-    color: #6b7280;
+    color: #4b5563;
     font-size: 0.8rem;
 }
 
@@ -3342,4 +3342,52 @@ body {
 .orders-filter-empty {
     color: #6b7280;
     padding: 1rem 0;
+}
+
+/* Kept apart from the daily settings above it */
+.danger-zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding: 1.5rem;
+    border: 1px solid #b91c1c;
+    border-radius: 8px;
+}
+
+.danger-zone #dangerZoneTitle {
+    margin-bottom: 0.25rem;
+    color: #b91c1c;
+}
+
+.danger-zone button {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* My orders: header, progress and items stacked, so the progress bar has the full width */
+#recentOrders .order-item {
+    display: block;
+}
+
+#recentOrders .order-summary,
+#recentOrders .order-actions {
+    flex-wrap: wrap;
+}
+
+#recentOrders .btn-danger-outline {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+#orderStatusFilter {
+    width: auto;
 }

@@ -8,7 +8,7 @@
 }
 
 body {
-    background: linear-gradient(135deg, #d1d0d0 0%, #a9a7a7 100%);
+    background: #ffffff;
     color: #1a1a1a;
     line-height: 1.6;
     font-weight: 400;
@@ -138,7 +138,7 @@ body {
     padding: 3rem 2rem;
     max-width: 1200px;
     margin: 0 auto;
-    background: linear-gradient(135deg, #d1d0d0 0%, #a9a7a7 100%);
+    background: #ffffff;
 }
 
 .featured-products h2 {
@@ -160,7 +160,7 @@ body {
     padding: 4rem 2rem;
     max-width: 1400px;
     margin: 0 auto;
-    background: linear-gradient(135deg, #d1d0d0 0%, #a9a7a7 100%);
+    background: #ffffff;
 }
 
 .apple-grid-container {
@@ -437,7 +437,7 @@ body {
 
 .card .category {
     font-size: 0.75rem;
-    color: #666666;
+    color: #4b5563;
     margin-bottom: 1rem;
     text-transform: uppercase;
     font-weight: 700;
@@ -577,7 +577,7 @@ body {
 }
 
 .why-card:nth-child(4) h3 {
-    color: #666666; /* Light Ash */
+    color: #4b5563; /* Light Ash */
 }
 
 .why-card p {
@@ -594,7 +594,7 @@ body {
     padding: 4rem 2rem;
     max-width: 1400px;
     margin: 0 auto;
-    background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+    background: #ffffff;
 }
 
 .why-choose-apple h2 {
@@ -667,7 +667,7 @@ body {
 }
 
 .why-card-apple p {
-    color: #666666;
+    color: #4b5563;
     line-height: 1.5;
     font-size: 1rem;
     margin: 0;
@@ -774,7 +774,7 @@ body {
     max-width: 700px;
     margin: 0 auto;
     font-size: 1.1rem;
-    color: #666666;
+    color: #4b5563;
     line-height: 1.6;
     font-weight: 400;
     position: relative;
@@ -836,7 +836,7 @@ body {
 }
 
 .footer-section p {
-    color: #666666;
+    color: #4b5563;
     line-height: 1.6;
     font-size: 0.95rem;
 }
@@ -851,7 +851,7 @@ body {
 }
 
 .footer-section ul li a {
-    color: #666666;
+    color: #4b5563;
     text-decoration: none;
     font-size: 0.9rem;
     transition: color 0.3s ease;
@@ -892,7 +892,7 @@ body {
 }
 
 .footer-bottom p {
-    color: #666666;
+    color: #4b5563;
     font-size: 0.9rem;
     margin: 0;
 }
@@ -901,14 +901,14 @@ body {
 .loading-placeholder {
     text-align: center;
     padding: 2rem;
-    color: #6c757d;
+    color: #4b5563;
     font-style: italic;
 }
 
 .no-products {
     text-align: center;
     padding: 2rem;
-    color: #6c757d;
+    color: #4b5563;
 }
 
 .no-products a {
@@ -1051,7 +1051,7 @@ body {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #666666;
+    color: #4b5563;
     margin-bottom: 0.5rem;
 }
 

@@ -67,23 +67,12 @@
                     </div>
 
                     <div class="form-section">
-                        <h3>Preferences</h3>
                         <div class="checkbox-group">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="agreeTerms" name="agreeTerms">
+                                <input type="checkbox" id="agreeTerms" name="agreeTerms" aria-required="true">
                                 <span class="checkmark"></span>
                                 <span class="checkbox-text">
-                                    I agree to the <a href="#" class="terms-link">Terms of Service</a> and <a href="#" class="terms-link">Privacy Policy</a>
-                                </span>
-                            </label>
-                        </div>
-                        
-                        <div class="checkbox-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="newsletter" name="newsletter">
-                                <span class="checkmark"></span>
-                                <span class="checkbox-text">
-                                    Subscribe to our newsletter for updates and offers
+                                    I agree to the <a href="/Terms" target="_blank" class="terms-link">Terms of Service</a> and <a href="/Privacy" target="_blank" class="terms-link">Privacy Policy</a>
                                 </span>
                             </label>
                         </div>
@@ -199,6 +188,12 @@
                 return;
             }
             
+            if (!data.agreeTerms) {
+                showError('Please agree to the Terms of Service and Privacy Policy to create an account.');
+                document.getElementById('agreeTerms').focus({ preventScroll: true });
+                return;
+            }
+
             // Show loading state
             const submitBtn = this.querySelector('button[type="submit"]');
             const originalText = submitBtn.textContent;
