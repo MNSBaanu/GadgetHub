@@ -2,6 +2,7 @@
 @model GadgetHubWeb.Pages.DashboardModel
 @{
     ViewData["Title"] = "Dashboard - GadgetHub";
+    ViewData["HideHeaderAccount"] = true;
 }
 
 <!DOCTYPE html>
@@ -19,6 +20,7 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
@@ -26,27 +28,7 @@
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <!-- Header / Navbar -->
-    <header class="header">
-        <div class="logo">
-            <img src="~/assets/logo.png" alt="GadgetHub Logo" />
-            <span>GadgetHub</span>
-        </div>
-        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-        <nav class="nav" id="nav">
-            <a href="/Index" title="Home - Go to main page">Home</a>
-            <a href="/Products" title="Products - Browse our product catalog">Products</a>
-            <a href="/About" title="About Us - Learn more about GadgetHub">About Us</a>
-            <a href="/Contact" title="Contact - Get in touch with us">Contact</a>
-            <a href="/Cart" class="cart-link" aria-label="Cart" title="Shopping Cart - Review your selected items">
-                <i class="fas fa-shopping-cart"></i>
-                <span class="cart-count" id="cartCount" style="display: none;">0</span>
-            </a>
-        </nav>
-    </header>
+    <partial name="_Header" />
 
     <main id="main" tabindex="-1">
 

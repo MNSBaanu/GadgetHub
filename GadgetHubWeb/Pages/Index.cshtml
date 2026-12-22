@@ -24,48 +24,13 @@
     <!-- Auth Script -->
     <script src="/api-config.js"></script>
     <script src="~/js/auth.js"></script>
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <!-- Header / Navbar -->
-    <header class="header">
-        <div class="logo">
-            <img src="~/assets/logo.png" alt="GadgetHub Logo" />
-            <span>GadgetHub</span>
-        </div>
-        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-        <nav class="nav" id="nav">
-            <a href="/Index">Home</a>
-            <a href="/Products">Products</a>
-            <a href="/About">About Us</a>
-            <a href="/Contact">Contact</a>
-            <a href="/Cart" class="cart-link" aria-label="Cart">
-                <i class="fas fa-shopping-cart" style="font-size: 20px; color: #1a1a1a;"></i>
-            </a>
-            <a href="/Login" class="login-link" aria-label="Account" id="loginLink">
-                <i class="fas fa-user-circle" style="font-size: 24px; color: #1a1a1a;"></i>
-            </a>
-            
-            <!-- User Profile Navigation -->
-            <div class="user-profile-nav" id="userProfileNav" style="display: none; align-items: center; gap: 0.75rem; margin-left: 0.5rem;">
-                <a href="/Dashboard" class="user-avatar-link" style="text-decoration: none; display: flex !important; width: 32px; height: 32px; background: #1a1a1a; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid #1a1a1a; transition: all 0.3s ease; cursor: pointer;" id="userAvatar">
-                    <span class="avatar-initials" id="avatarInitials" style="color: white; font-size: 0.75rem; font-weight: 700; font-family: 'Inter', sans-serif;">U</span>
-                </a>
-            </div>
-            
-            <!-- Admin Profile Navigation -->
-            <div class="admin-profile-nav" id="adminProfileNav" style="display: none; align-items: center; gap: 0.75rem; margin-left: 0.5rem;">
-                <a href="/AdminDashboard" class="admin-avatar-link" style="text-decoration: none; display: flex !important; width: 32px; height: 32px; background: #1a1a1a; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid #1a1a1a; transition: all 0.3s ease; cursor: pointer;" id="adminAvatar">
-                    <span class="avatar-initials" id="adminAvatarInitials" style="color: white; font-size: 0.75rem; font-weight: 700; font-family: 'Inter', sans-serif;">A</span>
-                </a>
-            </div>
-        </nav>
-    </header>
+    <partial name="_Header" />
 
     <main id="main" tabindex="-1">
 
@@ -97,33 +62,11 @@
 
     <!-- Top Picks -->
     <section class="top-picks" aria-labelledby="topPicksTitle">
-        <div class="top-picks-header">
-            <h2 id="topPicksTitle">Top Picks</h2>
-            <a href="/Products" class="top-picks-link">Shop all</a>
-        </div>
+        <h2 id="topPicksTitle">Top Picks</h2>
         <div class="top-picks-grid" id="topPicks">
             <p class="top-picks-empty">Loading popular products…</p>
         </div>
-    </section>
-
-    <!-- Vendor Network -->
-    <section class="vendor-network" aria-labelledby="vendorTitle">
-        <h2 id="vendorTitle">Our Vendor Network</h2>
-        <p class="vendor-intro">We compare prices and stock from three trusted distributors on every order, so you always get the best offer.</p>
-        <div class="vendor-grid">
-            <div class="vendor-card">
-                <h3>ElectroCom</h3>
-                <p>Fast delivery, with orders dispatched within 2 days.</p>
-            </div>
-            <div class="vendor-card">
-                <h3>TechWorld</h3>
-                <p>Premium quality, with next-day dispatch on in-stock items.</p>
-            </div>
-            <div class="vendor-card">
-                <h3>GadgetCentral</h3>
-                <p>Best value for money across the full Apple range.</p>
-            </div>
-        </div>
+        <a href="/Products" class="top-picks-link">Shop all</a>
     </section>
 
     <!-- About Preview -->

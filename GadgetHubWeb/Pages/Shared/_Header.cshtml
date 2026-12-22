@@ -1,0 +1,42 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"] as string;
+    var showAccount = ViewData["HideHeaderAccount"] is not true;
+    string? Active(string page) => currentPage == page ? "active" : null;
+}
+<header class="header">
+    <div class="logo">
+        <img src="~/assets/logo.png" alt="GadgetHub Logo" />
+        <span>GadgetHub</span>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    <nav class="nav" id="nav">
+        <a href="/Index" class="@Active("/Index")">Home</a>
+        <a href="/Products" class="@Active("/Products")">Products</a>
+        <a href="/About" class="@Active("/About")">About Us</a>
+        <a href="/Contact" class="@Active("/Contact")">Contact</a>
+        <a href="/Cart" class="cart-link" aria-label="Cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cartCount" style="display: none;">0</span>
+        </a>
+        @if (showAccount)
+        {
+            <a href="/Login" class="login-link" aria-label="Account" id="loginLink">
+                <i class="fas fa-user-circle"></i>
+            </a>
+            <div class="user-profile-nav" id="userProfileNav" style="display: none;">
+                <a href="/Dashboard" class="user-avatar-link" id="userAvatar">
+                    <span class="avatar-initials" id="avatarInitials">U</span>
+                </a>
+            </div>
+            <div class="admin-profile-nav" id="adminProfileNav" style="display: none;">
+                <a href="/AdminDashboard" class="admin-avatar-link" id="adminAvatar">
+                    <span class="avatar-initials" id="adminAvatarInitials">A</span>
+                </a>
+            </div>
+        }
+    </nav>
+</header>
