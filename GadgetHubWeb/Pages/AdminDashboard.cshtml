@@ -468,6 +468,7 @@
             orders: [],
             customers: [],
             products: [],
+            completedOrders: [],
             analytics: {}
         };
         
@@ -524,6 +525,7 @@
             document.getElementById('ordersSection').style.display = 'block';
             currentSection = 'orders';
             updateSidebarActiveState('openOrdersSection');
+            loadOrders();
         }
         
         function openCustomersSection() {
@@ -1026,10 +1028,14 @@
         async function loadOrders() {
             const ordersList = document.getElementById('ordersList');
             try {
-                const response = await fetch('@ServiceUrls.GadgetHubApi/api/Order/all');
+                const [response, confirmedQuotations] = await Promise.all([
+                    fetch('@ServiceUrls.GadgetHubApi/api/Order/all'),
+                    fetchConfirmedQuotations()
+                ]);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 adminData.orders = Array.isArray(data) ? data : [];
+                adminData.completedOrders = confirmedQuotations;
                 displayOrders(adminData.orders);
             } catch (error) {
                 console.error('Error loading orders:', error);
@@ -1037,31 +1043,17 @@
             }
         }
 
-        // Load completed orders with selected quotations
-        async function loadCompletedOrdersWithQuotations() {
+        // Distributor quotations confirmed for each order, keyed by order id for the View Quotations button.
+        // Orders still show if this fails; they only lose that button.
+        async function fetchConfirmedQuotations() {
             try {
-                console.log('🔍 ADMIN: Loading completed orders with quotations...');
-                
                 const response = await fetch('@ServiceUrls.GadgetHubApi/api/QuotationManagement/completed-orders/selected-quotations');
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    console.log('✅ ADMIN: Quotations endpoint works:', data);
-                    
-                    if (data && Array.isArray(data)) {
-                        displayCompletedOrdersWithQuotations(data);
-                    } else {
-                        console.log('ℹ️ ADMIN: No quotations data, showing empty state');
-                        displayCompletedOrdersWithQuotations([]);
-                    }
-                } else {
-                    console.log('⚠️ ADMIN: Quotations endpoint failed, showing empty state');
-                    displayCompletedOrdersWithQuotations([]);
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                return Array.isArray(data) ? data : [];
             } catch (error) {
-                console.error('💥 ADMIN: Error loading completed orders with quotations:', error);
-                // Show empty state
-                displayCompletedOrdersWithQuotations([]);
+                console.error('Error loading confirmed quotations:', error);
+                return [];
             }
         }
 
@@ -1117,52 +1109,8 @@
                     <div class="order-actions">
                         <a class="btn btn-sm btn-primary" href="/OrderDetails?id=${order.id}">View Details</a>
                         <button class="btn btn-sm btn-secondary" onclick="updateOrderStatus(${order.id})">Update Status</button>
+                        ${adminData.completedOrders.some(o => o.orderId === order.id) ? `<button class="btn btn-sm btn-secondary" onclick="viewSelectedQuotations(${order.id})">View Quotations</button>` : ''}
                         ${DELETABLE_ORDER_STATUSES.includes(String(order.status || '').toLowerCase()) ? `<button class="btn btn-sm btn-danger-outline" onclick="deleteOrder(${order.id}, '${escapeText(order.orderNumber)}')">Delete</button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Display completed orders with selected quotations
-        function displayCompletedOrdersWithQuotations(completedOrders) {
-            const ordersList = document.getElementById('ordersList');
-            if (!ordersList) return;
-
-            if (completedOrders.length === 0) {
-                ordersList.innerHTML = '<p class="no-data">No completed orders with quotations found</p>';
-                return;
-            }
-
-            adminData.completedOrders = completedOrders;
-
-            ordersList.innerHTML = completedOrders.map(order => `
-                <div class="order-item completed-order">
-                    <div class="order-info">
-                        <h4>Order #${escapeText(order.orderNumber)}</h4>
-                        <p>Customer: ${escapeText(order.customerName)}</p>
-                        <p>Total: LKR ${order.totalAmount.toLocaleString()}</p>
-                        <p>Status: <span class="status-badge ${escapeText(order.status.toLowerCase())}">${escapeText(order.status)}</span></p>
-                        <p>Date: ${new Date(order.orderDate).toLocaleDateString()}</p>
-                    </div>
-                    <div class="selected-quotations">
-                        <h5>Selected Quotations:</h5>
-                        ${order.selectedQuotations.map(quotation => `
-                            <div class="quotation-item">
-                                <div class="quotation-info">
-                                    <span class="product-name">${escapeText(quotation.productName)}</span>
-                                    <span class="distributor-name">${quotation.distributorName}</span>
-                                    <span class="delivery-time">${quotation.estimatedDeliveryDays} days</span>
-                                </div>
-                                <div class="quotation-price">
-                                    <span class="unit-price">LKR ${quotation.unitPrice.toLocaleString()}</span>
-                                    <span class="total-price">Total: LKR ${quotation.totalPrice.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                    <div class="order-actions">
-                        <a class="btn btn-sm btn-primary" href="/OrderDetails?id=${order.orderId}">View Details</a>
-                        <button class="btn btn-sm btn-success" onclick="viewSelectedQuotations('${order.orderId}')">View Quotations</button>
                     </div>
                 </div>
             `).join('');
@@ -1433,27 +1381,6 @@
                     this.disabled = false;
                 }
             });
-        }
-
-        function openOrdersSection() {
-            hideAllSections();
-            document.getElementById('ordersSection').style.display = 'block';
-            currentSection = 'orders';
-            // Load both regular orders and completed orders with quotations
-            loadOrders();
-            loadCompletedOrdersWithQuotations();
-        }
-
-        function openCustomersSection() {
-            hideAllSections();
-            document.getElementById('customersSection').style.display = 'block';
-            currentSection = 'customers';
-        }
-
-        function openProductsSection() {
-            hideAllSections();
-            document.getElementById('productsSection').style.display = 'block';
-            currentSection = 'products';
         }
 
         function openAnalyticsSection() {

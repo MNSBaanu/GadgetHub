@@ -32,11 +32,11 @@
     <div class="checkout-page">
         <div class="container">
             <!-- Error Message Container -->
-            <div id="errorMessage" class="error-message" style="display: none;">
+            <div id="errorMessage" class="error-message" role="alert" style="display: none;">
                 <div class="error-content">
-                    <span class="error-icon">??</span>
+                    <span class="error-icon"><i class="fas fa-exclamation-circle" aria-hidden="true"></i></span>
                     <span class="error-text"></span>
-                    <button class="error-close" onclick="hideError()">�</button>
+                    <button type="button" class="error-close" aria-label="Close" onclick="hideError()">&times;</button>
                 </div>
             </div>
 
@@ -251,12 +251,41 @@
             });
         });
 
+        // The cart items being ordered: the ones ticked in the cart or bought with Buy,
+        // or the whole cart when the page is opened directly.
+        function getCheckoutItems() {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const selection = JSON.parse(sessionStorage.getItem('checkoutSelection') || 'null');
+            if (!selection) return cartItems;
+
+            return cartItems.flatMap(item => {
+                const selected = selection.find(s => String(s.id) === String(item.id));
+                return selected ? [{ ...item, quantity: Math.min(selected.quantity, item.quantity) }] : [];
+            });
+        }
+
+        // Take the ordered quantities out of the cart and leave everything else in it
+        function removeOrderedItemsFromCart(orderedItems) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const remaining = cartItems.flatMap(item => {
+                const ordered = orderedItems.find(o => String(o.id) === String(item.id));
+                const quantity = item.quantity - (ordered ? ordered.quantity : 0);
+                return quantity > 0 ? [{ ...item, quantity }] : [];
+            });
+            localStorage.setItem('cartItems', JSON.stringify(remaining));
+            localStorage.removeItem('cartTotals');
+            sessionStorage.removeItem('checkoutSelection');
+            updateCartCounter();
+        }
+
         // Load order summary from cart
         function loadOrderSummary() {
+            // The order is already placed, so there is nothing left to summarise
+            if (document.querySelector('.order-success-section')) return;
+
             console.log('=== LOADING ORDER SUMMARY ===');
 
-            // Get cart items from localStorage
-            currentCartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            currentCartItems = getCheckoutItems();
             console.log('Cart items:', currentCartItems);
             loadDeliveryEstimate();
 
@@ -320,11 +349,6 @@
                 checkoutBtn.textContent = 'Complete Order';
                 checkoutBtn.style.backgroundColor = '';
                 checkoutBtn.style.cursor = '';
-            }
-
-            // Show success message if items were just added
-            if (currentCartItems.length > 0) {
-                showSuccessMessage(`Great! You have ${currentCartItems.length} item${currentCartItems.length > 1 ? 's' : ''} in your cart. Ready to checkout!`);
             }
 
             // Calculate totals
@@ -410,11 +434,7 @@
             const errorText = errorMessage.querySelector('.error-text');
             errorText.textContent = message;
             errorMessage.style.display = 'block';
-
-            // Auto-hide after 5 seconds
-            setTimeout(() => {
-                hideError();
-            }, 5000);
+            errorMessage.scrollIntoView({ block: 'center' });
         }
 
         // Hide error message
@@ -527,6 +547,7 @@
                     return true;
                 } else {
                     console.error('❌ Failed to process order:', result);
+                    showError('Order creation failed. Please try again or contact support if the problem persists.');
                     return false;
                 }
             } catch (error) {
@@ -546,10 +567,18 @@
                 return;
             }
 
+            hideError();
+
             // Validate form
             const shippingForm = document.getElementById('shippingForm');
             if (!shippingForm.checkValidity()) {
-                showError('Please fill in all required fields');
+                const invalid = [...shippingForm.elements].filter(field => !field.checkValidity());
+                const label = field => shippingForm.querySelector(`label[for="${field.id}"]`).textContent;
+                const missing = invalid.filter(field => field.validity.valueMissing).map(label);
+                showError(missing.length > 0
+                    ? `Please fill in: ${missing.join(', ')}`
+                    : `Please check: ${invalid.map(label).join(', ')}`);
+                invalid[0].focus({ preventScroll: true });
                 return;
             }
 
@@ -605,12 +634,16 @@
             console.log('Order created:', order);
 
             // Save order to database via API
+            const checkoutBtn = document.querySelector('.checkout-btn');
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'Placing order…';
             const databaseSaved = await saveOrderToDatabase(order);
-            
-            if (databaseSaved) {
-                console.log('✅ Order saved to database successfully');
-            } else {
-                console.log('⚠️ Order saved to localStorage only (database save failed)');
+
+            // Keep the cart and let the customer try again; saveOrderToDatabase has shown the reason.
+            if (!databaseSaved) {
+                checkoutBtn.disabled = false;
+                checkoutBtn.textContent = 'Complete Order';
+                return;
             }
 
             // Also save to localStorage for immediate display
@@ -618,9 +651,7 @@
             orderHistory.unshift(order);
             localStorage.setItem('orderHistory', JSON.stringify(orderHistory));
 
-            // Clear cart
-            localStorage.removeItem('cartItems');
-            localStorage.removeItem('cartTotals');
+            removeOrderedItemsFromCart(order.items);
 
             // Set flag to refresh dashboard when returning
             localStorage.setItem('orderPlaced', 'true');
@@ -703,7 +734,7 @@
                     </div>
 
                     <div class="success-actions">
-                        <button class="btn-primary" onclick="window.location.href='/OrderTracking?order=' + encodeURIComponent('${String(order.orderNumber || '').replace(/[^A-Za-z0-9-]/g, '')}')">Track This Order</button>
+                        <button class="btn-primary" onclick="window.location.href='/order-tracking?order=' + encodeURIComponent('${String(order.orderNumber || '').replace(/[^A-Za-z0-9-]/g, '')}')">Track This Order</button>
                         <button class="btn-secondary" onclick="window.location.href='/Dashboard'">View Order History</button>
                         <button class="btn-secondary" onclick="window.location.href='/Products'">Continue Shopping</button>
                     </div>

@@ -2402,10 +2402,17 @@ body {
         gap: 1rem;
     }
     
+    .order-info,
+    .customer-info {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
     .order-actions,
     .customer-actions,
     .product-actions {
         width: 100%;
+        flex-wrap: wrap;
         justify-content: flex-start;
     }
     
@@ -3107,6 +3114,7 @@ body {
 }
 
 .overview-table-wrap {
+    position: relative; /* keeps screen-reader-only labels inside the scroll area */
     overflow-x: auto;
 }
 

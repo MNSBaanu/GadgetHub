@@ -165,7 +165,7 @@
 
         function renderActions() {
             const status = String(order.status || '').toLowerCase();
-            const actions = [`<a class="od-btn od-btn-outline" href="/OrderTracking?order=${encodeURIComponent(order.orderNumber)}">Track order</a>`];
+            const actions = [`<a class="od-btn od-btn-outline" href="/order-tracking?order=${encodeURIComponent(order.orderNumber)}">Track order</a>`];
             if (isAdmin) {
                 actions.push(`
                     <label for="statusSelect" class="od-inline-label">Status

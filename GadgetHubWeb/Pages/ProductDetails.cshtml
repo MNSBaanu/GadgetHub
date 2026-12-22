@@ -896,43 +896,27 @@
                 return;
             }
             
-            // Create cart item object
-            const cartItem = {
-                id: productId,
-                name: product.name,
-                price: product.price,
-                category: product.category,
-                description: product.description,
-                image: product.image,
-                distributorName: distributorName,
-                quantity: quantity
-            };
-            
-            // Clear existing cart and add only this item
-            const cartItems = [cartItem];
-            localStorage.setItem('cartItems', JSON.stringify(cartItems));
-            
-            // Calculate totals for this single item
-            const subtotal = product.price * quantity;
-            const shipping = subtotal > 100000 ? 0 : 1000;
-            const tax = subtotal * 0.08;
-            const total = subtotal + shipping + tax;
-            
-            const cartTotals = {
-                subtotal: subtotal,
-                shipping: shipping,
-                tax: tax,
-                total: total
-            };
-            localStorage.setItem('cartTotals', JSON.stringify(cartTotals));
-            
-            // Update cart counter
+            // Keep everything already in the cart, and add this product if it is not there yet.
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            if (!cartItems.some(item => String(item.id) === String(productId))) {
+                cartItems.push({
+                    id: productId,
+                    name: product.name,
+                    price: product.price,
+                    category: product.category,
+                    description: product.description,
+                    image: product.imageUrl,
+                    distributorName: distributorName,
+                    quantity: quantity
+                });
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            }
+
+            // Check out only this product; the rest of the cart stays for later.
+            sessionStorage.setItem('checkoutSelection', JSON.stringify([{ id: productId, quantity: quantity }]));
             updateCartCounter();
-            
-            // Redirect directly to checkout
             window.location.href = '/Checkout';
         }
-
 
         // Function to update cart counter
         function updateCartCounter() {
