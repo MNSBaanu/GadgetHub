@@ -1,0 +1,63 @@
+.order-steps {
+    display: flex;
+    list-style: none;
+    margin: 1.25rem 0;
+    padding: 0;
+}
+
+.order-steps li {
+    flex: 1;
+    position: relative;
+    z-index: 0;
+    padding-top: 1.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.order-steps li::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: calc(-50% + 12px);
+    width: calc(100% - 24px); /* stops short of the dots on both sides */
+    height: 3px;
+    background: #e5e7eb;
+}
+
+.order-steps li:first-child::before {
+    display: none;
+}
+
+.order-steps li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d1d5db;
+}
+
+.order-steps li.done::before,
+.order-steps li.current::before,
+.order-steps li.done::after,
+.order-steps li.current::after {
+    background: #1a1a1a;
+}
+
+.order-steps li.current {
+    color: #1a1a1a;
+    font-weight: 700;
+}
+
+.order-steps li.current::after {
+    box-shadow: 0 0 0 4px rgba(26, 26, 26, 0.15);
+}
+
+.order-stopped {
+    margin: 1.25rem 0;
+    color: #991b1b;
+    font-weight: 600;
+}

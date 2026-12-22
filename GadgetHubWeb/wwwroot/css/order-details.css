@@ -72,50 +72,6 @@ body {
     background: #fee2e2;
     color: #991b1b;
 }
-
-.od-steps {
-    display: flex;
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0;
-    gap: 0.5rem;
-}
-
-.od-step {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
-    color: #9ca3af;
-    border-top: 3px solid #e5e7eb;
-    padding-top: 0.75rem;
-}
-
-.od-step.done,
-.od-step.current {
-    color: #1a1a1a;
-    border-top-color: #1a1a1a;
-}
-
-.od-step.current {
-    font-weight: 700;
-}
-
-.od-step.cancelled {
-    color: #991b1b;
-    border-top-color: #fca5a5;
-    font-weight: 600;
-}
-
-.od-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
 .od-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -261,9 +217,5 @@ body {
 
     .od-title-row {
         flex-direction: column;
-    }
-
-    .od-step {
-        font-size: 0.75rem;
     }
 }

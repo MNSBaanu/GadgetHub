@@ -348,34 +348,6 @@ body {
     box-shadow: 0 6px 20px rgba(26, 26, 26, 0.3);
 }
 
-/* Google Button */
-.btn-google {
-    width: 100%;
-    padding: 0.875rem 1.5rem;
-    background: #ffffff;
-    color: #1d1d1f;
-    border: 2px solid #e5e5e7;
-    border-radius: 10px;
-    font-weight: 500;
-    font-size: 0.875rem;
-    letter-spacing: -0.01em;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-bottom: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.btn-google:hover {
-    background: #f8f9fa;
-    border-color: #d0d0d0;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
 /* Divider */
 .divider {
     text-align: center;

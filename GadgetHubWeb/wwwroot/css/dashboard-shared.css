@@ -3049,70 +3049,6 @@ body {
     color: #1a1a1a;
 }
 
-.tracker-steps {
-    display: flex;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.tracker-steps li {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    text-align: center;
-}
-
-.tracker-steps li::before {
-    content: '';
-    position: absolute;
-    top: 7px;
-    left: -50%;
-    width: 100%;
-    height: 3px;
-    background: #e5e7eb;
-}
-
-.tracker-steps li:first-child::before {
-    display: none;
-}
-
-.tracker-steps li.done::before,
-.tracker-steps li.current::before {
-    background: #1a1a1a;
-}
-
-.tracker-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #e5e7eb;
-    position: relative;
-    z-index: 1;
-}
-
-.tracker-steps li.done .tracker-dot,
-.tracker-steps li.current .tracker-dot {
-    background: #1a1a1a;
-}
-
-.tracker-steps li.current .tracker-dot {
-    box-shadow: 0 0 0 4px rgba(26, 26, 26, 0.15);
-}
-
-.tracker-label {
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    color: #6b7280;
-}
-
-.tracker-steps li.current .tracker-label {
-    color: #1a1a1a;
-    font-weight: 600;
-}
-
 .overview-table-wrap {
     position: relative; /* keeps screen-reader-only labels inside the scroll area */
     overflow-x: auto;
@@ -3187,10 +3123,6 @@ body {
 @media (max-width: 480px) {
     .overview-order {
         grid-template-columns: 1fr auto;
-    }
-
-    .tracker-label {
-        font-size: 0.65rem;
     }
 
     .revenue-value {

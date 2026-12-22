@@ -22,6 +22,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/order-status.css" asp-append-version="true" />
+    <script src="~/js/order-status.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
@@ -35,7 +37,7 @@
     <!-- User Sidebar -->
     <div class="admin-sidebar" id="adminSidebar">
         <!-- Profile Picture -->
-        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="closeSidebarAndRedirectHome()" style="cursor: pointer;" title="Profile">
+        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="openAccountSettings()" style="cursor: pointer;" title="Account settings" aria-label="Account settings">
             <!-- Profile image will be dynamically generated here -->
         </div>
         
@@ -43,37 +45,44 @@
             <!-- Dashboard Overview -->
             <div class="sidebar-item active" role="button" tabindex="0" onclick="showDashboardOverview()" data-label="Dashboard" title="Dashboard">
                 <i class="fas fa-home sidebar-icon"></i>
+                <span class="sidebar-label">Dashboard</span>
             </div>
 
             <!-- Orders -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openOrdersSection()" data-label="Orders" title="Orders">
                 <i class="fas fa-clipboard-list sidebar-icon"></i>
+                <span class="sidebar-label">My orders</span>
             </div>
 
             <!-- Order Tracking -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openOrderTracking()" data-label="Order Tracking" title="Order Tracking">
                 <i class="fas fa-box-open sidebar-icon"></i>
+                <span class="sidebar-label">Track an order</span>
             </div>
 
             <!-- Notifications -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openNotifications()" data-label="Notifications" title="Notifications">
                 <i class="fas fa-bell sidebar-icon"></i>
+                <span class="sidebar-label">Notifications</span>
             </div>
 
             <!-- Wishlist -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openWishlistSection()" data-label="Wishlist" title="Wishlist">
                 <i class="fas fa-heart sidebar-icon"></i>
+                <span class="sidebar-label">Wishlist</span>
             </div>
 
             <!-- Account Settings -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openAccountSettings()" data-label="Account" title="Settings">
                 <i class="fas fa-user-cog sidebar-icon"></i>
+                <span class="sidebar-label">Account settings</span>
             </div>
 
 
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
+                <span class="sidebar-label">Log out</span>
             </div>
         </nav>
     </div>
@@ -531,10 +540,6 @@
             document.querySelector('.sidebar-item[data-label="Dashboard"]').classList.add('active');
         }
 
-        function closeSidebarAndRedirectHome() {
-            window.location.href = '/Index';
-        }
-
 
         function toggleSidebar() {
             const sidebar = document.getElementById('adminSidebar');
@@ -552,6 +557,8 @@
             backdrop.classList.remove('open');
         }
 
+        // Choosing a menu item closes the phone menu so the content is visible
+        document.getElementById('adminSidebar').addEventListener('click', closeSidebar);
 
         document.addEventListener('DOMContentLoaded', async function() {
             await checkAuthentication();
@@ -690,8 +697,6 @@
 
         setInterval(checkForNewOrders, 30000);
 
-        const ORDER_STEPS = ['Received', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
-
         function escapeText(value) {
             const div = document.createElement('div');
             div.textContent = value == null ? '' : String(value);
@@ -711,16 +716,12 @@
 
             const active = sorted.find(o => !['delivered', 'cancelled', 'failed', 'error'].includes(String(o.status || '').toLowerCase()));
             if (active) {
-                const idx = ORDER_STEPS.findIndex(s => s.toLowerCase() === String(active.status || '').toLowerCase());
-                const current = idx < 0 ? 0 : idx;
                 tracker.innerHTML = `
                     <div class="tracker-head">
                         <span class="tracker-number">#${escapeText(active.orderNumber)}</span>
                         <button type="button" class="overview-link" onclick="trackFromOverview('${escapeText(active.orderNumber)}')">Track</button>
                     </div>
-                    <ol class="tracker-steps">
-                        ${ORDER_STEPS.map((s, i) => `<li class="${i < current ? 'done' : i === current ? 'current' : ''}"${i === current ? ' aria-current="step"' : ''}><span class="tracker-dot"></span><span class="tracker-label">${s}</span></li>`).join('')}
-                    </ol>`;
+                    ${OrderStatus.stepsHtml(active.status)}`;
             } else {
                 tracker.innerHTML = '<p class="overview-empty">All your orders have been delivered.</p>';
             }
@@ -731,7 +732,7 @@
                         <div class="overview-order-number">#${escapeText(o.orderNumber)}</div>
                         <div class="overview-order-date">${new Date(o.orderDate).toLocaleDateString()}</div>
                     </div>
-                    <span class="overview-status">${escapeText(o.status)}</span>
+                    <span class="overview-status">${OrderStatus.label(o.status)}</span>
                     <div class="overview-order-total">LKR ${(parseFloat(o.totalAmount) || 0).toLocaleString()}</div>
                     <button type="button" class="overview-link" onclick="trackFromOverview('${escapeText(o.orderNumber)}')">Track</button>
                 </div>`).join('');
@@ -887,7 +888,7 @@
                                             <p class="order-date">${new Date(order.orderDate).toLocaleDateString()}</p>
                                         </div>
                                         <div class="order-status">
-                                            <span class="status-badge ${order.status}">${order.status.toUpperCase()}</span>
+                                            <span class="status-badge ${order.status}">${OrderStatus.label(order.status)}</span>
                                         </div>
                                     </div>
                                     <div class="order-details">
@@ -939,7 +940,7 @@
                                 <p class="order-date">${new Date(order.date).toLocaleDateString()}</p>
                             </div>
                             <div class="order-status">
-                                <span class="status-badge ${order.status}">${order.status}</span>
+                                <span class="status-badge ${order.status}">${OrderStatus.label(order.status)}</span>
                             </div>
                         </div>
                         <div class="order-details">
@@ -1077,7 +1078,7 @@
                                             <p class="order-date">${new Date(order.orderDate).toLocaleDateString()}</p>
                                         </div>
                                         <div class="order-status">
-                                            <span class="status-badge ${order.status}">${order.status.toUpperCase()}</span>
+                                            <span class="status-badge ${order.status}">${OrderStatus.label(order.status)}</span>
                                         </div>
                                     </div>
                                     <div class="order-details">
@@ -1207,7 +1208,12 @@
                 let message = '';
                 
                 switch(status) {
-                    case 'processing':
+                    case 'cancelled':
+                    case 'failed':
+                        icon = 'fas fa-times-circle';
+                        message = `Your order ${order.orderNumber} ${status === 'cancelled' ? 'was cancelled' : 'could not be completed'}`;
+                        break;
+                    default:
                         notificationClass = 'notification-warning';
                         icon = 'fas fa-clock';
                         message = `Your order ${order.orderNumber} is being processed`;
@@ -2070,23 +2076,11 @@
             hideTrackingError();
 
             try {
-                // First check for customer notifications (order confirmations)
-                const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${encodeURIComponent(orderNumber)}`);
-                let hasNotifications = false;
-                
-                if (notificationResponse.ok) {
-                    const notificationData = await notificationResponse.json();
-                    if (notificationData.success) {
-                        hasNotifications = true;
-                    }
-                }
-
-                // Then get order tracking details
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${encodeURIComponent(orderNumber)}`);
                 
                 if (response.ok) {
                     const data = await response.json();
-                    displayTrackingResultsInDashboard(data, hasNotifications);
+                    displayTrackingResultsInDashboard(data);
                 } else if (response.status === 404) {
                     showTrackingError('Order not found. Please verify your order number and try again.');
                 } else {
@@ -2100,31 +2094,17 @@
             }
         }
 
-        function displayTrackingResultsInDashboard(data, hasNotifications = false) {
+        function displayTrackingResultsInDashboard(data) {
             const resultsContainer = document.getElementById('trackingResults');
             
-            let html = '';
-            
-            if (hasNotifications) {
-                html += `
-                    <div class="alert alert-success mb-3">
-                        <i class="fas fa-check-circle"></i> Your order has been confirmed and is being prepared for shipment!
-                    </div>
-                `;
-            } else {
-                html += `
-                    <div class="alert alert-info mb-3">
-                        <i class="fas fa-clock"></i> Your order is currently being processed. We will confirm the details and update the status shortly.
-                    </div>
-                `;
-            }
+            let html = OrderStatus.stepsHtml(data.status);
 
             // Order Summary
             html += `
                 <div class="card mb-3">
                     <div class="card-header bg-success text-white">
                         <h5 class="mb-0">
-                            <i class="fas fa-check-circle"></i> Order Summary
+                            <i class="fas fa-receipt"></i> Order Summary
                         </h5>
                     </div>
                     <div class="card-body">
@@ -2135,7 +2115,7 @@
                                 <p><strong>Total Amount:</strong> LKR ${data.totalAmount.toLocaleString()}</p>
                             </div>
                             <div class="col-md-6">
-                                <p><strong>Status:</strong> <span class="badge bg-success">${escapeText(data.status)}</span></p>
+                                <p><strong>Status:</strong> <span class="badge bg-secondary">${OrderStatus.label(data.status)}</span></p>
                             </div>
                         </div>
                     </div>
@@ -2155,9 +2135,6 @@
                             <div class="col-md-6">
                                 <p><strong>Estimated Delivery:</strong> ${escapeText(data.estimatedDeliveryDate || 'To be confirmed')}</p>
                                 <p><strong>Delivery Time:</strong> ${data.estimatedDeliveryDays == null ? '—' : Number(data.estimatedDeliveryDays) + ' days'}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Status:</strong> <span class="badge bg-info">Processing</span></p>
                             </div>
                         </div>
                         <div class="alert alert-info">
@@ -2519,35 +2496,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>GadgetHub</h3>
-                <p>Your gateway to the latest technology. Discover, compare, and shop the best gadgets from trusted sources.</p>
-            </div>
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="/Products">Products</a></li>
-                    <li><a href="/Contact">Contact</a></li>
-                    <li><a href="/About">About Us</a></li>
-                    <li><a href="/Support">Support</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Connect With Us</h4>
-                <div class="socials">
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 GadgetHub. All rights reserved.</p>
-        </div>
-    </footer>
+    <partial name="_Footer" />
     <script src="~/js/password-toggle.js"></script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>

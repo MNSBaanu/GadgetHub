@@ -1,0 +1,49 @@
+@page "/Error"
+@model GadgetHubWeb.Pages.ErrorModel
+@{
+    var heading = Model.IsNotFound ? "Page not found" : "Something went wrong";
+    var message = Model.IsNotFound
+        ? "The page you are looking for does not exist or has moved."
+        : "We could not load this page. Please try again in a moment.";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@heading - GadgetHub</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/error.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Header" />
+
+    <main id="main" tabindex="-1" class="error-page">
+        <h1>@heading</h1>
+        <p>@message</p>
+        <div class="error-page-actions">
+            <a href="/Products" class="error-page-btn">Browse products</a>
+            <a href="/Contact" class="error-page-link">Contact us</a>
+        </div>
+    </main>
+
+    <partial name="_Footer" />
+
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('nav').classList.toggle('active');
+        });
+    </script>
+    <script src="/api-config.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>
