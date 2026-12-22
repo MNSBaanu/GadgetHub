@@ -2,7 +2,6 @@
 @model GadgetHubWeb.Pages.AdminDashboardModel
 @{
     ViewData["Title"] = "Admin Dashboard - GadgetHub";
-    ViewData["HideHeaderAccount"] = true;
 }
 
 <!DOCTYPE html>
@@ -20,20 +19,22 @@
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <!-- Header / Navbar -->
-    <partial name="_Header" />
+    <!-- Admin has its own bar: no shop menu, cart or footer -->
+    <header class="admin-bar">
+        <a href="/AdminDashboard" class="admin-bar-brand"><img src="~/assets/logo.png" alt="" /> GadgetHub Admin</a>
+        <a href="/Index" class="admin-bar-link">View shop</a>
+    </header>
 
     <main id="main" tabindex="-1">
 
     <!-- Pinterest-Style Sidebar -->
     <div class="admin-sidebar" id="adminSidebar">
-        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="closeSidebarAndRedirectHome()" style="cursor: pointer;" title="Admin Profile - Click to go to home page">
+        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="openHomeSection()" style="cursor: pointer;" title="Dashboard" aria-label="Dashboard">
             <!-- Admin profile image will be dynamically generated here -->
         </div>
         
@@ -41,41 +42,49 @@
             <!-- Dashboard Overview -->
             <div class="sidebar-item active" role="button" tabindex="0" onclick="openHomeSection()" data-label="Dashboard" title="Dashboard">
                 <i class="fas fa-home sidebar-icon"></i>
+                <span class="sidebar-label">Dashboard</span>
             </div>
 
             <!-- Products Management -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openProductsSection()" data-label="Products" title="Products Management">
                 <i class="fas fa-box sidebar-icon"></i>
+                <span class="sidebar-label">Products</span>
             </div>
 
             <!-- Orders Management -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openOrdersSection()" data-label="Orders" title="Orders Management">
                 <i class="fas fa-clipboard-list sidebar-icon"></i>
+                <span class="sidebar-label">Orders</span>
             </div>
 
             <!-- Customers Management -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openCustomersSection()" data-label="Customers" title="Customers Management">
                 <i class="fas fa-users sidebar-icon"></i>
+                <span class="sidebar-label">Customers</span>
             </div>
 
             <!-- Quotations Management -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openQuotationsSection()" data-label="Quotations" title="Quotations Management">
                 <i class="fas fa-file-invoice-dollar sidebar-icon"></i>
+                <span class="sidebar-label">Quotations</span>
             </div>
 
             <!-- Enquiries -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openEnquiriesSection()" data-label="Enquiries" title="Customer Enquiries">
                 <i class="fas fa-envelope sidebar-icon"></i>
+                <span class="sidebar-label">Enquiries</span>
             </div>
 
             <!-- Admin accounts (main admin only) -->
             <div class="sidebar-item" id="adminsSidebarItem" role="button" tabindex="0" onclick="openAdminsSection()" data-label="Admins" title="Admin Accounts" hidden>
                 <i class="fas fa-user-shield sidebar-icon"></i>
+                <span class="sidebar-label">Admins</span>
             </div>
 
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
+                <span class="sidebar-label">Log out</span>
             </div>
         </nav>
     </div>
@@ -210,11 +219,21 @@
                             </button>
                         </div>
                     </div>
-                    <div class="customers-content">
-                        <div class="customers-list" id="customersList">
-                            <!-- Customers will be loaded here -->
-                        </div>
+                    <div class="table-toolbar">
+                        <input type="search" id="customerSearch" class="table-search" placeholder="Search name, email or phone" aria-label="Search customers" oninput="searchCustomers()">
+                        <span id="customersCount" class="form-hint" aria-live="polite"></span>
                     </div>
+                    <div class="overview-table-wrap">
+                        <table class="overview-table">
+                            <thead>
+                                <tr><th scope="col" data-sort="name"><button type="button" class="table-sort" onclick="sortCustomers('name')">Name</button></th><th scope="col" data-sort="email"><button type="button" class="table-sort" onclick="sortCustomers('email')">Email</button></th><th scope="col">Phone</th><th scope="col" data-sort="joined"><button type="button" class="table-sort" onclick="sortCustomers('joined')">Member since</button></th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+                            </thead>
+                            <tbody id="customersList">
+                                <tr><td colspan="6" class="overview-empty">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav class="table-pages" id="customersPages" aria-label="Customer pages"></nav>
                 </div>
 
                 <div class="dashboard-section" id="productsSection" style="display: none;">
@@ -244,7 +263,7 @@
                         <h2>Quotation Management</h2>
                         <div class="section-actions">
                             <div class="filter-buttons">
-                                <button class="btn btn-outline" onclick="filterQuotations('all')" id="filterAll">All</button>
+                                <button class="btn btn-outline active" onclick="filterQuotations('all')" id="filterAll">All</button>
                                 <button class="btn btn-outline" onclick="filterQuotations('pending')" id="filterPending">Pending</button>
                                 <button class="btn btn-outline" onclick="filterQuotations('confirmed')" id="filterConfirmed">Confirmed</button>
                             </div>
@@ -270,11 +289,21 @@
                         <span class="form-hint">When on, new orders wait at "Pending Selection" until you choose a distributor for each product and click Process Selected.</span>
                     </div>
                     <p class="form-message" id="quotationsMessage" role="status" aria-live="polite"></p>
-                    <div class="quotations-content">
-                        <div class="quotations-list" id="quotationsList">
-                            <!-- Quotations will be loaded here -->
-                        </div>
+                    <div class="table-toolbar">
+                        <input type="search" id="quotationSearch" class="table-search" placeholder="Search order number or product" aria-label="Search quotations" oninput="showQuotationPage(1)">
+                        <span id="quotationsCount" class="form-hint" aria-live="polite"></span>
                     </div>
+                    <div class="overview-table-wrap">
+                        <table class="overview-table quotations-table">
+                            <thead>
+                                <tr><th scope="col">Product</th><th scope="col">ElectroCom</th><th scope="col">TechWorld</th><th scope="col">GadgetCentral</th><th scope="col">Status</th></tr>
+                            </thead>
+                            <tbody id="quotationsList">
+                                <tr><td colspan="5" class="overview-empty">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav class="table-pages" id="quotationsPages" aria-label="Quotation pages"></nav>
                 </div>
 
 
@@ -377,36 +406,6 @@
 
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>GadgetHub</h3>
-                <p>Your gateway to the latest technology. Discover, compare, and shop the best gadgets from trusted distributors.</p>
-            </div>
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="/Products">Products</a></li>
-                    <li><a href="/Contact">Contact</a></li>
-                    <li><a href="/About">About Us</a></li>
-                    <li><a href="/Support">Support</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Connect With Us</h4>
-                <div class="socials">
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 GadgetHub. All rights reserved.</p>
-        </div>
-    </footer>
 
     <!-- Admin Profile Edit Panel -->
     <div class="modal-overlay" id="adminModal" onclick="closeAdminModal()">
@@ -486,12 +485,15 @@
             document.getElementById('sidebarBackdrop').classList.remove('open');
         }
         
+        // Choosing a menu item closes the phone menu so the content is visible
+        document.getElementById('adminSidebar').addEventListener('click', closeSidebar);
+
         function updateSidebarActiveState(section) {
             document.querySelectorAll('.sidebar-item').forEach(item => {
                 item.classList.remove('active');
             });
             
-            const activeItem = document.querySelector(`[onclick*="${section}"]`);
+            const activeItem = document.querySelector(`.sidebar-item[onclick*="${section}"]`);
             if (activeItem) {
                 activeItem.classList.add('active');
             }
@@ -744,7 +746,6 @@
         }
 
         async function setManualSelection(enabled) {
-            const message = document.getElementById('quotationsMessage');
             try {
                 const response = await fetch('@ServiceUrls.GadgetHubApi/api/Admin/settings/manual-selection', {
                     method: 'PUT',
@@ -752,15 +753,15 @@
                     body: JSON.stringify({ enabled })
                 });
                 if (!response.ok) throw new Error(response.status);
-                message.textContent = enabled
+                showQuotationMessage(enabled
                     ? 'Manual selection is on. New orders will wait for your decision.'
-                    : 'Manual selection is off. New orders pick the best distributor automatically.';
+                    : 'Manual selection is off. New orders pick the best distributor automatically.', true);
             } catch (error) {
                 document.getElementById('manualSelectionToggle').checked = !enabled;
-                message.textContent = 'Could not save the setting. Please try again.';
+                showQuotationMessage('Could not save the setting. Please try again.');
             }
         }
-        
+
 
         document.getElementById('adminProfileEditForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -785,7 +786,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             checkAdminAuthentication();
             setupAdminsMenu();
-            setupHamburgerMenu();
             loadAdminDashboardData();
             updateProfileIcon();
             generateAdminProfileImage();
@@ -821,31 +821,6 @@
             profileContainer.appendChild(avatar);
         }
 
-        function closeSidebarAndRedirectHome() {
-            window.location.href = '/Index';
-        }
-
-        function setupHamburgerMenu() {
-            const hamburger = document.getElementById('hamburger');
-            const nav = document.getElementById('nav');
-
-            if (hamburger && nav) {
-                hamburger.addEventListener('click', function() {
-                    hamburger.classList.toggle('active');
-                    nav.classList.toggle('active');
-                });
-
-                // Close menu when clicking outside
-                document.addEventListener('click', function(e) {
-                    if (!hamburger.contains(e.target) && !nav.contains(e.target)) {
-                        hamburger.classList.remove('active');
-                        nav.classList.remove('active');
-                    }
-                });
-            }
-        }
-
-        // Check admin authentication
         async function checkAdminAuthentication() {
             const adminSession = localStorage.getItem('adminSession');
             if (!adminSession) {
@@ -1065,10 +1040,10 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 adminData.customers = Array.isArray(data) ? data : [];
-                displayCustomers(adminData.customers);
+                displayCustomers();
             } catch (error) {
                 console.error('Error loading customers:', error);
-                if (customersList) customersList.innerHTML = '<p class="no-data">Could not load customers. Please refresh.</p>';
+                customersList.innerHTML = '<tr><td colspan="6" class="overview-empty">Could not load customers. Please refresh.</td></tr>';
             }
         }
 
@@ -1116,32 +1091,73 @@
             `).join('');
         }
 
+        const TABLE_PAGE_SIZE = 10;
+
+        // Returns the rows for one page and draws the Previous / Next buttons.
+        function pageOf(rows, page, navId, onChange) {
+            const last = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
+            const current = Math.min(Math.max(1, page), last);
+            const nav = document.getElementById(navId);
+            nav.hidden = last === 1;
+            nav.innerHTML = `
+                <button type="button" class="btn btn-sm btn-secondary"${current === 1 ? ' disabled' : ''} onclick="${onChange}(${current - 1})">Previous</button>
+                <span>Page ${current} of ${last}</span>
+                <button type="button" class="btn btn-sm btn-secondary"${current === last ? ' disabled' : ''} onclick="${onChange}(${current + 1})">Next</button>`;
+            return rows.slice((current - 1) * TABLE_PAGE_SIZE, current * TABLE_PAGE_SIZE);
+        }
+
+        const customerSort = { key: 'joined', direction: -1 };
+        let customerPage = 1;
+
+        const customerSortValues = {
+            name: c => `${c.firstName} ${c.lastName}`.toLowerCase(),
+            email: c => String(c.email || '').toLowerCase(),
+            joined: c => new Date(c.createdDate).getTime()
+        };
+
+        function sortCustomers(key) {
+            customerSort.direction = customerSort.key === key ? -customerSort.direction : 1;
+            customerSort.key = key;
+            showCustomerPage(1);
+        }
+
+        function searchCustomers() {
+            showCustomerPage(1);
+        }
+
+        function showCustomerPage(page) {
+            customerPage = page;
+            displayCustomers();
+        }
+
         // Display customers
-        function displayCustomers(customers) {
-            const customersList = document.getElementById('customersList');
-            if (!customersList) return;
+        function displayCustomers() {
+            const term = document.getElementById('customerSearch').value.trim().toLowerCase();
+            const valueOf = customerSortValues[customerSort.key];
+            const matches = adminData.customers
+                .filter(c => `${c.firstName} ${c.lastName} ${c.email} ${c.phone || ''}`.toLowerCase().includes(term))
+                .sort((a, b) => (valueOf(a) > valueOf(b) ? 1 : valueOf(a) < valueOf(b) ? -1 : 0) * customerSort.direction);
 
-            if (customers.length === 0) {
-                customersList.innerHTML = '<p class="no-data">No customers found</p>';
-                return;
-            }
+            document.querySelectorAll('#customersSection th[data-sort]').forEach(th => {
+                if (th.dataset.sort === customerSort.key) th.setAttribute('aria-sort', customerSort.direction > 0 ? 'ascending' : 'descending');
+                else th.removeAttribute('aria-sort');
+            });
+            document.getElementById('customersCount').textContent = `${matches.length} customer${matches.length === 1 ? '' : 's'}`;
 
-            customersList.innerHTML = customers.map(customer => `
-                <div class="customer-item">
-                    <div class="customer-info">
-                        <h4>${escapeText(customer.firstName)} ${escapeText(customer.lastName)}${customer.isActive === false ? ' <span class="overview-status">Inactive</span>' : ''}</h4>
-                        <p>Email: ${escapeText(customer.email)}</p>
-                        <p>Phone: ${escapeText(customer.phone || 'N/A')}</p>
-                        <p>Member since: ${new Date(customer.createdDate).toLocaleDateString()}</p>
-                    </div>
-                    <div class="customer-actions">
-                        <button class="btn btn-sm btn-primary" onclick="viewCustomerDetails(${customer.id})">View Details</button>
+            const rows = pageOf(matches, customerPage, 'customersPages', 'showCustomerPage');
+            document.getElementById('customersList').innerHTML = rows.map(customer => `
+                <tr>
+                    <td><strong>${escapeText(customer.firstName)} ${escapeText(customer.lastName)}</strong></td>
+                    <td>${escapeText(customer.email)}</td>
+                    <td>${escapeText(customer.phone || '—')}</td>
+                    <td>${new Date(customer.createdDate).toLocaleDateString()}</td>
+                    <td><span class="overview-status">${customer.isActive === false ? 'Inactive' : 'Active'}</span></td>
+                    <td class="row-actions">
+                        <button class="btn btn-sm btn-secondary" onclick="viewCustomerDetails(${customer.id})">View</button>
                         <button class="btn btn-sm btn-secondary" onclick="editCustomer(${customer.id})">Edit</button>
-                        <button class="btn btn-sm btn-secondary" onclick="toggleCustomerActive(${customer.id})">${customer.isActive === false ? 'Activate' : 'Deactivate'}</button>
-                        <button class="btn btn-sm btn-danger-outline" onclick="deleteCustomer(${customer.id})">Delete</button>
-                    </div>
-                </div>
-            `).join('');
+                    </td>
+                </tr>
+            `).join('') || `<tr><td colspan="6" class="overview-empty">${term ? 'No customers match your search.' : 'No customers yet.'}</td></tr>`;
         }
 
         const DISTRIBUTORS = ['ElectroCom', 'TechWorld', 'GadgetCentral'];
@@ -1424,162 +1440,107 @@
                 }
                 
                 const data = await response.json();
-                // console.log('Received quotations data:', data); // Removed to prevent HTML logging
-                
-                if (data && Array.isArray(data)) {
-                    displayQuotations(data);
-                } else {
-                    // No quotations data received
-                    displayQuotations([]);
-                }
+                allQuotations = (Array.isArray(data) ? data : []).sort((a, b) => b.orderId - a.orderId);
+                displayQuotations();
             } catch (error) {
                 console.error('Error loading quotations:', error);
-                // Show empty state instead of demo data
-                displayQuotations([]);
+                document.getElementById('quotationsList').innerHTML = '<tr><td colspan="5" class="overview-empty">Could not load quotations. Please refresh.</td></tr>';
             }
         }
 
-        // Global variable to store all quotations for filtering
         let allQuotations = [];
+        let quotationFilter = 'all';
+        let quotationPage = 1;
+        // Chosen distributor quotation per product line. Kept here, not in the page, so that
+        // choices survive paging, searching and filtering.
+        const quotationChoices = new Map();
+
+        function isQuotationConfirmed(quotation) {
+            return quotation.quotations.some(q => q.status === 'Confirmed' || q.status === 'Selected');
+        }
+
+        function awaitsDecision(quotation) {
+            // A product nobody offered has nothing to choose, so it must not hold up the rest
+            return quotation.orderStatus === 'Pending Selection' && quotation.quotations.length > 0 && !isQuotationConfirmed(quotation);
+        }
+
+        function chooseQuotation(lineId, quotationId) {
+            quotationChoices.set(lineId, quotationId);
+        }
+
+        function showQuotationPage(page) {
+            quotationPage = page;
+            displayQuotations();
+        }
 
         // Display quotations with distributor comparison
-        function displayQuotations(quotations, filter = 'all') {
-            const quotationsList = document.getElementById('quotationsList');
-            if (!quotationsList) return;
+        function displayQuotations() {
+            const term = document.getElementById('quotationSearch').value.trim().toLowerCase();
+            const matches = allQuotations.filter(line =>
+                (quotationFilter === 'all' || isQuotationConfirmed(line) === (quotationFilter === 'confirmed')) &&
+                `${line.orderNumber} ${line.productName}`.toLowerCase().includes(term));
+            document.getElementById('quotationsCount').textContent = `${matches.length} quotation${matches.length === 1 ? '' : 's'}`;
 
-            // Store all quotations globally for filtering
-            allQuotations = quotations;
+            const quoteCell = (line, distributor) => {
+                const offer = line.quotations.find(q => q.distributorName === distributor);
+                if (!offer) return '<td class="offer-muted">No offer</td>';
+                const details = `
+                    <strong>${formatLkr(offer.totalPrice)}</strong>
+                    <span class="offer-muted">${offer.availableStock} in stock, ${offer.estimatedDeliveryDays} day${offer.estimatedDeliveryDays === 1 ? '' : 's'}</span>`;
+                if (!awaitsDecision(line)) {
+                    const chosen = offer.status === 'Confirmed' || offer.status === 'Selected';
+                    return `<td class="quote-offer${chosen ? ' chosen' : ''}">${details}${chosen ? '<span class="quote-chosen">Chosen</span>' : ''}</td>`;
+                }
+                return `<td class="quote-offer"><label><input type="radio" name="quotation-${line.id}"${quotationChoices.get(line.id) === offer.quotationId ? ' checked' : ''} onchange="chooseQuotation('${line.id}', ${offer.quotationId})"><span>${details}</span></label></td>`;
+            };
 
-            if (quotations.length === 0) {
-                quotationsList.innerHTML = `
-                    <div class="no-data-container">
-                        <div class="no-data-icon">
-                            <i class="fas fa-file-invoice-dollar"></i>
-                        </div>
-                        <h3>No Quotations Available</h3>
-                        <p>There are currently no quotations to review. Quotations will appear here when customers place orders and distributors respond with pricing.</p>
-                        <button class="btn btn-primary" onclick="refreshQuotations()">
-                            <i class="fas fa-sync-alt"></i>
-                            Refresh
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            // Filter quotations based on status
-            let filteredQuotations = quotations;
-            if (filter === 'pending') {
-                filteredQuotations = quotations.filter(q => 
-                    q.quotations.some(quote => quote.status === 'Received' || quote.status === 'Pending')
-                );
-            } else if (filter === 'confirmed') {
-                filteredQuotations = quotations.filter(q => 
-                    q.quotations.some(quote => quote.status === 'Confirmed' || quote.status === 'Selected')
-                );
-            }
-
-            quotationsList.innerHTML = filteredQuotations.map(quotation => {
-                const isConfirmed = quotation.quotations.some(quote => quote.status === 'Confirmed' || quote.status === 'Selected');
-                const canDecide = !isConfirmed && quotation.orderStatus === 'Pending Selection';
-                const cardClass = isConfirmed ? 'quotation-comparison-card confirmed' : 'quotation-comparison-card pending';
-                
-                return `
-                    <div class="${cardClass}" data-order-id="${quotation.orderId}">
-                        <div class="quotation-header">
-                            <h3>${escapeText(quotation.productName)}</h3>
-                            <div class="quotation-details">
-                                <span class="quantity">Quantity: ${quotation.quantity}</span>
-                                <span class="order-id">Order ${escapeText(quotation.orderNumber || quotation.orderId)} (${escapeText(quotation.orderStatus || '')})</span>
-                                ${isConfirmed ? '<span class="status-indicator confirmed"><i class="fas fa-check-circle"></i> Confirmed</span>' : '<span class="status-indicator pending"><i class="fas fa-clock"></i> Pending</span>'}
-                            </div>
-                        </div>
-                        
-                        <div class="distributor-comparison">
-                            ${quotation.quotations.map(quote => `
-                                <div class="distributor-option ${quote.status === 'Selected' || quote.status === 'Confirmed' ? 'selected' : ''}" 
-                                     data-distributor="${quote.distributorName}" 
-                                     data-quotation-id="${quote.quotationId}">
-                                    <div class="distributor-header">
-                                        <span class="distributor-name">${quote.distributorName}</span>
-                                        ${canDecide ? `<input type="radio" name="quotation-${quotation.id}" 
-                                               value="${quote.distributorName}" 
-                                               ${quote.status === 'Selected' ? 'checked' : ''}
-                                               onchange="selectDistributor('${quote.quotationId}', '${quote.distributorName}')">` : ''}
-                                    </div>
-                                    <div class="price-info">
-                                        <div class="unit-price">LKR ${quote.unitPrice.toLocaleString()}</div>
-                                        <div class="total-price">Total: LKR ${quote.totalPrice.toLocaleString()}</div>
-                                    </div>
-                                    <div class="availability-info">
-                                        <div class="stock">Stock: ${quote.availableStock} units</div>
-                                        <div class="delivery">Delivery: ${quote.estimatedDeliveryDays} days</div>
-                                    </div>
-                                    <div class="status-badge ${quote.status.toLowerCase().replace(' ', '-')}">${quote.status}</div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            const rows = pageOf(matches, quotationPage, 'quotationsPages', 'showQuotationPage');
+            document.getElementById('quotationsList').innerHTML = rows.map(line => `
+                <tr>
+                    <td><strong>${escapeText(line.productName)}</strong><br><a class="offer-muted" href="/OrderDetails?id=${line.orderId}">${escapeText(line.orderNumber || line.orderId)}</a></td>
+                    ${DISTRIBUTORS.map(d => quoteCell(line, d)).join('')}
+                    <td><span class="overview-status">${isQuotationConfirmed(line) ? 'Confirmed' : awaitsDecision(line) ? 'Choose one' : escapeText(line.orderStatus)}</span></td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="overview-empty">${allQuotations.length ? 'No quotations match.' : 'No quotations yet. They appear here when customers place orders.'}</td></tr>`;
         }
 
         // Filter quotations function
         function filterQuotations(filter) {
-            // Update button states
             document.querySelectorAll('.filter-buttons .btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`filter${filter.charAt(0).toUpperCase() + filter.slice(1)}`).classList.add('active');
-            
-            // Display filtered quotations
-            displayQuotations(allQuotations, filter);
+            quotationFilter = filter;
+            showQuotationPage(1);
         }
 
-        // Select distributor for quotation
-        function selectDistributor(quotationId, distributorName) {
-            // Selected distributor for quotation
-            
-            // Update visual selection
-            const quotationCard = document.querySelector(`[data-quotation-id="${quotationId}"]`);
-            if (quotationCard) {
-                // Remove selected class from all options
-                quotationCard.querySelectorAll('.distributor-option').forEach(option => {
-                    option.classList.remove('selected');
-                });
-                
-                // Add selected class to chosen option
-                const selectedOption = quotationCard.querySelector(`[data-distributor="${distributorName}"]`);
-                if (selectedOption) {
-                    selectedOption.classList.add('selected');
-                }
-            }
+        function showQuotationMessage(text, success = false) {
+            const message = document.getElementById('quotationsMessage');
+            message.textContent = text;
+            message.classList.toggle('success', success);
         }
 
         // Process selected quotations
         async function processSelectedQuotations() {
-            const message = document.getElementById('quotationsMessage');
             const byOrder = {};
             let missing = 0;
 
-            document.querySelectorAll('.quotation-comparison-card').forEach(card => {
-                if (!card.querySelector('input[type="radio"]')) return;
-                const selectedRadio = card.querySelector('input[type="radio"]:checked');
-                const orderId = card.dataset.orderId;
-                if (!selectedRadio) {
+            allQuotations.filter(awaitsDecision).forEach(line => {
+                const chosen = line.quotations.find(q => q.quotationId === quotationChoices.get(line.id));
+                if (!chosen) {
                     missing++;
                     return;
                 }
-                (byOrder[orderId] = byOrder[orderId] || []).push({
-                    QuotationId: parseInt(selectedRadio.closest('.distributor-option').getAttribute('data-quotation-id')),
-                    DistributorName: selectedRadio.value
+                (byOrder[line.orderId] = byOrder[line.orderId] || []).push({
+                    QuotationId: chosen.quotationId,
+                    DistributorName: chosen.distributorName
                 });
             });
 
             if (missing > 0) {
-                message.textContent = `Choose a distributor for every product first (${missing} still open).`;
+                showQuotationMessage(`Choose a distributor for every product first (${missing} still open).`);
                 return;
             }
             if (Object.keys(byOrder).length === 0) {
-                message.textContent = 'No orders are waiting for a distributor decision.';
+                showQuotationMessage('No orders are waiting for a distributor decision.');
                 return;
             }
 
@@ -1599,106 +1560,33 @@
             }
             const confirmed = results.filter(r => r === 'confirmed').length;
             const problems = results.filter(r => r !== 'confirmed');
-            message.textContent = `${confirmed} order(s) confirmed with the chosen distributors.` + (problems.length ? ' ' + problems.join(' ') : '');
+            showQuotationMessage(`${confirmed} order(s) confirmed with the chosen distributors.` + (problems.length ? ' ' + problems.join(' ') : ''), problems.length === 0);
             loadQuotations();
         }
 
-        function refreshQuotations() {
-            loadQuotations();
+        // Same scoring as the products page: price counts 60%, stock 40%
+        function scoreOffer(offer, offers) {
+            const share = (value, values) => {
+                const min = Math.min(...values), max = Math.max(...values);
+                return max === min ? 1 : (value - min) / (max - min);
+            };
+            const cheapness = share(-offer.unitPrice, offers.map(o => -o.unitPrice));
+            const stock = share(offer.availableStock, offers.map(o => o.availableStock));
+            return cheapness * 0.6 + stock * 0.4;
         }
 
-        // Auto select best quotations based on scoring algorithm
-        // Calculate quotation score using simple price and stock comparison (same as products page)
-        function calculateQuotationScore(price, stock, delivery, allPrices, allStocks, allDeliveries) {
-            // Simple scoring: Only compare price and stock (like products page)
-            // Price weight: 60%, Stock weight: 40%
-            
-            // Price score (0-100): Lower prices get higher scores
-            const minPrice = Math.min(...allPrices);
-            const maxPrice = Math.max(...allPrices);
-            const priceScore = maxPrice === minPrice ? 100 : Math.max(0, ((maxPrice - price) / (maxPrice - minPrice)) * 100);
-            
-            // Stock score (0-100): More stock gets higher scores
-            const minStock = Math.min(...allStocks);
-            const maxStock = Math.max(...allStocks);
-            const stockScore = maxStock === minStock ? 100 : Math.max(0, ((stock - minStock) / (maxStock - minStock)) * 100);
-            
-            // Simple weighted score: Price 60%, Stock 40%
-            const weightedScore = (priceScore * 0.6) + (stockScore * 0.4);
-            
-            return Math.round(weightedScore * 100) / 100; // Round to 2 decimal places
-        }
-
+        // Chooses the best offer for every product still waiting; nothing is sent until Process Selected
         function autoSelectBestQuotations() {
-            const quotationCards = document.querySelectorAll('.quotation-comparison-card');
-            
-            if (quotationCards.length === 0) {
-                // No quotations available to auto-select
-                return;
-            }
-
-            let autoSelectedCount = 0;
-            
-            quotationCards.forEach(card => {
-                const distributorOptions = card.querySelectorAll('.distributor-option');
-                let bestOption = null;
-                let bestScore = -1;
-                
-                // Calculate score for each distributor option using the SAME algorithm as backend
-                const allPrices = Array.from(distributorOptions).map(option => 
-                    parseFloat(option.querySelector('.unit-price')?.textContent?.replace(/[^\d.]/g, '') || '0')
-                );
-                const allStocks = Array.from(distributorOptions).map(option => 
-                    parseInt(option.querySelector('.stock')?.textContent?.replace(/[^\d]/g, '') || '0')
-                );
-                const allDeliveries = Array.from(distributorOptions).map(option => 
-                    parseInt(option.querySelector('.delivery')?.textContent?.replace(/[^\d]/g, '') || '0')
-                );
-                
-                distributorOptions.forEach(option => {
-                    const price = parseFloat(option.querySelector('.unit-price')?.textContent?.replace(/[^\d.]/g, '') || '0');
-                    const stock = parseInt(option.querySelector('.stock')?.textContent?.replace(/[^\d]/g, '') || '0');
-                    const delivery = parseInt(option.querySelector('.delivery')?.textContent?.replace(/[^\d]/g, '') || '0');
-                    const distributorName = option.querySelector('.distributor-name')?.textContent?.trim() || 'Unknown';
-                    
-                    // Calculate score using the EXACT same algorithm as backend
-                    const totalScore = calculateQuotationScore(price, stock, delivery, allPrices, allStocks, allDeliveries);
-                    
-                    const priceRange = Math.max(...allPrices) - Math.min(...allPrices);
-                    const stockRange = Math.max(...allStocks) - Math.min(...allStocks);
-                    const priceScore = priceRange === 0 ? 100 : ((Math.max(...allPrices) - price) / priceRange * 100).toFixed(1);
-                    const stockScore = stockRange === 0 ? 100 : ((stock - Math.min(...allStocks)) / stockRange * 100).toFixed(1);
-                    
-                    console.log(`🎯 ${distributorName}: Price=${price}, Stock=${stock}, Score=${totalScore} (Price Score: ${priceScore}, Stock Score: ${stockScore})`);
-                    
-                    if (totalScore > bestScore) {
-                        bestScore = totalScore;
-                        bestOption = option;
-                    }
-                });
-                
-                console.log(`✅ Best option selected with score: ${bestScore}`);
-                
-                // Select the best option
-                if (bestOption) {
-                    const radioButton = bestOption.querySelector('input[type="radio"]');
-                    if (radioButton) {
-                        radioButton.checked = true;
-                        autoSelectedCount++;
-                        
-                        // Add visual feedback
-                        bestOption.classList.add('auto-selected');
-                        setTimeout(() => {
-                            bestOption.classList.remove('auto-selected');
-                        }, 2000);
-                    }
-                }
+            const waiting = allQuotations.filter(awaitsDecision);
+            waiting.forEach(line => {
+                const best = line.quotations.reduce((a, b) => scoreOffer(b, line.quotations) > scoreOffer(a, line.quotations) ? b : a);
+                chooseQuotation(line.id, best.quotationId);
             });
-            
-            // Auto-selection completed silently
-            // Auto-selected the best quotations
+            displayQuotations();
+            showQuotationMessage(waiting.length
+                ? `Best offer chosen for ${waiting.length} product(s). Check them, then click Process Selected.`
+                : 'No orders are waiting for a distributor decision.', waiting.length > 0);
         }
-
 
         // Update profile icon to round profile image
         function updateProfileIcon() {
@@ -1920,6 +1808,8 @@
                 </dl>
                 <div class="form-actions">
                     <button type="button" class="btn-cancel" onclick="closeAdminModal()">Close</button>
+                    <button type="button" class="btn btn-danger-outline" onclick="deleteCustomer(${customer.id})">Delete</button>
+                    <button type="button" class="btn-cancel" onclick="toggleCustomerActive(${customer.id})">${customer.isActive === false ? 'Activate' : 'Deactivate'}</button>
                     <button type="button" class="btn-save" onclick="editCustomer(${customer.id})">Edit</button>
                 </div>`);
         }
@@ -1976,6 +1866,7 @@
                     alert(`Could not ${activate ? 'activate' : 'deactivate'} the account (error ${response.status}).`);
                     return;
                 }
+                closeAdminModal();
                 await loadCustomers();
             } catch (error) {
                 alert('Could not reach the server. Please try again.');

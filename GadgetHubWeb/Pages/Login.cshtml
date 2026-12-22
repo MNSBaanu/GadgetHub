@@ -32,7 +32,7 @@
                 <div class="auth-form-container" id="loginForm">
                     <div class="auth-header">
                         <h1>Welcome Back</h1>
-                        <p>Sign in to your GadgetHub account</p>
+                        <p id="loginIntro">Sign in to your GadgetHub account</p>
                     </div>
                     
                     <form class="auth-form" id="loginFormElement">
@@ -70,22 +70,8 @@
                         
                     </form>
                     
-                    <div class="divider">
-                        <span>or</span>
-                    </div>
-                    
-                    <button type="button" class="btn-google" onclick="signInWithGoogle()">
-                        <svg width="20" height="20" viewBox="0 0 24 24">
-                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                        </svg>
-                        Continue with Google
-                    </button>
-                    
                     <div class="auth-switch">
-                        <p>Don't have an account? <a href="/Register">Create Account</a></p>
+                        <p>Don't have an account? <a href="/Register" id="registerLink">Create Account</a></p>
                         <p>Are you a distributor? <a href="/DistributorPortal">Distributor portal</a></p>
                     </div>
                 </div>
@@ -96,35 +82,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>GadgetHub</h3>
-                <p>Your gateway to the latest technology. Discover, compare, and shop the best gadgets from trusted distributors.</p>
-            </div>
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="/Products">Products</a></li>
-                    <li><a href="/Contact">Contact</a></li>
-                    <li><a href="/About">About Us</a></li>
-                    <li><a href="/Support">Support</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Connect With Us</h4>
-                <div class="socials">
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 GadgetHub. All rights reserved.</p>
-        </div>
-    </footer>
+    <partial name="_Footer" />
 
     <script>
         // Hamburger menu functionality
@@ -153,6 +111,13 @@
                 }
             });
         });
+
+        // Shoppers sent here from the cart or checkout go back to checkout after signing in
+        const toCheckout = new URLSearchParams(window.location.search).get('next') === 'checkout';
+        if (toCheckout) {
+            document.getElementById('loginIntro').textContent = 'Sign in or create an account to place your order. Your cart is saved.';
+            document.getElementById('registerLink').href = '/Register?next=checkout';
+        }
 
         // Helper functions for showing messages
         function showError(message) {
@@ -297,13 +262,12 @@
                         }
                         
                         // Show success message
-                        showSuccess('Login successful! Redirecting to dashboard...');
+                        showSuccess(`Login successful! Redirecting to ${toCheckout ? 'checkout' : 'dashboard'}...`);
                         submitBtn.textContent = 'Login Successful!';
                         submitBtn.style.backgroundColor = '#4CAF50';
                         
-                        // Redirect to dashboard
                         setTimeout(() => {
-                            window.location.href = '/Dashboard';
+                            window.location.href = toCheckout ? '/Checkout' : '/Dashboard';
                         }, 1000);
                     } else {
                         showError('Login failed: ' + data.message);
@@ -319,11 +283,6 @@
                 });
             }
         });
-
-        // Google sign-in function
-        function signInWithGoogle() {
-            alert('Google sign-in functionality will be implemented in the next phase. Thank you for your interest!');
-        }
     </script>
     <script src="~/js/password-toggle.js"></script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>

@@ -25,6 +25,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Missing pages get our own page; the API routes under /api keep their plain status codes.
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+    pages => pages.UseStatusCodePagesWithReExecute("/Error", "?code={0}"));
+
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -33,6 +37,9 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 app.MapControllers();
+
+// Older pages and bookmarks link to /Support, which is covered by the contact page.
+app.MapGet("/Support", () => Results.Redirect("/Contact", permanent: true));
 
 app.MapGet("/api-config.js", (ServiceUrlResolver serviceUrls) =>
 {

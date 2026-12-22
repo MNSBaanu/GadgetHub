@@ -15,6 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/order-status.css" asp-append-version="true" />
+    <script src="~/js/order-status.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
 <body>
@@ -37,7 +39,7 @@
                 <span class="od-badge" id="odStatus"></span>
             </div>
 
-            <ol class="od-steps" id="odSteps" aria-label="Order progress"></ol>
+            <div id="odSteps"></div>
 
             <div class="od-grid">
                 <section class="od-card" aria-labelledby="itemsTitle">
@@ -78,7 +80,6 @@
     <script>
         const api = '@ServiceUrls.GadgetHubApi/api';
         const isAdmin = !!localStorage.getItem('adminSession');
-        const STEPS = ['Received', 'Confirmed', 'Shipped', 'Delivered'];
         const CANCELLABLE = ['received', 'processing', 'pending quotations', 'pending selection', 'confirmed'];
         const DELETABLE = ['cancelled', 'delivered', 'failed'];
         const ADMIN_STATUSES = ['Received', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
@@ -112,14 +113,6 @@
             el.hidden = false;
         }
 
-        function stepIndex(status) {
-            const s = String(status || '').toLowerCase();
-            if (s === 'delivered') return 3;
-            if (s === 'shipped') return 2;
-            if (s === 'confirmed' || s === 'processing') return 1;
-            return 0;
-        }
-
         function render() {
             const status = String(order.status || '');
             const cancelled = ['cancelled', 'failed'].includes(status.toLowerCase());
@@ -127,13 +120,12 @@
             document.getElementById('odNumber').textContent = `Order #${order.orderNumber}`;
             document.getElementById('odDate').textContent = `Placed on ${new Date(order.orderDate).toLocaleString()}`;
             const badge = document.getElementById('odStatus');
-            badge.textContent = status;
+            // Admins see the exact status they manage; customers see the same wording as everywhere else
+            const shownStatus = isAdmin ? status : OrderStatus.label(status);
+            badge.textContent = shownStatus;
             badge.className = `od-badge ${cancelled ? 'bad' : status.toLowerCase() === 'delivered' ? 'good' : ''}`;
 
-            const current = stepIndex(status);
-            document.getElementById('odSteps').innerHTML = cancelled
-                ? `<li class="od-step cancelled" aria-current="step">This order was ${escapeText(status.toLowerCase())}.</li>`
-                : STEPS.map((s, i) => `<li class="od-step ${i < current ? 'done' : i === current ? 'current' : ''}"${i === current ? ' aria-current="step"' : ''}><span class="od-dot"></span>${s}</li>`).join('');
+            document.getElementById('odSteps').innerHTML = OrderStatus.stepsHtml(status);
 
             document.getElementById('odItems').innerHTML = (order.orderItems || []).map(i => `
                 <tr>
@@ -146,7 +138,7 @@
 
             const rows = [
                 ['Customer', order.customerName],
-                ['Status', status],
+                ['Status', shownStatus],
                 [status.toLowerCase() === 'shipped' || status.toLowerCase() === 'delivered' ? 'Shipped' : 'Expected to ship', formatDate(order.shippedDate)],
                 [status.toLowerCase() === 'delivered' ? 'Delivered' : 'Expected delivery', formatDate(order.deliveredDate)],
                 ['Payment', 'Cash on delivery']

@@ -173,3 +173,35 @@
         border-bottom: none;
     }
 }
+
+/* "Added to cart" message (cart-ui.js) */
+.cart-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding: 0.9rem 1.25rem;
+    background: #1a1a1a;
+    color: #ffffff;
+    border-radius: 10px;
+    font-weight: 600;
+    transform: translateX(-50%);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.cart-toast.visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.cart-toast a {
+    color: #ffffff;
+    white-space: nowrap;
+}

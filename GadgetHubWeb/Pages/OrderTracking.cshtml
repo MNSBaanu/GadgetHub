@@ -13,6 +13,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/order-status.css" asp-append-version="true" />
+    <script src="~/js/order-status.js" asp-append-version="true"></script>
 </head>
 <body>
 
@@ -45,18 +47,14 @@
                         <p class="mt-2">Tracking your order...</p>
                     </div>
 
-                    <!-- Notification Status -->
-                    <div id="notificationStatus" class="alert alert-info" style="display: none;">
-                        <i class="fas fa-bell"></i> <span id="notificationText"></span>
-                    </div>
-
                     <!-- Order Tracking Results -->
                     <div id="trackingResults" style="display: none;">
+                        <div id="orderSteps"></div>
                         <!-- Order Summary -->
                         <div class="card mb-3">
-                            <div class="card-header bg-success text-white">
+                            <div class="card-header bg-secondary text-white">
                                 <h2 class="h5 mb-0">
-                                    <i class="fas fa-check-circle"></i> Order Confirmed
+                                    <i class="fas fa-receipt"></i> Order Summary
                                 </h2>
                             </div>
                             <div class="card-body">
@@ -67,7 +65,7 @@
                                         <p><strong>Total Amount:</strong> <span id="displayTotalAmount"></span></p>
                                     </div>
                                     <div class="col-md-6">
-                                        <p><strong>Status:</strong> <span id="displayStatus" class="badge bg-success"></span></p>
+                                        <p><strong>Status:</strong> <span id="displayStatus" class="badge bg-secondary"></span></p>
                                     </div>
                                 </div>
                             </div>
@@ -134,29 +132,13 @@ async function trackOrder() {
     showLoading(true);
     hideResults();
     hideError();
-    hideNotification();
 
     try {
-        // First check for customer notifications (distributor order IDs)
-        const notificationResponse = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/customer-notifications/${encodeURIComponent(orderNumber)}`);
-        let hasNotifications = false;
-        
-        if (notificationResponse.ok) {
-            const notificationData = await notificationResponse.json();
-            if (notificationData.success) {
-                hasNotifications = true;
-                showNotification('🎉 Your order has been confirmed with distributors! Check the details below.');
-            } else {
-                showNotification('⏳ Your order is still being processed. Admin will confirm distributors shortly.');
-            }
-        }
-
-        // Then get order tracking details
         const response = await fetch(`@ServiceUrls.GadgetHubApi/api/QuotationManagement/order-tracking/${encodeURIComponent(orderNumber)}`);
         
         if (response.ok) {
             const data = await response.json();
-            displayTrackingResults(data, hasNotifications);
+            displayTrackingResults(data);
         } else if (response.status === 404) {
             showError('Order not found. Please check your order number and try again.');
         } else {
@@ -170,12 +152,13 @@ async function trackOrder() {
     }
 }
 
-function displayTrackingResults(data, hasNotifications = false) {
+function displayTrackingResults(data) {
     // Update order summary
     document.getElementById('displayOrderNumber').textContent = data.orderNumber;
     document.getElementById('displayOrderDate').textContent = data.orderDate;
     document.getElementById('displayTotalAmount').textContent = `LKR ${data.totalAmount.toLocaleString()}`;
-    document.getElementById('displayStatus').textContent = data.status;
+    document.getElementById('displayStatus').textContent = OrderStatus.label(data.status);
+    document.getElementById('orderSteps').innerHTML = OrderStatus.stepsHtml(data.status);
 
     // Update delivery information
     document.getElementById('displayDeliveryDate').textContent = data.estimatedDeliveryDate || 'To be confirmed';
@@ -245,15 +228,6 @@ function showError(message) {
 
 function hideError() {
     document.getElementById('errorMessage').style.display = 'none';
-}
-
-function showNotification(message) {
-    document.getElementById('notificationText').textContent = message;
-    document.getElementById('notificationStatus').style.display = 'block';
-}
-
-function hideNotification() {
-    document.getElementById('notificationStatus').style.display = 'none';
 }
 
 // Allow Enter key to trigger tracking

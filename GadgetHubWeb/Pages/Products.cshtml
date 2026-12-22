@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/cart-ui.js" asp-append-version="true"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -169,35 +170,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>GadgetHub</h3>
-                <p>Your gateway to the latest technology. Discover, compare, and shop the best gadgets from trusted distributors.</p>
-            </div>
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="/Products">Products</a></li>
-                    <li><a href="/Contact">Contact</a></li>
-                    <li><a href="/About">About Us</a></li>
-                    <li><a href="/Support">Support</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Connect With Us</h4>
-        <div class="socials">
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-        <p>&copy; 2025 GadgetHub. All rights reserved.</p>
-        </div>
-    </footer>
+    <partial name="_Footer" />
 
 
     <script>
@@ -343,7 +316,7 @@
                             <p class="category">${escapeHtml(product.category)}</p>
                             <p class="delivery">Delivery: ${Number(product.deliveryTime)} days</p>
                             <p class="stock">Stock: ${Number(product.stock)} available</p>
-                            <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${id})">Add to Cart</button>
+                            <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${id})"${product.stock > 0 ? '' : ' disabled'}>${product.stock > 0 ? 'Add to Cart' : 'Out of stock'}</button>
                         </div>
                     </div>
                 `;
@@ -434,55 +407,9 @@
 
 
 
-        // Function to add product to cart
-        function addToCart(productId, quantity = 1) {
-            // Get product data from the clicked product card
-            const productCard = event.target.closest('.product-card');
-            const productName = productCard.dataset.name;
-            const productPrice = parseFloat(productCard.dataset.price);
-            const productCategory = productCard.dataset.category;
-            
-            // Get product image
-            const productImage = productCard.querySelector('.product-image img').src;
-            
-            // Get product description from the card
-            const productDescription = productCard.querySelector('.description').textContent;
-            
-            // Create cart item object
-            const cartItem = {
-                id: productId,
-                name: productName,
-                price: productPrice,
-                category: productCategory,
-                description: productDescription,
-                image: productImage,
-                quantity: quantity
-            };
-            
-            // Get existing cart items from localStorage
-            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-            
-            // Check if product already exists in cart
-            const existingItemIndex = cartItems.findIndex(item => 
-                item.id === productId
-            );
-            
-            if (existingItemIndex > -1) {
-                // Update quantity if item already exists
-                cartItems[existingItemIndex].quantity += quantity;
-            } else {
-                // Add new item to cart
-                cartItems.push(cartItem);
-            }
-            
-            // Save updated cart to localStorage
-            localStorage.setItem('cartItems', JSON.stringify(cartItems));
-            
-            // Update cart counter
-            updateCartCounter();
-            
-            // Redirect to cart page
-            window.location.href = '/Cart';
+        // Add to the cart and stay on the page
+        function addToCart(productId) {
+            CartUI.addAndNotify(displayedProducts.get(productId), 1);
         }
 
         // Function to update cart counter
