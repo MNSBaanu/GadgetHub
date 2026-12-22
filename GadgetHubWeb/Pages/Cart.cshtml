@@ -140,6 +140,9 @@
             return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         }
 
+        // Ids of items the customer un-ticked, so re-drawing the cart does not tick them again
+        const untickedIds = new Set();
+
         // Load cart items from localStorage
         function loadCartItems() {
             const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
@@ -165,17 +168,13 @@
             cartDescription.style.display = 'block';
 
             cartItemsContainer.innerHTML = '';
-            let subtotal = 0;
-
             cartItems.forEach((item, index) => {
                 const itemTotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
-                subtotal += itemTotal;
-
                 const cartItem = document.createElement('div');
                 cartItem.className = 'cart-item';
                 cartItem.innerHTML = `
                     <div class="item-select">
-                        <input type="checkbox" id="selectItem${index}" checked onchange="updateCheckoutButton()">
+                        <input type="checkbox" id="selectItem${index}" aria-label="Include ${escapeHtml(item.name)} in this order" ${untickedIds.has(String(item.id)) ? '' : 'checked'} onchange="updateCheckoutButton()">
                     </div>
                     <div class="item-image">
                         <img src="${escapeHtml(item.image || '/assets/products/placeholder.jpg')}" alt="${escapeHtml(item.name)}" onerror="this.src='/assets/products/placeholder.jpg'">
@@ -198,7 +197,6 @@
                 cartItemsContainer.appendChild(cartItem);
             });
 
-            updateCartSummary(subtotal);
             updateCheckoutButton();
         }
 
@@ -274,27 +272,10 @@
                 return;
             }
             
-            // Store selected items for checkout
-            localStorage.setItem('checkoutItems', JSON.stringify(selectedItems));
-            
-            // Calculate totals for selected items
-            let subtotal = 0;
-            selectedItems.forEach(item => {
-                subtotal += item.price * item.quantity;
-            });
-            
-            // No shipping or tax - just use subtotal as total
-            const total = subtotal;
-            
-            // Store checkout totals
-            const checkoutTotals = {
-                subtotal: subtotal,
-                shipping: 0,
-                tax: 0,
-                total: total
-            };
-            localStorage.setItem('checkoutTotals', JSON.stringify(checkoutTotals));
-            
+            // Checkout reads this to know which cart items to order
+            sessionStorage.setItem('checkoutSelection', JSON.stringify(
+                selectedItems.map(item => ({ id: item.id, quantity: item.quantity }))));
+
             // Redirect to checkout page
             window.location.href = '/Checkout';
         }
@@ -331,15 +312,23 @@
 
         // Update checkout button state
         function updateCheckoutButton() {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
             const selectedItems = getSelectedItems();
             const checkoutBtn = document.querySelector('.checkout-btn');
+
+            untickedIds.clear();
+            cartItems.filter((item, index) => !document.getElementById(`selectItem${index}`)?.checked)
+                .forEach(item => untickedIds.add(String(item.id)));
+            document.getElementById('selectAll').checked = selectedItems.length === cartItems.length;
+            updateCartSummary(selectedItems.reduce((sum, item) =>
+                sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0));
             
             if (selectedItems.length === 0) {
                 checkoutBtn.disabled = true;
                 checkoutBtn.textContent = 'Select Items to Checkout';
             } else {
                 checkoutBtn.disabled = false;
-                checkoutBtn.textContent = `Proceed to Checkout (${selectedItems.length} items)`;
+                checkoutBtn.textContent = `Proceed to Checkout (${selectedItems.length} item${selectedItems.length === 1 ? '' : 's'})`;
             }
         }
 

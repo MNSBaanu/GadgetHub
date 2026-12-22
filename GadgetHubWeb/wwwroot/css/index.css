@@ -331,30 +331,6 @@ body {
         width: 100%;
         max-width: 200px;
     }
-    
-    .why-grid-apple {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-    }
-    
-    .why-choose-apple h2 {
-        font-size: 2rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .why-grid-apple {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
-    
-    .why-card-apple {
-        padding: 1.5rem;
-    }
-    
-    .why-choose-apple h2 {
-        font-size: 1.75rem;
-    }
 }
 
 .card {
@@ -696,6 +672,32 @@ body {
     font-size: 1rem;
     margin: 0;
     font-weight: 400;
+}
+
+/* These must stay below the base .why-*-apple rules, or the base rules override them */
+@media (max-width: 768px) {
+    .why-grid-apple {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .why-choose-apple h2 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .why-grid-apple {
+        grid-template-columns: 1fr;
+    }
+
+    .why-card-apple {
+        padding: 1.5rem;
+    }
+
+    .why-choose-apple h2 {
+        font-size: 1.75rem;
+    }
 }
 
 .highlight {
