@@ -62,6 +62,10 @@ namespace GadgetHubAPI.Security
     {
         public static bool IsAdmin(this HttpContext context) => context.Items.ContainsKey("IsAdmin");
 
+        // The main admin signs in through the web app; extra admin accounts carry their account id.
+        public static bool IsMainAdmin(this HttpContext context) =>
+            context.IsAdmin() && !context.Items.ContainsKey(SessionValidator.AdminAccountIdKey);
+
         public static int? CustomerId(this HttpContext context) =>
             context.Items.TryGetValue("CustomerId", out var id) ? (int)id! : null;
     }

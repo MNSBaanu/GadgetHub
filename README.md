@@ -2,7 +2,7 @@
 
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4?logo=dotnet&logoColor=white)
 ![Razor Pages](https://img.shields.io/badge/Razor%20Pages-Frontend-512BD4?logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-13-239120?logo=csharp&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Database-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![SOA](https://img.shields.io/badge/Architecture-SOA-0A66C2)
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=black)
@@ -19,6 +19,7 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 - Order tracking, order details pages, delivery estimates at checkout and customer order cancellation
 - Customer dashboard with account settings
 - Admin dashboard for orders, products, customers, enquiries and quotations, with top products and distributor health
+- Extra admin accounts managed by the main admin, and customer activate/deactivate
 - Admin control over which distributor the shop shows for each product, and which products are visible
 - Quotation-based order processing, with optional manual distributor selection by the admin
 - Contact form with admin replies
@@ -30,8 +31,8 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 
 | Layer | Technology |
 | --- | --- |
-| Backend | ASP.NET Core Web API (.NET 8) |
-| Frontend | ASP.NET Core Razor Pages (.NET 8) |
+| Backend | ASP.NET Core Web API (.NET 10) |
+| Frontend | ASP.NET Core Razor Pages (.NET 10) |
 | Database | SQL Server + Entity Framework Core |
 
 ## Architecture
@@ -55,7 +56,7 @@ A Service-Oriented Architecture (SOA) e-commerce platform for gadgets. The syste
 
 ## Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - SQL Server (LocalDB, Express, or full)
 - Database backups/scripts in `Database/` (local only)
 
@@ -85,7 +86,7 @@ dotnet run --project GadgetHubWeb
 | --- | --- | --- |
 | User | user1@gmail.com | user123 |
 
-Admin credentials are set in `AdminCredentials` in the web app's configuration and are not published.
+The main admin's credentials are set in `AdminCredentials` in the web app's configuration and are not published. The main admin can add more admin accounts from the dashboard's **Admins** section.
 
 ## Contributing
 

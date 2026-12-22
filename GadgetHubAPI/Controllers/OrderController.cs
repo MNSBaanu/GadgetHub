@@ -1,8 +1,8 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
-using AutoMapper;
 using GadgetHubAPI.Security;
 
 namespace GadgetHubAPI.Controllers
@@ -15,7 +15,6 @@ namespace GadgetHubAPI.Controllers
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly OrderProcessingService _orderProcessingService;
         private readonly DistributorService _distributorService;
-        private readonly IMapper _mapper;
         private readonly ILogger<OrderController> _logger;
         private readonly GadgetHubDBContext _context;
         private readonly DistributorOpsService _distributorOps;
@@ -25,7 +24,6 @@ namespace GadgetHubAPI.Controllers
             QuotationComparisonRepo quotationComparisonRepo,
             OrderProcessingService orderProcessingService,
             DistributorService distributorService,
-            IMapper mapper,
             ILogger<OrderController> logger,
             GadgetHubDBContext context,
             DistributorOpsService distributorOps)
@@ -34,7 +32,6 @@ namespace GadgetHubAPI.Controllers
             _quotationComparisonRepo = quotationComparisonRepo;
             _orderProcessingService = orderProcessingService;
             _distributorService = distributorService;
-            _mapper = mapper;
             _logger = logger;
             _context = context;
             _distributorOps = distributorOps;
@@ -59,7 +56,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"Creating order for customer: {orderRequest.CustomerId}");
                 
                 // Create a simple order first without complex processing
-                var order = _mapper.Map<Model.Order>(orderRequest);
+                var order = orderRequest.ToEntity();
                 order.OrderNumber = GenerateOrderNumber();
                 order.OrderDate = DateTime.UtcNow;
                 order.Status = "Processing";
@@ -107,7 +104,7 @@ namespace GadgetHubAPI.Controllers
                     _logger.LogWarning(quotationEx, $"⚠️ Quotation request failed for order {order.OrderNumber}, but order was created successfully");
                 }
                 
-                var orderDTO = _mapper.Map<OrderReadDTO>(order);
+                var orderDTO = order.ToReadDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)
@@ -142,7 +139,7 @@ namespace GadgetHubAPI.Controllers
                     return StatusCode(403);
                 }
 
-                var orderDTO = _mapper.Map<OrderReadDTO>(order);
+                var orderDTO = order.ToReadDto();
                 return Ok(orderDTO);
             }
             catch (Exception ex)
@@ -163,7 +160,7 @@ namespace GadgetHubAPI.Controllers
             try
             {
                 var orders = _orderRepo.GetOrdersByCustomerId(customerId);
-                var orderDTOs = _mapper.Map<List<OrderReadDTO>>(orders);
+                var orderDTOs = orders.Select(o => o.ToReadDto()).ToList();
                 
                 return Ok(orderDTOs);
             }
@@ -476,7 +473,7 @@ namespace GadgetHubAPI.Controllers
                    $"Maximum delivery time: {maxDays} days from order date.";
         }
 
-        private List<TrackingDetailDTO> GenerateTrackingDetails(Model.Order order, List<Model.QuotationComparison> quotations)
+        public static List<TrackingDetailDTO> GenerateTrackingDetails(Model.Order order, List<Model.QuotationComparison> quotations)
         {
             var trackingDetails = new List<TrackingDetailDTO>();
             
@@ -488,8 +485,23 @@ namespace GadgetHubAPI.Controllers
                 Description = $"Order {order.OrderNumber} has been created"
             });
             
-            // Add shipped date if available
-            if (order.ShippedDate.HasValue)
+            // ShippedDate and DeliveredDate hold estimates until the order really ships or arrives,
+            // so only the status decides whether these events have happened.
+            var shipped = order.Status is "Shipped" or "Delivered";
+            var delivered = order.Status == "Delivered";
+
+            // Add quotation details if available
+            if (quotations.Any())
+            {
+                trackingDetails.Add(new TrackingDetailDTO
+                {
+                    Status = "Quotations Received",
+                    Date = quotations.Min(q => q.CreatedDate),
+                    Description = $"Received {quotations.Count} quotations from {quotations.Select(q => q.DistributorName).Distinct().Count()} distributors"
+                });
+            }
+
+            if (shipped && order.ShippedDate.HasValue)
             {
                 trackingDetails.Add(new TrackingDetailDTO
                 {
@@ -499,8 +511,7 @@ namespace GadgetHubAPI.Controllers
                 });
             }
             
-            // Add delivered date if available
-            if (order.DeliveredDate.HasValue)
+            if (delivered && order.DeliveredDate.HasValue)
             {
                 trackingDetails.Add(new TrackingDetailDTO
                 {
@@ -509,18 +520,7 @@ namespace GadgetHubAPI.Controllers
                     Description = $"Order has been delivered"
                 });
             }
-            
-            // Add quotation details if available
-            if (quotations.Any())
-            {
-                trackingDetails.Add(new TrackingDetailDTO
-                {
-                    Status = "Quotations Received",
-                    Date = DateTime.UtcNow,
-                    Description = $"Received {quotations.Count} quotations from {quotations.Select(q => q.DistributorName).Distinct().Count()} distributors"
-                });
-            }
-            
+
             return trackingDetails;
         }
 

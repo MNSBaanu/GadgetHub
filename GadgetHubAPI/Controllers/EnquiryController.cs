@@ -4,6 +4,7 @@ using GadgetHubAPI.Model;
 using GadgetHubAPI.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace GadgetHubAPI.Controllers
 {
@@ -16,12 +17,16 @@ namespace GadgetHubAPI.Controllers
         private readonly GadgetHubDBContext _context;
         private readonly SessionValidator _sessions;
         private readonly ILogger<EnquiryController> _logger;
+        private readonly IMemoryCache _cache;
 
-        public EnquiryController(GadgetHubDBContext context, SessionValidator sessions, ILogger<EnquiryController> logger)
+        public const int MaxPerClientPerHour = 10;
+
+        public EnquiryController(GadgetHubDBContext context, SessionValidator sessions, ILogger<EnquiryController> logger, IMemoryCache cache)
         {
             _context = context;
             _sessions = sessions;
             _logger = logger;
+            _cache = cache;
         }
 
         [HttpPost]
@@ -33,6 +38,15 @@ namespace GadgetHubAPI.Controllers
             {
                 return StatusCode(429, new { message = "Too many enquiries. Please try again later." });
             }
+
+            // The per-email limit alone is bypassed by changing the email, so also limit each client.
+            var clientKey = "enquiry-client:" + (HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+            _cache.TryGetValue(clientKey, out int fromClient);
+            if (fromClient >= MaxPerClientPerHour)
+            {
+                return StatusCode(429, new { message = "Too many enquiries. Please try again later." });
+            }
+            _cache.Set(clientKey, fromClient + 1, TimeSpan.FromHours(1));
 
             var enquiry = new Enquiry
             {

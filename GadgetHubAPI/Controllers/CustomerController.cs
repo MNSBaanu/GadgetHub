@@ -1,5 +1,5 @@
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using GadgetHubAPI.Model;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
@@ -12,12 +12,10 @@ namespace GadgetHubAPI.Controllers
     [RequireAdmin]
     public class CustomerController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly CustomerRepo _customerRepo;
 
-        public CustomerController(IMapper mapper, CustomerRepo customerRepo)
+        public CustomerController(CustomerRepo customerRepo)
         {
-            _mapper = mapper;
             _customerRepo = customerRepo;
         }
 
@@ -25,7 +23,7 @@ namespace GadgetHubAPI.Controllers
         public ActionResult<List<CustomerReadDTO>> GetCustomers([FromQuery] int? page, [FromQuery] int? pageSize)
         {
             var customers = _customerRepo.GetCustomers(page, pageSize);
-            return Ok(_mapper.Map<List<CustomerReadDTO>>(customers));
+            return Ok(customers.Select(c => c.ToReadDto()).ToList());
         }
 
         [HttpDelete("{id:int}")]
@@ -38,6 +36,16 @@ namespace GadgetHubAPI.Controllers
             return NoContent();
         }
 
+        [HttpPut("{id:int}/status")]
+        public async Task<IActionResult> SetStatus(int id, [FromBody] CustomerStatusDTO dto)
+        {
+            var customer = _customerRepo.GetCustomerById(id);
+            if (customer == null || customer.Email.EndsWith(CustomerRepo.DeletedEmailDomain))
+                return NotFound();
+            await _customerRepo.SetActiveAsync(customer, dto.IsActive);
+            return Ok(new { id = customer.Id, isActive = customer.IsActive });
+        }
+
         [HttpGet("{id}")]
         public ActionResult<CustomerReadDTO> GetCustomer(int id)
         {
@@ -45,20 +53,20 @@ namespace GadgetHubAPI.Controllers
             if (customer == null)
                 return NotFound();
 
-            return Ok(_mapper.Map<CustomerReadDTO>(customer));
+            return Ok(customer.ToReadDto());
         }
 
         [HttpPost]
         public ActionResult AddCustomer(CustomerWriteDTO customerDto)
         {
-            var customer = _mapper.Map<Customer>(customerDto);
+            var customer = customerDto.ToEntity();
             if (_customerRepo.AddCustomer(customer))
                 return Ok();
             return BadRequest();
         }
 
         [HttpPut("{id}")]
-        public ActionResult UpdateCustomer(int id, CustomerUpdateDTO customerDto)
+        public async Task<ActionResult> UpdateCustomer(int id, CustomerUpdateDTO customerDto)
         {
             var customer = _customerRepo.GetCustomerById(id);
             if (customer == null)
@@ -73,11 +81,14 @@ namespace GadgetHubAPI.Controllers
             customer.Address = customerDto.Address.Trim();
             customer.City = customerDto.City.Trim();
             customer.Country = customerDto.Country.Trim();
+            var deactivating = customer.IsActive && !customerDto.IsActive;
             customer.IsActive = customerDto.IsActive;
 
-            if (_customerRepo.UpdateCustomer(customer))
-                return Ok();
-            return StatusCode(500);
+            if (!_customerRepo.UpdateCustomer(customer))
+                return StatusCode(500);
+            if (deactivating)
+                await _customerRepo.SetActiveAsync(customer, false);
+            return Ok();
         }
     }
 }

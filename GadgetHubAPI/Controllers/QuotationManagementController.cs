@@ -1,9 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using GadgetHubAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using GadgetHubAPI.Services;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Configuration;
-using AutoMapper;
 using System.Text.Json;
 using GadgetHubAPI.Security;
 
@@ -16,24 +17,24 @@ namespace GadgetHubAPI.Controllers
         private readonly DistributorService _distributorService;
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly OrderProcessingService _orderProcessingService;
-        private readonly IMapper _mapper;
         private readonly ILogger<QuotationManagementController> _logger;
         private readonly HttpClient _httpClient;
         private readonly ServiceUrlsOptions _serviceUrls;
+        private readonly GadgetHubDBContext _context;
 
         public QuotationManagementController(
             DistributorService distributorService,
             QuotationComparisonRepo quotationComparisonRepo,
             OrderProcessingService orderProcessingService,
-            IMapper mapper,
             ILogger<QuotationManagementController> logger,
             HttpClient httpClient,
-            ServiceUrlsOptions serviceUrls)
+            ServiceUrlsOptions serviceUrls,
+            GadgetHubDBContext context)
         {
+            _context = context;
             _distributorService = distributorService;
             _quotationComparisonRepo = quotationComparisonRepo;
             _orderProcessingService = orderProcessingService;
-            _mapper = mapper;
             _logger = logger;
             _httpClient = httpClient;
             _serviceUrls = serviceUrls;
@@ -162,8 +163,11 @@ namespace GadgetHubAPI.Controllers
                 // STEP 1: Mark selected quotations as "Confirmed" and others as "Cancelled"
                 _logger.LogInformation($"✅ Step 1: Updating quotation statuses for order {orderId}");
                 
-                var allQuotationsForOrder = _quotationComparisonRepo.GetQuotationComparisons()
+                var allQuotationsForOrder = _context.QuotationComparisons
+                    .Include(qc => qc.Order).ThenInclude(o => o!.Customer)
+                    .Include(qc => qc.Product)
                     .Where(qc => qc.OrderId == orderId)
+                    .OrderByDescending(qc => qc.CreatedDate)
                     .ToList();
 
                 var selectedQuotationIds = request.SelectedQuotations.Select(sq => sq.QuotationId).ToList();
@@ -236,7 +240,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"📦 Orders placed with {confirmedDistributors.Count} distributors");
                 _logger.LogInformation($"🚫 Quotations cancelled with {cancelledDistributors.Count} distributors");
                 
-                var processedOrder = _mapper.Map<OrderReadDTO>(order);
+                var processedOrder = order.ToReadDto();
                 
                 // STEP 5: Send customer notification
                 await SendCustomerNotification(order, confirmedQuotations, confirmedDistributors);
@@ -295,8 +299,6 @@ namespace GadgetHubAPI.Controllers
                 var notification = new
                 {
                     orderNumber = order.OrderNumber,
-                    customerName = order.Customer?.FirstName + " " + order.Customer?.LastName,
-                    customerEmail = order.Customer?.Email,
                     orderDate = order.OrderDate.ToString("yyyy-MM-dd HH:mm:ss"),
                     totalAmount = order.TotalAmount,
                     status = "Confirmed",
@@ -329,10 +331,7 @@ namespace GadgetHubAPI.Controllers
             {
                 // In a real system, you would store this in a Notifications table
                 // For now, we'll store it in the order's notes field
-                var order = _quotationComparisonRepo.GetQuotationComparisons()
-                    .Where(qc => qc.Order != null && qc.Order.OrderNumber == orderNumber)
-                    .Select(qc => qc.Order)
-                    .FirstOrDefault();
+                var order = _context.Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
                 
                 if (order != null)
                 {
@@ -357,12 +356,7 @@ namespace GadgetHubAPI.Controllers
         {
             try
             {
-                _logger.LogInformation($"📧 Customer requesting notifications for order: {orderNumber}");
-                
-                var order = _quotationComparisonRepo.GetQuotationComparisons()
-                    .Where(qc => qc.Order != null && qc.Order.OrderNumber == orderNumber)
-                    .Select(qc => qc.Order)
-                    .FirstOrDefault();
+                var order = _context.Orders.AsNoTracking().FirstOrDefault(o => o.OrderNumber == orderNumber);
                 
                 if (order == null)
                 {
@@ -377,7 +371,10 @@ namespace GadgetHubAPI.Controllers
                 if (notificationMatch.Success)
                 {
                     var notificationJson = notificationMatch.Groups[1].Value;
-                    var notification = System.Text.Json.JsonSerializer.Deserialize<dynamic>(notificationJson);
+                    // Tracking is public: never return personal details, including ones stored by older versions.
+                    var notification = System.Text.Json.Nodes.JsonNode.Parse(notificationJson) as System.Text.Json.Nodes.JsonObject;
+                    notification?.Remove("customerName");
+                    notification?.Remove("customerEmail");
                     
                     _logger.LogInformation($"✅ Customer notifications provided for {orderNumber}");
                     return Ok(new { 
@@ -408,80 +405,25 @@ namespace GadgetHubAPI.Controllers
         {
             try
             {
-                _logger.LogInformation($"🔍 Customer requesting order tracking for: {orderNumber}");
-                
-                var order = _quotationComparisonRepo.GetQuotationComparisons()
-                    .Where(qc => qc.Order != null && qc.Order.OrderNumber == orderNumber)
-                    .Select(qc => qc.Order)
-                    .FirstOrDefault();
-                
+                // Look the order up directly: orders that have no quotations yet must be found too.
+                var order = _context.Orders
+                    .AsNoTracking()
+                    .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
+                    .FirstOrDefault(o => o.OrderNumber == orderNumber);
+
                 if (order == null)
                 {
-                    _logger.LogWarning($"⚠️ Order not found: {orderNumber}");
                     return NotFound(new { message = "Order not found", orderNumber = orderNumber });
                 }
-                
-                // Get quotations for this order
-                var quotations = _quotationComparisonRepo.GetQuotationComparisons()
+
+                var quotations = _context.QuotationComparisons
+                    .AsNoTracking()
+                    .Include(qc => qc.Product)
                     .Where(qc => qc.OrderId == order.Id)
                     .ToList();
-                
-                var confirmedQuotations = quotations.Where(q => q.Status == "Confirmed").ToList();
-                var cancelledQuotations = quotations.Where(q => q.Status == "Cancelled").ToList();
-                
-                // Extract delivery information from confirmed quotations
-                var deliveryInfo = new List<object>();
-                var maxDeliveryDays = 0;
-                
-                foreach (var quotation in confirmedQuotations)
-                {
-                    var notes = quotation.Notes ?? "";
-                    var deliveryMatch = System.Text.RegularExpressions.Regex.Match(notes, @"Delivery: (\d{4}-\d{2}-\d{2})");
-                    var orderIdMatch = System.Text.RegularExpressions.Regex.Match(notes, @"Order ID: (\d+)");
-                    
-                    if (deliveryMatch.Success && orderIdMatch.Success)
-                    {
-                        var deliveryDate = deliveryMatch.Groups[1].Value;
-                        var distributorOrderId = orderIdMatch.Groups[1].Value;
-                        var deliveryDays = (DateTime.Parse(deliveryDate) - DateTime.UtcNow).Days;
-                        maxDeliveryDays = Math.Max(maxDeliveryDays, deliveryDays);
-                        
-                        // Get quantity from the order item
-                        var orderItem = order.OrderItems?.FirstOrDefault(oi => oi.ProductId == quotation.ProductId);
-                        var quantity = orderItem?.Quantity ?? 1; // Default to 1 if not found
-                        
-                        deliveryInfo.Add(new
-                        {
-                            productName = quotation.Product?.Name ?? "Unknown Product",
-                            quantity = quantity,
-                            unitPrice = quotation.UnitPrice,
-                            totalPrice = quotation.TotalPrice,
-                            deliveryDate = deliveryDate,
-                            deliveryDays = deliveryDays,
-                            status = quotation.Status
-                        });
-                    }
-                }
-                
-                var trackingInfo = new
-                {
-                    orderNumber = order.OrderNumber,
-                    orderDate = order.OrderDate.ToString("yyyy-MM-dd HH:mm:ss"),
-                    status = order.Status,
-                    totalAmount = order.TotalAmount,
-                    customerName = order.Customer?.FirstName + " " + order.Customer?.LastName,
-                    customerEmail = order.Customer?.Email,
-                    estimatedDeliveryDate = DateTime.UtcNow.AddDays(maxDeliveryDays).ToString("yyyy-MM-dd"),
-                    estimatedDeliveryDays = maxDeliveryDays,
-                    confirmedDistributors = confirmedQuotations.Select(q => q.DistributorName).ToList(),
-                    cancelledDistributors = cancelledQuotations.Select(q => q.DistributorName).ToList(),
-                    deliveryInfo = deliveryInfo,
-                    message = $"Order {order.OrderNumber} is {order.Status.ToLower()}. " +
-                             $"Estimated delivery: {DateTime.UtcNow.AddDays(maxDeliveryDays):yyyy-MM-dd} ({maxDeliveryDays} days)."
-                };
-                
-                _logger.LogInformation($"✅ Order tracking info provided for {orderNumber}: {trackingInfo.message}");
-                return Ok(trackingInfo);
+
+                return Ok(PublicOrderTracking.Build(order, quotations, DateTime.UtcNow));
+
             }
             catch (Exception ex)
             {
@@ -571,11 +513,38 @@ namespace GadgetHubAPI.Controllers
         {
             try
             {
-                _logger.LogInformation("🔍 ADMIN DASHBOARD: Getting completed orders with selected quotations");
-                
-                // Simple approach - just return empty list for now to avoid errors
-                _logger.LogInformation("ℹ️ Returning empty list for completed orders (no quotations processed yet)");
-                return Ok(new List<CompletedOrderQuotationDTO>());
+                // Orders that have at least one confirmed (selected) distributor quotation, newest first.
+                var orders = _context.Orders
+                    .AsNoTracking()
+                    .Include(o => o.Customer)
+                    .Include(o => o.QuotationComparisons).ThenInclude(qc => qc.Product)
+                    .Where(o => o.QuotationComparisons.Any(qc => qc.Status == "Confirmed"))
+                    .OrderByDescending(o => o.OrderDate)
+                    .Take(100)
+                    .ToList();
+
+                return Ok(orders.Select(order => new CompletedOrderQuotationDTO
+                {
+                    OrderId = order.Id,
+                    OrderNumber = order.OrderNumber,
+                    CustomerName = order.Customer != null ? $"{order.Customer.FirstName} {order.Customer.LastName}" : "Unknown",
+                    OrderDate = order.OrderDate,
+                    TotalAmount = order.TotalAmount,
+                    Status = order.Status,
+                    SelectedQuotations = order.QuotationComparisons
+                        .Where(qc => qc.Status == "Confirmed")
+                        .Select(qc => new SelectedQuotationInfoDTO
+                        {
+                            ProductId = qc.ProductId,
+                            ProductName = qc.Product?.Name ?? string.Empty,
+                            DistributorName = qc.DistributorName,
+                            UnitPrice = qc.UnitPrice,
+                            TotalPrice = qc.TotalPrice,
+                            EstimatedDeliveryDays = qc.EstimatedDeliveryDays,
+                            Notes = qc.Notes ?? string.Empty
+                        })
+                        .ToList()
+                }).ToList());
             }
             catch (Exception ex)
             {
@@ -593,7 +562,7 @@ namespace GadgetHubAPI.Controllers
                 _logger.LogInformation($"Getting quotations for order {orderId}");
                 
                 // Get order details
-                var order = GetOrderById(orderId);
+                var order = GetOrderWithItems(orderId);
                 if (order == null)
                 {
                     return NotFound("Order not found");
@@ -659,13 +628,16 @@ namespace GadgetHubAPI.Controllers
             return new List<Model.Order>();
         }
 
-        private Model.Order? GetOrderById(int orderId)
-        {
-            // Get the order from the database
-            var order = _quotationComparisonRepo.GetQuotationComparisons()
-                .FirstOrDefault(qc => qc.OrderId == orderId)?.Order;
-            return order;
-        }
+        // Tracked, with the customer, for the update path (UpdateOrder saves what is loaded here).
+        private Model.Order? GetOrderById(int orderId) =>
+            _context.Orders.Include(o => o.Customer).FirstOrDefault(o => o.Id == orderId);
+
+        // Read-only, with items and products, for display.
+        private Model.Order? GetOrderWithItems(int orderId) =>
+            _context.Orders.AsNoTracking()
+                .Include(o => o.Customer)
+                .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
+                .FirstOrDefault(o => o.Id == orderId);
 
         private async Task UpdateDistributorQuotationStatus(string distributorName, Model.QuotationComparison quotation, string status)
         {

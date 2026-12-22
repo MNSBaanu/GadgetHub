@@ -9,6 +9,7 @@ namespace GadgetHubAPI.Security
     {
         public const string CustomerHeader = "X-Session-Id";
         public const string AdminHeader = "X-Admin-Session";
+        public const string AdminAccountIdKey = "AdminAccountId";
 
         private readonly GadgetHubDBContext _context;
         private readonly IHttpClientFactory _httpClientFactory;
@@ -30,6 +31,18 @@ namespace GadgetHubAPI.Security
             var sessionId = request.Headers[AdminHeader].ToString();
             if (string.IsNullOrEmpty(sessionId))
                 return false;
+
+            // Sessions of the extra admin accounts live in this database; the main admin's live in the web app.
+            var adminAccountId = await _context.AdminSessions
+                .AsNoTracking()
+                .Where(s => s.SessionId == sessionId && s.ExpiresAt > DateTime.UtcNow && s.AdminAccount!.IsActive)
+                .Select(s => (int?)s.AdminAccountId)
+                .FirstOrDefaultAsync();
+            if (adminAccountId != null)
+            {
+                request.HttpContext.Items[AdminAccountIdKey] = adminAccountId.Value;
+                return true;
+            }
 
             var cacheKey = "admin-session:" + sessionId;
             if (_cache.TryGetValue(cacheKey, out bool cached))

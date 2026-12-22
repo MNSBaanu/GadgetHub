@@ -1,7 +1,7 @@
+using GadgetHubAPI.Mapping;
 using GadgetHubAPI.DTO;
 using GadgetHubAPI.Data;
 using GadgetHubAPI.Configuration;
-using AutoMapper;
 
 namespace GadgetHubAPI.Services
 {
@@ -12,7 +12,6 @@ namespace GadgetHubAPI.Services
         private readonly QuotationComparisonRepo _quotationComparisonRepo;
         private readonly NotificationService _notificationService;
         private readonly DistributorService _distributorService;
-        private readonly IMapper _mapper;
         private readonly ILogger<OrderProcessingService> _logger;
         private readonly ServiceUrlsOptions _serviceUrls;
         private readonly AppSettingsService _settings;
@@ -24,7 +23,6 @@ namespace GadgetHubAPI.Services
             QuotationComparisonRepo quotationComparisonRepo,
             NotificationService notificationService,
             DistributorService distributorService,
-            IMapper mapper,
             ILogger<OrderProcessingService> logger,
             ServiceUrlsOptions serviceUrls,
             AppSettingsService settings,
@@ -35,7 +33,6 @@ namespace GadgetHubAPI.Services
             _quotationComparisonRepo = quotationComparisonRepo;
             _notificationService = notificationService;
             _distributorService = distributorService;
-            _mapper = mapper;
             _logger = logger;
             _serviceUrls = serviceUrls;
             _settings = settings;
@@ -49,7 +46,7 @@ namespace GadgetHubAPI.Services
                 _logger.LogInformation($"Starting order processing for customer {orderRequest.CustomerId} with {orderRequest.OrderItems.Count} items");
 
                 // Create the order in GadgetHub database
-                var order = _mapper.Map<Model.Order>(orderRequest);
+                var order = orderRequest.ToEntity();
                 order.OrderNumber = GenerateOrderNumber();
                 order.OrderDate = DateTime.UtcNow;
                 order.Status = "Processing";
@@ -87,7 +84,7 @@ namespace GadgetHubAPI.Services
                     SetDefaultPricesAndDates(order);
                     
                     _orderRepo.UpdateOrder(order);
-                    return _mapper.Map<OrderReadDTO>(order);
+                    return order.ToReadDto();
                 }
 
                 // Step 2: Save quotations to database
@@ -105,7 +102,7 @@ namespace GadgetHubAPI.Services
                     order.Status = "Pending Selection";
                     order.Notes = "Waiting for an admin to choose the distributors.";
                     _orderRepo.UpdateOrder(order);
-                    return _mapper.Map<OrderReadDTO>(order);
+                    return order.ToReadDto();
                 }
 
                 // Step 3: Compare quotations and select best ones
@@ -125,7 +122,7 @@ namespace GadgetHubAPI.Services
                     order.Status = "Pending Selection";
                     order.Notes = "Order created but no suitable quotations selected. Manual processing required.";
                     _orderRepo.UpdateOrder(order);
-                    return _mapper.Map<OrderReadDTO>(order);
+                    return order.ToReadDto();
                 }
 
                 // Step 4: Group quotations by distributor
@@ -177,7 +174,7 @@ namespace GadgetHubAPI.Services
                 }
 
                 _logger.LogInformation($"Order processing completed for order {order.OrderNumber} with status: {order.Status}");
-                return _mapper.Map<OrderReadDTO>(order);
+                return order.ToReadDto();
             }
             catch (Exception ex)
             {

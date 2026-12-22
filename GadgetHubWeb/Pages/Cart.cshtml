@@ -171,6 +171,10 @@
             });
         });
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        }
+
         // Load cart items from localStorage
         function loadCartItems() {
             const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
@@ -209,15 +213,15 @@
                         <input type="checkbox" id="selectItem${index}" checked onchange="updateCheckoutButton()">
                     </div>
                     <div class="item-image">
-                        <img src="${item.image || '/assets/products/placeholder.jpg'}" alt="${item.name}" onerror="this.src='/assets/products/placeholder.jpg'">
+                        <img src="${escapeHtml(item.image || '/assets/products/placeholder.jpg')}" alt="${escapeHtml(item.name)}" onerror="this.src='/assets/products/placeholder.jpg'">
                     </div>
                     <div class="item-info">
-                        <h3 class="item-title">${item.name || ''}</h3>
-                        <p class="item-category">${(item.category || '').toString().toUpperCase()}</p>
-                        <p class="item-description">${item.description || ''}</p>
+                        <h3 class="item-title">${escapeHtml(item.name)}</h3>
+                        <p class="item-category">${escapeHtml((item.category || '').toString().toUpperCase())}</p>
+                        <p class="item-description">${escapeHtml(item.description)}</p>
                         <div class="quantity-section">
                             <button class="quantity-btn" aria-label="Decrease quantity" onclick="updateQuantity(${index}, -1)">-</button>
-                            <span class="quantity">${item.quantity}</span>
+                            <span class="quantity">${Number(item.quantity) || 1}</span>
                             <button class="quantity-btn" aria-label="Increase quantity" onclick="updateQuantity(${index}, 1)">+</button>
                             <span class="item-total">LKR ${itemTotal.toLocaleString()}</span>
                         </div>
