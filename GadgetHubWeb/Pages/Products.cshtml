@@ -23,7 +23,7 @@
     
     <!-- Auth Script -->
     <script src="/api-config.js"></script>
-    <script src="~/js/auth.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
@@ -52,7 +52,7 @@
                             <i class="fas fa-search"></i>
                         </div>
                         <div class="search-input-container" id="searchInputContainer" style="display: none;">
-                            <input type="text" id="searchInput" aria-label="Search products" placeholder="Search Apple products..." onblur="hideSearch()">
+                            <input type="text" id="searchInput" aria-label="Search products" placeholder="Search products..." onblur="hideSearch()">
                         </div>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                     
                     <div class="category-item" role="button" tabindex="0" data-category="iPhone" onclick="filterByCategory('iPhone')">
                         <div class="category-image">
-                            <img src="/assets/categories/iphone.png" alt="iPhone" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <img src="/assets/categories/iphone.webp" alt="iPhone" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="category-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
                                 📱
                             </div>
@@ -203,7 +203,7 @@
             const total = allProducts.length;
             document.getElementById('productsCount').textContent = total <= PAGE_SIZE
                 ? `${total} product${total === 1 ? '' : 's'}`
-                : `Showing ${start + 1}–${start + pageItems.length} of ${total} products`;
+                : `Showing ${start + 1}–${start + pageItems.length} of ${total} product${total === 1 ? '' : 's'}`;
             displayProducts(pageItems);
             renderPagination();
             if (scroll) {
@@ -314,7 +314,7 @@
                             <p class="price">LKR ${Number(product.price).toLocaleString()}</p>
                             <p class="description">${escapeHtml(product.description)}</p>
                             <p class="category">${escapeHtml(product.category)}</p>
-                            <p class="delivery">Delivery: ${Number(product.deliveryTime)} days</p>
+                            <p class="delivery">Delivery: ${Number(product.deliveryTime)} day${Number(product.deliveryTime) === 1 ? '' : 's'}</p>
                             <p class="stock">Stock: ${Number(product.stock)} available</p>
                             <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${id})"${product.stock > 0 ? '' : ' disabled'}>${product.stock > 0 ? 'Add to Cart' : 'Out of stock'}</button>
                         </div>
@@ -459,7 +459,6 @@
                     updateWishlistButton(productId, true);
                 }
                 
-                console.log('Wishlist updated:', productName);
             } catch (error) {
                 console.error('Error updating wishlist:', error);
             }

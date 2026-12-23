@@ -29,7 +29,29 @@ app.UseHttpsRedirection();
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
     pages => pages.UseStatusCodePagesWithReExecute("/Error", "?code={0}"));
 
-app.UseStaticFiles();
+// Photos are now WebP. Carts saved earlier still hold the old .jpg addresses, so serve the new file for those.
+app.Use((context, next) =>
+{
+    var path = context.Request.Path.Value;
+    if (path != null && path.StartsWith("/assets/products/") && path.EndsWith(".jpg")
+        && !app.Environment.WebRootFileProvider.GetFileInfo(path).Exists)
+    {
+        context.Request.Path = path[..^4] + ".webp";
+    }
+    return next();
+});
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = response =>
+    {
+        // Browsers reuse pictures for a day, then check again, so a replaced photo appears by itself.
+        if (response.Context.Request.Path.StartsWithSegments("/assets"))
+        {
+            response.Context.Response.Headers.CacheControl = "public, max-age=86400";
+        }
+    }
+});
 
 app.UseRouting();
 

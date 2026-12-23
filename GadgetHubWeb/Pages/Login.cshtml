@@ -164,7 +164,6 @@
             
             // Try admin login first, then fall back to customer login
             {
-                console.log('🔐 Attempting admin login...');
                 // Handle admin login
                 fetch('/api/simple-admin/login', {
                     method: 'POST',
@@ -177,11 +176,9 @@
                     })
                 })
                 .then(response => {
-                    console.log('Admin login response status:', response.status);
                     return response.json();
                 })
                 .then(result => {
-                    console.log('Admin login result:', result);
                     if (result.success) {
                         finishAdminLogin(result);
                     } else {

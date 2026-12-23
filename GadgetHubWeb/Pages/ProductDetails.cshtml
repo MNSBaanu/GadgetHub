@@ -316,7 +316,7 @@
             
             document.getElementById('productPrice').textContent = `LKR ${product.price.toLocaleString()}`;
             document.getElementById('productDescription').textContent = product.description || '';
-            document.getElementById('productDelivery').textContent = `Delivery in about ${product.deliveryTime} days`;
+            document.getElementById('productDelivery').textContent = `Delivery in about ${product.deliveryTime} day${Number(product.deliveryTime) === 1 ? '' : 's'}`;
 
             const inStock = product.stock > 0;
             document.getElementById('productStock').textContent = inStock ? `${product.stock} in stock` : 'Out of stock';
@@ -347,27 +347,27 @@
         function generateProductImageUrl(category, productName) {
             // Map product names to actual image files
             const imageMap = {
-                'iPhone 15 Pro Max': '/assets/products/iphone-15-pro-max.jpg',
-                'iPhone 15 Pro': '/assets/products/iphone-15-pro.jpg',
-                'iPhone 15': '/assets/products/iphone-15.jpg',
-                'MacBook Pro 16-inch M3 Max': '/assets/products/macbook-pro-16.jpg',
-                'MacBook Pro 14-inch M3': '/assets/products/macbook-pro-14.jpg',
-                'MacBook Air 15-inch M2': '/assets/products/macbook-air-15.jpg',
-                'iPad Pro 12.9-inch M2': '/assets/products/ipad-pro-12-9.jpg',
-                'iPad Pro 11-inch M2': '/assets/products/ipad-pro-11.jpg',
-                'iPad Air 10.9-inch M1': '/assets/products/ipad-air.jpg',
-                'Apple Watch Series 9': '/assets/products/apple-watch-series-9.jpg',
-                'Apple Watch SE 2nd Gen': '/assets/products/apple-watch-se.jpg',
-                'Apple Watch Ultra 2': '/assets/products/apple-watch-ultra.jpg',
-                'AirPods Pro 2nd Gen': '/assets/products/airpods-pro.jpg',
-                'AirPods 3rd Gen': '/assets/products/airpods-3.jpg',
-                'AirPods Max': '/assets/products/airpods-max.jpg',
-                'Apple TV 4K 3rd Gen': '/assets/products/apple-tv-4k-3rd.jpg',
-                'Apple TV HD': '/assets/products/apple-tv-hd.jpg',
-                'Apple TV 4K 2nd Gen': '/assets/products/apple-tv-4k-2nd.jpg',
-                'Magic Keyboard for iPad Pro': '/assets/products/magic-keyboard.jpg',
-                'Apple Pencil 2nd Gen': '/assets/products/apple-pencil.jpg',
-                'MagSafe Charger': '/assets/products/magsafe-charger.jpg'
+                'iPhone 15 Pro Max': '/assets/products/iphone-15-pro-max.webp',
+                'iPhone 15 Pro': '/assets/products/iphone-15-pro.webp',
+                'iPhone 15': '/assets/products/iphone-15.webp',
+                'MacBook Pro 16-inch M3 Max': '/assets/products/macbook-pro-16.webp',
+                'MacBook Pro 14-inch M3': '/assets/products/macbook-pro-14.webp',
+                'MacBook Air 15-inch M2': '/assets/products/macbook-air-15.webp',
+                'iPad Pro 12.9-inch M2': '/assets/products/ipad-pro-12-9.webp',
+                'iPad Pro 11-inch M2': '/assets/products/ipad-pro-11.webp',
+                'iPad Air 10.9-inch M1': '/assets/products/ipad-air.webp',
+                'Apple Watch Series 9': '/assets/products/apple-watch-series-9.webp',
+                'Apple Watch SE 2nd Gen': '/assets/products/apple-watch-se.webp',
+                'Apple Watch Ultra 2': '/assets/products/apple-watch-ultra.webp',
+                'AirPods Pro 2nd Gen': '/assets/products/airpods-pro.webp',
+                'AirPods 3rd Gen': '/assets/products/airpods-3.webp',
+                'AirPods Max': '/assets/products/airpods-max.webp',
+                'Apple TV 4K 3rd Gen': '/assets/products/apple-tv-4k-3rd.webp',
+                'Apple TV HD': '/assets/products/apple-tv-hd.webp',
+                'Apple TV 4K 2nd Gen': '/assets/products/apple-tv-4k-2nd.webp',
+                'Magic Keyboard for iPad Pro': '/assets/products/magic-keyboard.webp',
+                'Apple Pencil 2nd Gen': '/assets/products/apple-pencil.webp',
+                'MagSafe Charger': '/assets/products/magsafe-charger.webp'
             };
             
             return imageMap[productName] || '/assets/products/placeholder.jpg';

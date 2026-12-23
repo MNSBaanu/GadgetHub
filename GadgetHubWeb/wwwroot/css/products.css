@@ -480,6 +480,7 @@ body {
 }
 
 .product-card .category {
+    align-self: flex-start;
     font-size: 0.75rem;
     color: #666666;
     margin-bottom: 0.5rem;
