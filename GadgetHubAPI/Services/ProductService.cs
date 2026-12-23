@@ -113,7 +113,7 @@ namespace GadgetHubAPI.Services
                         Category = p.Category,
                         DistributorName = distributor,
                         DeliveryTime = deliveryDays,
-                        ImageUrl = GetProductImageUrl(p.Category, p.Name)
+                        ImageUrl = GetProductImageUrl(p.Name)
                     })
                     .ToList();
 
@@ -287,64 +287,53 @@ namespace GadgetHubAPI.Services
             return Math.Round(originalPrice * 1.20m, 2);
         }
 
-        private string GetProductImageUrl(string category, string productName)
+        private string GetProductImageUrl(string productName)
         {
             // Map product names to image files
             var imageMap = new Dictionary<string, string>
             {
                 // iPhone Products
-                {"iPhone 15 Pro Max", "iphone-15-pro-max.jpg"},
-                {"iPhone 15 Pro", "iphone-15-pro.jpg"},
-                {"iPhone 15", "iphone-15.jpg"},
+                {"iPhone 15 Pro Max", "iphone-15-pro-max.webp"},
+                {"iPhone 15 Pro", "iphone-15-pro.webp"},
+                {"iPhone 15", "iphone-15.webp"},
                 
                 // Mac Products
-                {"MacBook Pro 16-inch M3 Max", "macbook-pro-16.jpg"},
-                {"MacBook Pro 14-inch M3", "macbook-pro-14.jpg"},
-                {"MacBook Air 15-inch M2", "macbook-air-15.jpg"},
+                {"MacBook Pro 16-inch M3 Max", "macbook-pro-16.webp"},
+                {"MacBook Pro 14-inch M3", "macbook-pro-14.webp"},
+                {"MacBook Air 15-inch M2", "macbook-air-15.webp"},
                 
                 // iPad Products
-                {"iPad Pro 12.9-inch M2", "ipad-pro-12-9.jpg"},
-                {"iPad Pro 11-inch M2", "ipad-pro-11.jpg"},
-                {"iPad Air 10.9-inch M1", "ipad-air.jpg"},
+                {"iPad Pro 12.9-inch M2", "ipad-pro-12-9.webp"},
+                {"iPad Pro 11-inch M2", "ipad-pro-11.webp"},
+                {"iPad Air 10.9-inch M1", "ipad-air.webp"},
                 
                 // Apple Watch Products
-                {"Apple Watch Ultra 2", "apple-watch-ultra.jpg"},
-                {"Apple Watch Series 9", "apple-watch-series-9.jpg"},
-                {"Apple Watch SE 2nd Gen", "apple-watch-se.jpg"},
+                {"Apple Watch Ultra 2", "apple-watch-ultra.webp"},
+                {"Apple Watch Series 9", "apple-watch-series-9.webp"},
+                {"Apple Watch SE 2nd Gen", "apple-watch-se.webp"},
                 
                 // AirPods Products
-                {"AirPods Max", "airpods-max.jpg"},
-                {"AirPods Pro 2nd Gen", "airpods-pro.jpg"},
-                {"AirPods 3rd Gen", "airpods-3.jpg"},
+                {"AirPods Max", "airpods-max.webp"},
+                {"AirPods Pro 2nd Gen", "airpods-pro.webp"},
+                {"AirPods 3rd Gen", "airpods-3.webp"},
                 
                 // Apple TV Products
-                {"Apple TV 4K 3rd Gen", "apple-tv-4k-3rd.jpg"},
-                {"Apple TV 4K 2nd Gen", "apple-tv-4k-2nd.jpg"},
-                {"Apple TV HD", "apple-tv-hd.jpg"},
+                {"Apple TV 4K 3rd Gen", "apple-tv-4k-3rd.webp"},
+                {"Apple TV 4K 2nd Gen", "apple-tv-4k-2nd.webp"},
+                {"Apple TV HD", "apple-tv-hd.webp"},
                 
                 // Accessories
-                {"Magic Keyboard for iPad Pro", "magic-keyboard.jpg"},
-                {"Apple Pencil 2nd Gen", "apple-pencil.jpg"},
-                {"MagSafe Charger", "magsafe-charger.jpg"}
+                {"Magic Keyboard for iPad Pro", "magic-keyboard.webp"},
+                {"Apple Pencil 2nd Gen", "apple-pencil.webp"},
+                {"MagSafe Charger", "magsafe-charger.webp"}
             };
 
             if (imageMap.TryGetValue(productName, out var imageName))
             {
-                return $"/assets/products/{imageName}?v={DateTime.Now.Ticks}";
+                return $"/assets/products/{imageName}";
             }
 
-            // Fallback to category-based images
-            return category.ToLower() switch
-            {
-                "iphone" => $"/assets/products/iphone-default.jpg?v={DateTime.Now.Ticks}",
-                "mac" => $"/assets/products/mac-default.jpg?v={DateTime.Now.Ticks}",
-                "ipad" => $"/assets/products/ipad-default.jpg?v={DateTime.Now.Ticks}",
-                "apple watch" => $"/assets/products/apple-watch-default.jpg?v={DateTime.Now.Ticks}",
-                "airpods" => $"/assets/products/airpods-default.jpg?v={DateTime.Now.Ticks}",
-                "apple tv" => $"/assets/products/apple-tv-default.jpg?v={DateTime.Now.Ticks}",
-                "accessories" => $"/assets/products/accessories-default.jpg?v={DateTime.Now.Ticks}",
-                _ => $"/assets/products/default.jpg?v={DateTime.Now.Ticks}"
-            };
+            return "/assets/products/placeholder.jpg";
         }
     }
 }

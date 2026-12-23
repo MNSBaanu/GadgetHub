@@ -192,7 +192,6 @@
                     </div>
                 </div>
 
-
                 <!-- Admin Sections -->
                 <div class="dashboard-section" id="ordersSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
@@ -294,7 +293,6 @@
                     <nav class="table-pages" id="quotationsPages" aria-label="Quotation pages"></nav>
                 </div>
 
-
                 <div class="dashboard-section" id="enquiriesSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
                         <h2>Customer Enquiries</h2>
@@ -345,51 +343,12 @@
                     </div>
                 </div>
 
-                <div class="dashboard-section" id="settingsSection" style="display: none;">
-                    <div class="section-header" role="button" tabindex="0">
-                        <h2>System Settings</h2>
-                        <div class="section-actions">
-                            <button class="btn btn-primary" onclick="saveSettings()">
-                                <i class="fas fa-save"></i>
-                                Save Settings
-                            </button>
-                        </div>
-                    </div>
-                    <div class="settings-content">
-                        <div class="settings-grid">
-                            <div class="settings-card">
-                                <h3>General Settings</h3>
-                                <div class="setting-item">
-                                    <label for="siteName">Site Name</label>
-                                    <input type="text" id="siteName" value="GadgetHub" />
-                                </div>
-                                <div class="setting-item">
-                                    <label for="adminEmail">Admin Email</label>
-                                    <input type="email" id="adminEmail" value="admin@gadgethub.com" />
-                                </div>
-                            </div>
-                            <div class="settings-card">
-                                <h3>Security Settings</h3>
-                                <div class="setting-item">
-                                    <label for="sessionTimeout">Session Timeout (minutes)</label>
-                                    <input type="number" id="sessionTimeout" value="30" />
-                                </div>
-                                <div class="setting-item">
-                                    <label>Enable Two-Factor Auth</label>
-                                    <input type="checkbox" id="twoFactorAuth" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 
     </main>
 
-
-    <!-- Admin Profile Edit Panel -->
     <div class="modal-overlay" id="adminModal" onclick="closeAdminModal()">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -397,49 +356,6 @@
                 <button type="button" class="close-btn" aria-label="Close" onclick="closeAdminModal()">×</button>
             </div>
             <div class="modal-body" id="adminModalBody"></div>
-        </div>
-    </div>
-
-    <div class="edit-panel-overlay" id="adminEditPanelOverlay" onclick="closeAdminEditPanel()">
-        <div class="edit-panel" id="adminEditPanel" onclick="event.stopPropagation()">
-            <div class="edit-panel-header">
-                <h2>Edit Admin Profile</h2>
-                <button class="close-btn" onclick="closeAdminEditPanel()">×</button>
-            </div>
-            <div class="edit-panel-content">
-                <form id="adminProfileEditForm" class="edit-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editAdminName">Admin Name</label>
-                            <input type="text" id="editAdminName" name="adminName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editAdminEmail">Email Address</label>
-                            <input type="email" id="editAdminEmail" name="email" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="editAdminRole">Role</label>
-                        <input type="text" id="editAdminRole" name="role" value="Administrator" readonly>
-                    </div>
-                    <div class="form-group">
-                        <label for="editAdminDepartment">Department</label>
-                        <input type="text" id="editAdminDepartment" name="department" placeholder="Enter department">
-                    </div>
-                    <div class="form-group">
-                        <label for="editAdminPhone">Phone Number</label>
-                        <input type="tel" id="editAdminPhone" name="phone" placeholder="Enter phone number">
-                    </div>
-                    <div class="form-group">
-                        <label for="editAdminNotes">Admin Notes</label>
-                        <textarea id="editAdminNotes" name="notes" placeholder="Enter any admin notes or preferences" rows="3"></textarea>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn-cancel" onclick="closeAdminEditPanel()">Cancel</button>
-                        <button type="submit" class="btn-save">Save Changes</button>
-                    </div>
-                </form>
-            </div>
         </div>
     </div>
 
@@ -743,27 +659,6 @@
                 showQuotationMessage('Could not save the setting. Please try again.');
             }
         }
-
-
-        document.getElementById('adminProfileEditForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const formData = new FormData(this);
-            const data = Object.fromEntries(formData);
-
-            const adminUser = JSON.parse(localStorage.getItem('adminUser') || '{}');
-            adminUser.name = data.adminName;
-            adminUser.email = data.email;
-            adminUser.role = data.role;
-            adminUser.department = data.department;
-            adminUser.phone = data.phone;
-            adminUser.notes = data.notes;
-            localStorage.setItem('adminUser', JSON.stringify(adminUser));
-
-            updateProfileIcon();
-
-            closeAdminEditPanel();
-
-        });
 
         document.addEventListener('DOMContentLoaded', function() {
             checkAdminAuthentication();
@@ -1378,19 +1273,6 @@
             }
         }
 
-        function openAnalyticsSection() {
-            hideAllSections();
-            document.getElementById('analyticsSection').style.display = 'block';
-            currentSection = 'analytics';
-        }
-
-        function openSettingsSection() {
-            hideAllSections();
-            document.getElementById('settingsSection').style.display = 'block';
-            currentSection = 'settings';
-        }
-
-
         // Refresh functions
         function refreshOrders() {
             loadOrders();
@@ -1606,44 +1488,6 @@
             }
         }
 
-        // Admin profile
-        function showAdminProfile() {
-            toggleAdminEditMode();
-        }
-        
-        function toggleAdminEditMode() {
-            const overlay = document.getElementById('adminEditPanelOverlay');
-            const panel = document.getElementById('adminEditPanel');
-
-            // Populate form with current admin data
-            const adminUser = JSON.parse(localStorage.getItem('adminUser') || '{}');
-            document.getElementById('editAdminName').value = adminUser.name || 'System Administrator';
-            document.getElementById('editAdminEmail').value = adminUser.email || 'admin@gadgethub.com';
-            document.getElementById('editAdminRole').value = adminUser.role || 'Administrator';
-            document.getElementById('editAdminDepartment').value = adminUser.department || '';
-            document.getElementById('editAdminPhone').value = adminUser.phone || '';
-            document.getElementById('editAdminNotes').value = adminUser.notes || '';
-
-            // Show overlay and panel
-            overlay.style.display = 'flex';
-            setTimeout(() => {
-                overlay.classList.add('active');
-                panel.classList.add('active');
-            }, 10);
-        }
-
-        function closeAdminEditPanel() {
-            const overlay = document.getElementById('adminEditPanelOverlay');
-            const panel = document.getElementById('adminEditPanel');
-
-            overlay.classList.remove('active');
-            panel.classList.remove('active');
-
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 300);
-        }
-
         async function logout() {
             try {
                 const adminSession = localStorage.getItem('adminSession');
@@ -1748,7 +1592,7 @@
                 <tr>
                     <td>${escapeText(q.productName)}</td>
                     <td>${escapeText(q.distributorName)}</td>
-                    <td>${q.estimatedDeliveryDays} days</td>
+                    <td>${q.estimatedDeliveryDays} day${Number(q.estimatedDeliveryDays) === 1 ? '' : 's'}</td>
                     <td>${formatLkr(q.unitPrice)}</td>
                     <td>${formatLkr(q.totalPrice)}</td>
                 </tr>`).join('');
@@ -1889,9 +1733,6 @@
             });
         }
 
-        function saveSettings() {
-            // Settings saved successfully
-        }
     </script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>

@@ -68,7 +68,6 @@
                 <span class="sidebar-label">Account settings</span>
             </div>
 
-
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
@@ -96,7 +95,7 @@
                         <div class="header-content">
                             <div class="welcome-text">
                                 <h1>Welcome to Your Dashboard</h1>
-                                <p>Manage your account, orders, and preferences</p>
+                                <p>Your orders, wishlist and account details</p>
                             </div>
                         </div>
                     </div>
@@ -147,8 +146,6 @@
                         </div>
                     </div>
                 </div>
-
-
 
                 <!-- Individual Dashboard Sections -->
                     <!-- Orders Section -->
@@ -219,64 +216,6 @@
             </div>
         </div>
 
-    <!-- Edit Profile Slide-out Panel -->
-    <div class="edit-panel-overlay" id="editPanelOverlay" onclick="closeEditPanel()">
-        <div class="edit-panel" id="editPanel" onclick="arguments[0].stopPropagation()">
-            <div class="edit-panel-header">
-                <h2>Edit Profile</h2>
-                <button type="button" class="close-btn" aria-label="Close" onclick="closeEditPanel()">×</button>
-            </div>
-            <div class="edit-panel-content">
-                <!-- Success Message Container -->
-                <div id="successMessage" class="success-message" style="display: none;">
-                    <div class="success-content">
-                        <i class="fas fa-check-circle success-icon"></i>
-                        <span class="success-text"></span>
-                    </div>
-                </div>
-                
-                <form id="profileEditForm" class="edit-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editFirstName">First Name</label>
-                            <input type="text" id="editFirstName" name="firstName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editLastName">Last Name</label>
-                            <input type="text" id="editLastName" name="lastName" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="editEmail">Email Address</label>
-                        <input type="email" id="editEmail" name="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="editPhone">Phone Number</label>
-                        <input type="tel" id="editPhone" name="phone">
-                    </div>
-                    <div class="form-group">
-                        <label for="editAddress">Address</label>
-                        <input type="text" id="editAddress" name="address" placeholder="Enter your address">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editCity">City</label>
-                            <input type="text" id="editCity" name="city" placeholder="Enter your city">
-                        </div>
-                        <div class="form-group">
-                            <label for="editCountry">Country</label>
-                            <input type="text" id="editCountry" name="country" placeholder="Enter your country">
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn-cancel" onclick="closeEditPanel()">Cancel</button>
-                        <button type="submit" class="btn-save">Save Changes</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <!-- Password Change Modal -->
     <div class="modal-overlay" id="passwordModal" onclick="closePasswordModal()">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle" onclick="arguments[0].stopPropagation()">
@@ -302,65 +241,6 @@
                     <div class="form-actions">
                         <button type="button" class="btn-cancel" onclick="closePasswordModal()">Cancel</button>
                         <button type="submit" class="btn-save">Update Password</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Preferences Modal -->
-    <div class="modal-overlay" id="preferencesModal" onclick="closePreferencesModal()">
-        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="preferencesModalTitle" onclick="arguments[0].stopPropagation()">
-            <div class="modal-header">
-                <h2 id="preferencesModalTitle">Account Preferences</h2>
-                <button type="button" class="close-btn" aria-label="Close" onclick="closePreferencesModal()">×</button>
-            </div>
-            <div class="modal-body">
-                <form id="preferencesForm" class="preferences-form">
-                    <div class="preference-section">
-                        <h3>Email Notifications</h3>
-                        <div class="preference-item">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="orderUpdates" checked>
-                                <span class="checkmark"></span>
-                                Order updates and shipping notifications
-                            </label>
-                        </div>
-                        <div class="preference-item">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="promotions" checked>
-                                <span class="checkmark"></span>
-                                Promotional offers and deals
-                            </label>
-                        </div>
-                        <div class="preference-item">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="newsletter">
-                                <span class="checkmark"></span>
-                                Newsletter and product updates
-                            </label>
-                        </div>
-                    </div>
-                    <div class="preference-section">
-                        <h3>Privacy Settings</h3>
-                        <div class="preference-item">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="profileVisibility" checked>
-                                <span class="checkmark"></span>
-                                Make profile visible to other users
-                            </label>
-                        </div>
-                        <div class="preference-item">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="dataSharing">
-                                <span class="checkmark"></span>
-                                Allow data sharing for personalized recommendations
-                            </label>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn-cancel" onclick="closePreferencesModal()">Cancel</button>
-                        <button type="submit" class="btn-save">Save Preferences</button>
                     </div>
                 </form>
             </div>
@@ -461,7 +341,6 @@
             document.querySelector('.sidebar-item[data-label="Dashboard"]').classList.add('active');
         }
 
-
         function toggleSidebar() {
             const sidebar = document.getElementById('adminSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
@@ -549,13 +428,9 @@
             }
         }
 
-
-
-
         async function loadDashboardData() {
             await loadUserStats();
             loadWishlist();
-            await updateQuickAccessCounters();
             updateCartCounter();
 
             try {
@@ -736,22 +611,13 @@
                 empty.remove();
             }
             const count = document.getElementById('orderFilterCount');
-            if (count) count.textContent = items.length ? `${shown} of ${items.length} orders` : '';
+            if (count) count.textContent = items.length ? `${shown} of ${items.length} order${items.length === 1 ? '' : 's'}` : '';
         }
 
         async function loadAllOrders() {
-            console.log('🚀 loadAllOrders() function called');
             const allOrdersContainer = document.getElementById('recentOrders');
             
-            console.log('Container element found:', !!allOrdersContainer);
             if (allOrdersContainer) {
-                console.log('Container details:', {
-                    id: allOrdersContainer.id,
-                    className: allOrdersContainer.className,
-                    parentElement: allOrdersContainer.parentElement?.id,
-                    offsetWidth: allOrdersContainer.offsetWidth,
-                    offsetHeight: allOrdersContainer.offsetHeight
-                });
             }
             
             if (!allOrdersContainer) {
@@ -771,7 +637,6 @@
                 const customerId = userData.id;
 
                 if (customerId) {
-                    console.log('Loading all orders for customer ID:', customerId);
                     
                     const timestamp = new Date().getTime();
                     const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/customer/${customerId}?t=${timestamp}`);
@@ -781,23 +646,12 @@
                     }
 
                     const result = await response.json();
-                    console.log('All orders API response:', result);
 
                     if (result && Array.isArray(result) && result.length > 0) {
-                        console.log('Processing orders for display...');
-                        console.log('Number of orders to display:', result.length);
                         
                         const htmlContent = result.map(order => {
-                            console.log('Processing order:', order.orderNumber);
                             const orderTotal = parseFloat(order.totalAmount) || 0;
                             const orderItems = order.orderItems || [];
-                            
-                            console.log('Order details:', {
-                                orderNumber: order.orderNumber,
-                                totalAmount: orderTotal,
-                                items: orderItems.length,
-                                status: order.status
-                            });
 
                             return `
                                 <div class="order-item" data-status="${order.status}">
@@ -837,17 +691,9 @@
                                 </div>
                             `;
                         }).join('');
-                        
-                        console.log('Generated HTML length:', htmlContent.length);
-                        console.log('First 500 characters of HTML:', htmlContent.substring(0, 500));
-                        
+
                         allOrdersContainer.innerHTML = htmlContent;
-                        
-                        console.log('Container innerHTML length after assignment:', allOrdersContainer.innerHTML.length);
-                        console.log('Container has children:', allOrdersContainer.children.length);
-                        console.log('Container is visible:', allOrdersContainer.offsetWidth > 0 && allOrdersContainer.offsetHeight > 0);
-                        
-                        console.log('Orders loaded successfully');
+
                         applyOrderFilter();
                     } else {
                         allOrdersContainer.innerHTML = `
@@ -907,53 +753,6 @@
                 }, 300);
             }
         }
-
-
-        function closeEditPanel() {
-            const overlay = document.getElementById('editPanelOverlay');
-            const panel = document.getElementById('editPanel');
-
-            overlay.classList.remove('active');
-            panel.classList.remove('active');
-
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 300);
-        }
-
-        function showSuccess(message) {
-            const successMessage = document.getElementById('successMessage');
-            const successText = successMessage.querySelector('.success-text');
-            successText.textContent = message;
-            successMessage.style.display = 'block';
-
-            setTimeout(() => {
-                successMessage.style.display = 'none';
-            }, 3000);
-        }
-
-        document.getElementById('profileEditForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const formData = new FormData(this);
-            const data = Object.fromEntries(formData);
-
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-            userData.firstName = data.firstName;
-            userData.lastName = data.lastName;
-            userData.email = data.email;
-            userData.phone = data.phone;
-            userData.address = data.address;
-            userData.city = data.city;
-            userData.country = data.country;
-            localStorage.setItem('userData', JSON.stringify(userData));
-
-
-            showSuccess('Profile updated!');
-
-            setTimeout(() => {
-                closeEditPanel();
-            }, 1500);
-        });
 
         function setupHamburgerMenu() {
             const hamburger = document.getElementById('hamburger');
@@ -1061,7 +860,6 @@
                 // Show success message
                 showSuccessMessage(`${product.name} added to cart!`);
                 
-                console.log('Product added to cart from wishlist:', product.name);
             } catch (error) {
                 console.error('Error adding to cart from wishlist:', error);
             }
@@ -1087,7 +885,6 @@
                     showSuccessMessage(`${product.name} removed from wishlist`);
                 }
                 
-                console.log('Product removed from wishlist:', productId);
             } catch (error) {
                 console.error('Error removing from wishlist:', error);
             }
@@ -1121,7 +918,6 @@
                 // Show success message
                 showSuccessMessage(`${productName} added to wishlist!`);
                 
-                console.log('Product added to wishlist:', productName);
             } catch (error) {
                 console.error('Error adding to wishlist:', error);
             }
@@ -1168,7 +964,6 @@
             const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
             return wishlistItems.some(item => item.id === productId);
         };
-
 
         // Modal functions for account settings
         function openPasswordModal() {
@@ -1285,7 +1080,6 @@
                 message.textContent = result.message || 'Could not update your password.';
             }
         });
-
 
         // Wishlist functions
         function addToCartFromWishlist(productId) {
@@ -1425,57 +1219,13 @@
             const updatedWishlist = wishlistItems.filter(item => item.id !== productId);
             localStorage.setItem('wishlistItems', JSON.stringify(updatedWishlist));
             loadWishlist();
-            updateQuickAccessCounters();
-        }
-
-        // Quick Access Functions
-        async function updateQuickAccessCounters() {
-            // Try to get orders count from database first
-            let ordersCount = 0;
-
-            try {
-                const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-                const customerId = userData.id;
-                
-                if (customerId) {
-                    const timestamp = new Date().getTime();
-                    const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/customer/${customerId}?t=${timestamp}`);
-                    const result = await response.json();
-                    if (result && Array.isArray(result)) {
-                        ordersCount = result.length;
-                        console.log('Database orders count:', ordersCount);
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading orders from database:', error);
-            }
-
-            // If database fails, use localStorage
-            if (ordersCount === 0) {
-                const orderHistory = JSON.parse(localStorage.getItem('orderHistory')) || [];
-                ordersCount = orderHistory.length;
-                console.log('localStorage orders count:', ordersCount);
-            }
-
-            // Update wishlist count
-            const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
-
-
-            // Update user data
-
-
-            console.log('Updated quick access counters:');
-            console.log('  Orders:', ordersCount);
-            console.log('  Wishlist:', wishlistItems.length);
         }
 
         function openOrdersSection() {
-            console.log('🎯 Opening Orders Section...');
             
             // Ensure orders section exists before proceeding
             let ordersSection = document.getElementById('ordersSection');
             if (!ordersSection) {
-                console.log('Orders section missing, recreating...');
                 // Find a suitable parent element
                 let mainContent = document.querySelector('.main-content') || 
                                  document.querySelector('.dashboard-container') || 
@@ -1498,7 +1248,6 @@
                         </div>
                     `;
                     mainContent.appendChild(ordersSection);
-                    console.log('Orders section created successfully');
                 }
             }
             
@@ -1513,14 +1262,12 @@
             const quickAccessSection = document.getElementById('quickAccessSection');
             if (quickAccessSection) {
                 quickAccessSection.style.display = 'none';
-                console.log('Quick Access section hidden');
             }
             
             // Hide dashboard overview to ensure no quick access cards show
             const dashboardOverview = document.getElementById('dashboardOverview');
             if (dashboardOverview) {
                 dashboardOverview.style.display = 'none';
-                console.log('Dashboard overview hidden');
             }
             
             // Clear any existing monitor first
@@ -1532,14 +1279,7 @@
             // Show orders section (we know it exists now)
             ordersSection = document.getElementById('ordersSection');
             ordersSection.style.display = 'block';
-            
-            console.log('Orders section displayed');
-            console.log('Orders section dimensions:', {
-                width: ordersSection.offsetWidth,
-                height: ordersSection.offsetHeight,
-                display: window.getComputedStyle(ordersSection).display
-            });
-            
+
             // Update active sidebar item
             document.querySelectorAll('.sidebar-item').forEach(item => {
                 item.classList.remove('active');
@@ -1589,12 +1329,7 @@
             document.querySelector('.sidebar-item[data-label="Account"]').classList.add('active');
         }
 
-
-
-
-
         function reorderItems(orderNumber) {
-            console.log('Reordering items for:', orderNumber);
             try {
                 // Get order details from localStorage or API
                 const orderHistory = JSON.parse(localStorage.getItem('orderHistory')) || [];

@@ -90,32 +90,18 @@ function updateNavigation() {
     checkUserLoginStatus();
 }
 
-// Manual navigation update function for debugging
-function forceUpdateNavigation() {
-    console.log('🔄 Force updating navigation...');
-    checkUserLoginStatus();
-}
 
 // Check user login status and show/hide profile (fast navigation)
 function checkUserLoginStatus() {
-    console.log('🔍 Checking user login status...');
     const adminSession = localStorage.getItem('adminSession');
     const sessionId = localStorage.getItem('sessionId');
     const userData = localStorage.getItem('userData');
     
-    console.log('Admin session:', adminSession);
-    console.log('User session ID:', sessionId);
-    console.log('User data:', userData);
     
     const userProfileNav = document.getElementById('userProfileNav');
     const adminProfileNav = document.getElementById('adminProfileNav');
     const loginLink = document.getElementById('loginLink');
     
-    console.log('Elements found:', {
-        userProfileNav: !!userProfileNav,
-        adminProfileNav: !!adminProfileNav,
-        loginLink: !!loginLink
-    });
     
     if (adminSession && adminProfileNav && loginLink) {
         // Admin is logged in
@@ -132,16 +118,13 @@ function checkUserLoginStatus() {
         }
     } else if (isUserLoggedInSimple() && userProfileNav && loginLink) {
         // User appears to be logged in (fast check for navigation)
-        console.log('✅ User appears to be logged in, updating navigation...');
         try {
             const userData = localStorage.getItem('userData');
             const user = JSON.parse(userData);
-            console.log('User data parsed:', user);
             updateUserAvatar(user);
             userProfileNav.style.display = 'flex';
             loginLink.style.display = 'none';
             if (adminProfileNav) adminProfileNav.style.display = 'none';
-            console.log('✅ User navigation updated successfully');
         } catch (error) {
             console.error('❌ Error parsing user data:', error);
             userProfileNav.style.display = 'none';
@@ -149,18 +132,9 @@ function checkUserLoginStatus() {
         }
     } else if (userProfileNav && adminProfileNav && loginLink) {
         // No one is logged in
-        console.log('❌ No one is logged in, showing login link');
         userProfileNav.style.display = 'none';
         adminProfileNav.style.display = 'none';
         loginLink.style.display = 'flex';
-    } else {
-        console.log('❌ Navigation elements not found or user not logged in');
-        console.log('isUserLoggedInSimple():', isUserLoggedInSimple());
-        console.log('Elements available:', {
-            userProfileNav: !!userProfileNav,
-            adminProfileNav: !!adminProfileNav,
-            loginLink: !!loginLink
-        });
     }
 }
 
