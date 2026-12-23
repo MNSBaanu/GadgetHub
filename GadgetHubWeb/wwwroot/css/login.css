@@ -367,7 +367,7 @@ body {
 
 .divider span {
     background-color: #ffffff;
-    color: #86868b;
+    color: #5f6368;
     padding: 0 1rem;
     font-size: 0.875rem;
     position: relative;
@@ -401,7 +401,7 @@ body {
 
 .auth-switch p {
     font-size: 0.875rem;
-    color: #86868b;
+    color: #5f6368;
     margin: 0;
 }
 

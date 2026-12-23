@@ -205,3 +205,8 @@
     color: #ffffff;
     white-space: nowrap;
 }
+
+.footer-bottom a {
+    margin-left: 1rem;
+    color: inherit;
+}

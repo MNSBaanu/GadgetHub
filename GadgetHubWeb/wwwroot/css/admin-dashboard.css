@@ -723,20 +723,6 @@
     color: white;
 }
 
-/* Process Selected Button */
-.btn-success {
-    background: #28a745;
-    color: white;
-    border: 1px solid #28a745;
-}
-
-.btn-success:hover {
-    background: #218838;
-    border-color: #1e7e34;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-}
-
 /* Responsive Design for Quotation Management */
 @media (max-width: 768px) {
     .distributor-comparison {
@@ -896,32 +882,6 @@
 }
 
 /* Auto Select Button Styles */
-.btn-info {
-    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-    border: none;
-    color: white;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
-}
-
-.btn-info:hover {
-    background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(23, 162, 184, 0.4);
-}
-
-.btn-info:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(23, 162, 184, 0.3);
-}
-
-.btn-info i {
-    margin-right: 0.5rem;
-}
-
 /* Auto Selected Visual Feedback */
 .distributor-option.auto-selected {
     animation: autoSelectPulse 2s ease-in-out;
@@ -1103,5 +1063,107 @@ th[aria-sort="descending"] .table-sort::after {
 @media (max-width: 1600px) {
     .overview-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Refresh is a minor action, so it is only an icon */
+.btn-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #c7c7cc;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1a1a1a;
+    cursor: pointer;
+}
+
+.btn-icon:hover {
+    background: #f3f4f6;
+}
+
+.admin-dashboard .section-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .section-actions {
+        flex-direction: row;
+    }
+
+    .section-actions .btn {
+        flex: 1;
+    }
+
+    .section-actions .btn-icon {
+        flex: none;
+    }
+
+    /* Rows become cards: every value sits next to its column name, so nothing is cut off */
+    .overview-table,
+    .overview-table tbody,
+    .overview-table tbody tr,
+    .overview-table td {
+        display: block;
+        min-width: 0;
+    }
+
+    .overview-table thead {
+        display: none;
+    }
+
+    /* Keep the sort buttons where a table has them */
+    .overview-table thead:has([data-sort]) {
+        display: block;
+    }
+
+    .overview-table thead:has([data-sort]) tr {
+        display: flex;
+        gap: 1.25rem;
+    }
+
+    .overview-table thead:has([data-sort]) th:not([data-sort]) {
+        display: none;
+    }
+
+    .overview-table tbody tr {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .overview-table td {
+        padding: 0.35rem 0;
+        border: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .overview-table td[data-label] {
+        position: relative;
+        min-height: 2rem;
+        padding-left: 7.5rem;
+    }
+
+    .overview-table td[data-label]::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        color: #4b5563;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .overview-table td.row-actions {
+        display: flex;
+        padding: 0.75rem 0 0;
+    }
+
+    .overview-table td.row-actions::before {
+        content: none;
     }
 }

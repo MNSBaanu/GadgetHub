@@ -1,0 +1,52 @@
+@page
+@{
+    ViewData["Title"] = "Terms of Service";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GadgetHub</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/legal.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Header" />
+
+    <main id="main" tabindex="-1" class="legal-page">
+        <h1>Terms of Service</h1>
+        <p>These terms apply when you create an account or place an order on GadgetHub.</p>
+
+        <h2>Your account</h2>
+        <p>Give correct details when you register and keep your password private. You can delete your account at any time in your account settings.</p>
+
+        <h2>Orders and prices</h2>
+        <p>Prices are shown in Sri Lankan rupees (LKR). After you order, we confirm it with one of our distributors: ElectroCom, TechWorld or GadgetCentral. An order is accepted when its status changes to Confirmed.</p>
+
+        <h2>Payment and delivery</h2>
+        <p>You pay in cash when your order is delivered. We deliver in Sri Lanka. Delivery times are estimates.</p>
+
+        <h2>Cancelling</h2>
+        <p>You can cancel an order from its order page until it is shipped. After that, please <a href="/Contact">contact us</a>.</p>
+    </main>
+
+    <partial name="_Footer" />
+
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('nav').classList.toggle('active');
+        });
+    </script>
+    <script src="/api-config.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>

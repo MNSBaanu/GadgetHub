@@ -20,6 +20,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dialogs.css" asp-append-version="true" />
+    <script src="~/js/dialogs.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
 </head>
 <body>
@@ -196,10 +198,7 @@
                     <div class="section-header" role="button" tabindex="0">
                         <h2>Order Management</h2>
                         <div class="section-actions">
-                            <button class="btn btn-primary" onclick="refreshOrders()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
+                            <button type="button" class="btn-icon" onclick="refreshOrders()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="orders-content">
@@ -213,10 +212,7 @@
                     <div class="section-header" role="button" tabindex="0">
                         <h2>Customer Management</h2>
                         <div class="section-actions">
-                            <button class="btn btn-primary" onclick="refreshCustomers()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
+                            <button type="button" class="btn-icon" onclick="refreshCustomers()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="table-toolbar">
@@ -244,10 +240,7 @@
                                 <i class="fas fa-plus"></i>
                                 Add Product
                             </button>
-                            <button class="btn btn-primary" onclick="refreshProducts()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
+                            <button type="button" class="btn-icon" onclick="refreshProducts()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <p class="form-message" id="productsMessage" role="status" aria-live="polite"></p>
@@ -262,21 +255,11 @@
                     <div class="section-header" role="button" tabindex="0">
                         <h2>Quotation Management</h2>
                         <div class="section-actions">
-                            <div class="filter-buttons">
-                                <button class="btn btn-outline active" onclick="filterQuotations('all')" id="filterAll">All</button>
-                                <button class="btn btn-outline" onclick="filterQuotations('pending')" id="filterPending">Pending</button>
-                                <button class="btn btn-outline" onclick="filterQuotations('confirmed')" id="filterConfirmed">Confirmed</button>
-                            </div>
-                            <button class="btn btn-primary" onclick="refreshQuotations()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
-                            <button class="btn btn-info" onclick="autoSelectBestQuotations()">
-                                <i class="fas fa-magic"></i>
+                            <button type="button" class="btn-icon" onclick="refreshQuotations()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
+                            <button class="btn btn-secondary" onclick="autoSelectBestQuotations()">
                                 Auto Select Best
                             </button>
-                            <button class="btn btn-success" onclick="processSelectedQuotations()">
-                                <i class="fas fa-check"></i>
+                            <button class="btn btn-primary" onclick="processSelectedQuotations()">
                                 Process Selected
                             </button>
                         </div>
@@ -290,6 +273,11 @@
                     </div>
                     <p class="form-message" id="quotationsMessage" role="status" aria-live="polite"></p>
                     <div class="table-toolbar">
+                        <div class="filter-buttons">
+                            <button class="btn btn-outline active" onclick="filterQuotations('all')" id="filterAll">All</button>
+                            <button class="btn btn-outline" onclick="filterQuotations('pending')" id="filterPending">Pending</button>
+                            <button class="btn btn-outline" onclick="filterQuotations('confirmed')" id="filterConfirmed">Confirmed</button>
+                        </div>
                         <input type="search" id="quotationSearch" class="table-search" placeholder="Search order number or product" aria-label="Search quotations" oninput="showQuotationPage(1)">
                         <span id="quotationsCount" class="form-hint" aria-live="polite"></span>
                     </div>
@@ -318,10 +306,7 @@
                                 <option value="Resolved">Resolved</option>
                                 <option value="Closed">Closed</option>
                             </select>
-                            <button class="btn btn-primary" onclick="loadEnquiries()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
+                            <button type="button" class="btn-icon" onclick="loadEnquiries()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="overview-table-wrap">
@@ -344,10 +329,7 @@
                                 <i class="fas fa-plus"></i>
                                 Add Admin
                             </button>
-                            <button class="btn btn-primary" onclick="loadAdminAccounts()">
-                                <i class="fas fa-sync-alt"></i>
-                                Refresh
-                            </button>
+                            <button type="button" class="btn-icon" onclick="loadAdminAccounts()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <p class="no-data">You are the main admin. People you add here can sign in on the normal login page and use the whole dashboard, except this section.</p>
@@ -657,16 +639,16 @@
         async function deleteAdminAccount(id) {
             const account = adminAccounts.find(a => a.id === id);
             if (!account) return;
-            if (!confirm(`Delete the admin account for ${account.name}? They are signed out and can no longer log in.`)) return;
+            if (!await Dialogs.confirm({ title: `Delete the admin account for ${account.name}?`, message: 'They are signed out and can no longer log in.', action: 'Delete admin' })) return;
             try {
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/AdminAccount/${id}`, { method: 'DELETE' });
                 if (!response.ok) {
-                    alert(`Delete failed (error ${response.status}).`);
+                    Dialogs.notice('Something went wrong', `Delete failed (error ${response.status}).`);
                     return;
                 }
                 await loadAdminAccounts();
             } catch (error) {
-                alert('Could not reach the server. Please try again.');
+                Dialogs.notice('Something went wrong', 'Could not reach the server. Please try again.');
             }
         }
 
@@ -1091,6 +1073,16 @@
             `).join('');
         }
 
+        // On phones every table row becomes a card, so each cell carries its column name
+        new MutationObserver(() => {
+            document.querySelectorAll('.overview-table').forEach(table => {
+                const names = [...table.tHead.rows[0].cells].map(th => th.textContent.trim());
+                [...table.tBodies[0].rows].forEach(row => {
+                    if (row.cells.length === names.length) [...row.cells].forEach((cell, i) => cell.dataset.label = names[i]);
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+
         const TABLE_PAGE_SIZE = 10;
 
         // Returns the rows for one page and draws the Previous / Next buttons.
@@ -1368,35 +1360,22 @@
             });
         }
 
-        function confirmDeleteProduct(id) {
+        async function confirmDeleteProduct(id) {
             const product = adminData.products.find(p => p.id === id);
             if (!product) return;
-            openAdminModal(`Delete ${product.name}?`, `
-                <p>This removes the product from GadgetHub and from all three distributors. It cannot be undone.</p>
-                <p class="form-message" id="adminFormMessage" role="alert"></p>
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-                    <button type="button" class="btn-save btn-danger-fill" id="confirmDeleteProductBtn">Delete</button>
-                </div>`);
-            document.getElementById('confirmDeleteProductBtn').addEventListener('click', async function() {
-                const message = document.getElementById('adminFormMessage');
-                this.disabled = true;
-                try {
-                    const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Product/${id}`, { method: 'DELETE' });
-                    const data = await response.json().catch(() => ({}));
-                    if (response.ok) {
-                        closeAdminModal();
-                        await loadProducts();
-                        loadAdminStats();
-                        return;
-                    }
-                    message.textContent = (data.message || `Delete failed (error ${response.status}).`) + (data.results ? ' ' + syncSummary(data.results).replace('Saved in GadgetHub, but: ', '') : '');
-                } catch (error) {
-                    message.textContent = 'Could not reach the server. Please try again.';
-                } finally {
-                    this.disabled = false;
+            if (!await Dialogs.confirm({ title: `Delete ${product.name}?`, message: 'This removes the product from GadgetHub and from all three distributors. It cannot be undone.', action: 'Delete product' })) return;
+            try {
+                const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Product/${id}`, { method: 'DELETE' });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    Dialogs.notice('Not deleted', (data.message || `Delete failed (error ${response.status}).`) + (data.results ? ' ' + syncSummary(data.results).replace('Saved in GadgetHub, but: ', '') : ''));
+                    return;
                 }
-            });
+                await loadProducts();
+                loadAdminStats();
+            } catch (error) {
+                Dialogs.notice('Not deleted', 'Could not reach the server. Please try again.');
+            }
         }
 
         function openAnalyticsSection() {
@@ -1795,7 +1774,7 @@
             if (!customer) return;
             if (adminData.orders.length === 0) await loadOrders();
             const orders = adminData.orders.filter(o => o.customerId === customer.id);
-            const spent = orders.reduce((sum, o) => sum + (parseFloat(o.totalAmount) || 0), 0);
+            const spent = orders.filter(o => !['cancelled', 'failed', 'error'].includes(String(o.status || '').toLowerCase())).reduce((sum, o) => sum + (parseFloat(o.totalAmount) || 0), 0);
             openAdminModal(`${customer.firstName} ${customer.lastName}`, `
                 <dl class="detail-list">
                     <dt>Email</dt><dd>${escapeText(customer.email)}</dd>
@@ -1817,36 +1796,36 @@
         const DELETABLE_ORDER_STATUSES = ['cancelled', 'delivered', 'failed'];
 
         async function deleteOrder(id, orderNumber) {
-            if (!confirm(`Delete order #${orderNumber}? It will be removed from all lists and reports.`)) return;
+            if (!await Dialogs.confirm({ title: `Delete order #${orderNumber}?`, message: 'It will be removed from all lists and reports.', action: 'Delete order' })) return;
             try {
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Order/${id}`, { method: 'DELETE' });
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) {
-                    alert(data.message || `Delete failed (error ${response.status}).`);
+                    Dialogs.notice('Something went wrong', data.message || `Delete failed (error ${response.status}).`);
                     return;
                 }
                 await loadOrders();
                 loadAdminStats();
             } catch (error) {
-                alert('Could not reach the server. Please try again.');
+                Dialogs.notice('Something went wrong', 'Could not reach the server. Please try again.');
             }
         }
 
         async function deleteCustomer(id) {
             const customer = await findAdminCustomer(id);
             if (!customer) return;
-            if (!confirm(`Delete ${customer.firstName} ${customer.lastName}? Their personal details are erased and they can no longer log in. Their past orders are kept for records.`)) return;
+            if (!await Dialogs.confirm({ title: `Delete ${customer.firstName} ${customer.lastName}?`, message: 'Their personal details are erased and they can no longer log in. Their past orders are kept for records.', action: 'Delete customer' })) return;
             try {
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Customer/${id}`, { method: 'DELETE' });
                 if (!response.ok) {
-                    alert(`Delete failed (error ${response.status}).`);
+                    Dialogs.notice('Something went wrong', `Delete failed (error ${response.status}).`);
                     return;
                 }
                 closeAdminModal();
                 await loadCustomers();
                 loadAdminStats();
             } catch (error) {
-                alert('Could not reach the server. Please try again.');
+                Dialogs.notice('Something went wrong', 'Could not reach the server. Please try again.');
             }
         }
 
@@ -1855,7 +1834,7 @@
             if (!customer) return;
             const activate = customer.isActive === false;
             const name = `${customer.firstName} ${customer.lastName}`;
-            if (!activate && !confirm(`Deactivate ${name}? They are signed out and cannot log in until you activate the account again.`)) return;
+            if (!activate && !await Dialogs.confirm({ title: `Deactivate ${name}?`, message: 'They are signed out and cannot log in until you activate the account again.', action: 'Deactivate' })) return;
             try {
                 const response = await fetch(`@ServiceUrls.GadgetHubApi/api/Customer/${id}/status`, {
                     method: 'PUT',
@@ -1863,13 +1842,13 @@
                     body: JSON.stringify({ isActive: activate })
                 });
                 if (!response.ok) {
-                    alert(`Could not ${activate ? 'activate' : 'deactivate'} the account (error ${response.status}).`);
+                    Dialogs.notice('Something went wrong', `Could not ${activate ? 'activate' : 'deactivate'} the account (error ${response.status}).`);
                     return;
                 }
                 closeAdminModal();
                 await loadCustomers();
             } catch (error) {
-                alert('Could not reach the server. Please try again.');
+                Dialogs.notice('Something went wrong', 'Could not reach the server. Please try again.');
             }
         }
 

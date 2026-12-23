@@ -98,7 +98,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 50%;
+    min-height: 120px;
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
     overflow: hidden;
     position: relative;
@@ -112,7 +112,7 @@ body {
 }
 
 .image-placeholder {
-    display: none;
+    display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;

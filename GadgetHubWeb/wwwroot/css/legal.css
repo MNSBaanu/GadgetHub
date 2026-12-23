@@ -1,0 +1,27 @@
+.legal-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+    color: #333333;
+    line-height: 1.7;
+}
+
+.legal-page h1 {
+    margin-bottom: 1rem;
+    color: #1a1a1a;
+    font-size: 2.25rem;
+}
+
+.legal-page h2 {
+    margin: 2rem 0 0.5rem;
+    color: #1a1a1a;
+    font-size: 1.25rem;
+}
+
+.legal-page ul {
+    padding-left: 1.25rem;
+}
+
+.legal-page a {
+    color: #1a1a1a;
+}

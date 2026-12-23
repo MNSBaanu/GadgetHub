@@ -1,0 +1,58 @@
+@page
+@{
+    ViewData["Title"] = "Privacy Policy";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GadgetHub</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/legal.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Header" />
+
+    <main id="main" tabindex="-1" class="legal-page">
+        <h1>Privacy Policy</h1>
+        <p>This page explains what GadgetHub stores about you and why.</p>
+
+        <h2>What we store</h2>
+        <ul>
+            <li>Your name, email address and, if you add them, your phone number and address</li>
+            <li>Your password, in a protected form that we cannot read</li>
+            <li>Your orders, your saved cart, and messages you send us</li>
+        </ul>
+
+        <h2>Who receives it</h2>
+        <p>We pass your name, email address, phone number and delivery address to the distributor that fulfils your order, so that it can be delivered.</p>
+
+        <h2>In your browser</h2>
+        <p>We use your browser&#39;s storage to keep you signed in and to remember your cart and wishlist.</p>
+
+        <h2>Changing or deleting your details</h2>
+        <p>You can change your address or delete your account in your account settings. Deleting your account erases your personal details. We keep a record of past orders.</p>
+
+        <p>Questions? <a href="/Contact">Contact us</a>.</p>
+    </main>
+
+    <partial name="_Footer" />
+
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('nav').classList.toggle('active');
+        });
+    </script>
+    <script src="/api-config.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>
