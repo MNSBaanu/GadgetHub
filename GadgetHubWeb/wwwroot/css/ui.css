@@ -1,0 +1,803 @@
+/* GadgetHub design system. Loaded last on every page.
+   One set of colours, text sizes, corners, buttons, fields, cards and status labels.
+   Page stylesheets only lay pages out; change the look here.
+
+   The #ui in each :is() never matches an element. It lifts these rules above the
+   older page styles without needing !important. */
+:root {
+    --ink: #1a1a1a;
+    --muted: #4b5563;
+    --page: #ffffff;
+    --soft: #f5f5f7;
+    --line: #e3e3e6;
+    --field-line: #8e8e93;
+    --danger: #b91c1c;
+    --good: #166534;
+
+    --text-sm: 0.9rem;
+    --text: 1rem;
+    --text-card: 1.2rem;
+    --text-section: 1.6rem;
+    --text-page: 2.25rem;
+    --text-hero: 3rem;
+
+    --radius: 8px;
+    --radius-card: 12px;
+    --control: 44px;
+    --control-sm: 36px;
+}
+
+/* Buttons set their own display, so hidden ones need saying twice */
+[hidden] {
+    display: none !important;
+}
+
+/* Page */
+:is(#ui, body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+}
+
+body > main {
+    flex: 1 0 auto;
+}
+
+:is(#ui, .products-page, .cart-page, .checkout-page, .contact-page, .product-details-page, .login-page, .register-page, .dashboard-page) {
+    min-height: 0;
+    padding: 2.5rem 0 4rem;
+    background: none;
+}
+
+:is(#ui, main) .container {
+    width: 100%;
+    max-width: calc(1200px + 4rem);
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* Headings */
+:is(#ui, main) h1 {
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+    font-size: var(--text-page);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-align: left;
+}
+
+:is(#ui, .hero, .about-banner) h1 {
+    font-size: var(--text-hero);
+}
+
+:is(#ui, .hero, .error-page, .auth-header, .register-header) h1 {
+    text-align: center;
+}
+
+:is(#ui, .about-banner) h1 {
+    color: #ffffff;
+}
+
+:is(#ui, main) h2 {
+    color: var(--ink);
+    font-size: var(--text-section);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+/* The heading of a dashboard screen is that screen's title */
+:is(#ui, .section-header) h2 {
+    margin: 0;
+    font-size: var(--text-page);
+    letter-spacing: -0.02em;
+}
+
+:is(#ui, .about-location) h2 {
+    color: #ffffff;
+}
+
+/* Card titles */
+:is(#ui, main) h3,
+:is(#ui, .overview-panel, .od-card, .modal-header, .app-dialog, .product-specs, .legal-page) h2,
+:is(#ui, .shipping-section, .order-summary, .payment-section, .summary-card, .form-section) h3 {
+    margin-top: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+    color: var(--ink);
+    font-size: var(--text-card);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: left;
+}
+
+:is(#ui, .empty-cart, .no-orders, .wishlist-empty, .no-items, .empty-state, .why-card-apple, .feature-item, .top-picks) h3 {
+    text-align: center;
+}
+
+:is(#ui, .legal-page) h2 {
+    margin: 2rem 0 0.5rem;
+}
+
+:is(#ui, .overview-panel-header) h2 {
+    margin: 0;
+}
+
+:is(#ui, .overview-panel-header) {
+    align-items: baseline;
+}
+
+.page-intro,
+:is(#ui, .page-description, .products-subtitle) {
+    margin: 0 0 2rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+/* Buttons: black is the main action, outlined is everything else, red is destructive */
+:is(#ui, .btn, .btn-primary, .btn-secondary, .btn-danger, .btn-danger-outline, .btn-save, .btn-cancel, .btn-remove, .btn-outline,
+.buy-button, .add-to-cart-btn, .checkout-btn, .remove-btn, .enquiry-submit, .top-picks-link, .error-page-btn,
+.empty-cart-button, .od-btn, .submit-btn, .dp-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--control);
+    padding: 0 1.25rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #ffffff;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: var(--text);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    transform: none;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+:is(#ui, .btn, .btn-primary, .btn-save, .buy-button, .add-to-cart-btn, .checkout-btn, .enquiry-submit, .top-picks-link, .error-page-btn, .empty-cart-button, .dp-btn):hover {
+    background: #3a3a3c;
+    color: #ffffff;
+}
+
+:is(#ui, .btn-secondary, .btn-cancel, .btn-outline, .buy-button.secondary, .remove-btn, .empty-cart-button.secondary, .od-btn, .dp-btn-outline) {
+    border-color: #c7c7cc;
+    background: #ffffff;
+    color: var(--ink);
+}
+
+:is(#ui, .btn-secondary, .btn-cancel, .btn-outline, .buy-button.secondary, .remove-btn, .empty-cart-button.secondary, .od-btn, .dp-btn-outline):hover {
+    background: var(--soft);
+    color: var(--ink);
+}
+
+:is(#ui, .btn-outline.active) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+}
+
+:is(#ui, .btn-danger-outline, .btn-remove, .od-btn-danger) {
+    border-color: var(--danger);
+    background: #ffffff;
+    color: var(--danger);
+}
+
+:is(#ui, .btn-danger-outline, .btn-remove, .od-btn-danger):hover {
+    background: #fef2f2;
+    color: var(--danger);
+}
+
+:is(#ui, .btn-danger) {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #ffffff;
+}
+
+/* Inside lists and tables */
+:is(#ui, .btn-sm, .remove-btn, .dp-btn-small),
+:is(#ui, .order-item, .overview-table, .order-actions, .quotation-tabs) :is(button, .btn, .btn-secondary, .btn-primary):not(.table-sort, .overview-link) {
+    min-height: var(--control-sm);
+    padding: 0 0.9rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+:is(#ui, .btn-icon) {
+    width: var(--control);
+    height: var(--control);
+    border: 1px solid #c7c7cc;
+    border-radius: var(--radius);
+    background: #ffffff;
+    color: var(--ink);
+}
+
+:is(#ui, button, .btn, .checkout-btn):disabled {
+    border-color: #d1d1d6;
+    background: #e5e5ea;
+    color: #6b6b70;
+    cursor: not-allowed;
+}
+
+.about-location .btn {
+    border-color: #ffffff;
+}
+
+:is(#ui, .about-location) .btn:not(.btn-secondary) {
+    background: #ffffff;
+    color: var(--ink);
+}
+
+:is(#ui, .about-location) .btn-secondary {
+    background: transparent;
+    color: #ffffff;
+}
+
+/* Text links that sit next to buttons and headings */
+:is(#ui, .overview-link, .continue-shopping, .error-page-link, .od-back, .admin-bar-link) {
+    color: var(--ink);
+    font-size: var(--text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Fields */
+:is(#ui, main, .modal-overlay, .app-dialog) :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea) {
+    min-height: var(--control);
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background-color: #ffffff;
+    color: var(--ink);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: var(--text);
+}
+
+:is(#ui, main, .modal-overlay, .app-dialog) :is(input:not([type=checkbox], [type=radio]), select, textarea):focus {
+    border-color: var(--ink);
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+:is(#ui, main, .modal-overlay, .app-dialog) :is(input, textarea):read-only:not([type=checkbox], [type=radio]) {
+    background-color: var(--soft);
+}
+
+:is(#ui, main, .modal-overlay) input[type=checkbox] {
+    accent-color: var(--ink);
+}
+
+:is(#ui, main, .modal-overlay) .form-group {
+    margin-bottom: 1.1rem;
+}
+
+:is(#ui, main, .modal-overlay) .form-group > label:not(.checkbox-label) {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+    font-size: var(--text);
+    font-weight: 600;
+}
+
+:is(#ui, .track-form) .form-group {
+    margin-bottom: 0;
+}
+
+/* Cards: white, one thin line, no shadow */
+:is(#ui, .product-card, .top-pick-card, .why-card-apple, .help-card, .contact-form, .enquiry-form, .cart-item, .summary-card, .shipping-section, .order-summary,
+.payment-section, .stat-box, .stat-card, .overview-panel, .order-item, .setting-card, .od-card, .product-specs, .auth-form-container, .register-container,
+.wishlist-item, .track-card) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: #ffffff;
+    box-shadow: none;
+}
+
+/* An outlined box inside an outlined box is noise */
+:is(#ui, .order-item .order-summary, .payment-label, .order-item-detail) {
+    border: 0;
+    padding-left: 0;
+    padding-right: 0;
+    background: none;
+}
+
+:is(#ui, .dashboard-section) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+:is(#ui, .section-header) {
+    margin-bottom: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: default;
+}
+
+:is(#ui, .dashboard-header, .welcome-section) {
+    margin-bottom: 1.5rem;
+    padding: 0;
+    text-align: left;
+}
+
+:is(#ui, .welcome-text, .welcome-section) p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+/* Number tiles */
+:is(#ui, .stats-row, .stats-grid) {
+    margin-bottom: 1.5rem;
+}
+
+:is(#ui, .stat-box, .stat-card) {
+    min-height: 0;
+    padding: 1.25rem 1.5rem;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+}
+
+:is(#ui, .stat-card) {
+    justify-content: flex-start;
+}
+
+:is(#ui, .stat-card) .stat-info {
+    text-align: left;
+}
+
+:is(#ui, .stat-amount, .stat-info h3) {
+    margin: 0 0 0.25rem;
+    font-size: var(--text-section);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+:is(#ui, .stat-text, .stat-info p) {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Product names in lists */
+:is(#ui, .wishlist-item) h4 {
+    margin: 0 0 0.25rem;
+    font-size: var(--text-card);
+    font-weight: 700;
+}
+
+/* Settings cards */
+:is(#ui, .settings-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+:is(#ui, .setting-card) {
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+}
+
+:is(#ui, .setting-card):hover {
+    background: var(--soft);
+}
+
+:is(#ui, .setting-info) h3 {
+    margin: 0 0 0.25rem;
+}
+
+:is(#ui, .setting-info) p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Status labels */
+:is(#ui, .status-badge, .od-badge, .dp-badge) {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border: 0;
+    border-radius: 999px;
+    background: #ececef;
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+:is(#ui, .status-badge.delivered, .status-badge.Delivered, .od-badge.good) {
+    background: #dcfce7;
+    color: var(--good);
+}
+
+:is(#ui, .status-badge.cancelled, .status-badge.Cancelled, .status-badge.failed, .status-badge.Failed, .od-badge.bad, .dp-badge.cancelled) {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.overview-table td {
+    vertical-align: middle;
+}
+
+/* A flex cell would break the row's bottom line */
+:is(#ui, .overview-table) td.row-actions {
+    display: table-cell;
+}
+
+.overview-table td.row-actions > * + * {
+    margin-left: 0.5rem;
+}
+
+:is(#ui, .overview-table) select {
+    min-height: var(--control-sm);
+    padding: 0.35rem 0.6rem;
+    font-size: var(--text-sm);
+}
+
+/* Counts beside a filter sit on its middle line */
+:is(#ui, .orders-filter-bar, .table-toolbar) .form-hint {
+    align-self: center;
+    margin: 0;
+    font-weight: 400;
+}
+
+:is(#ui, .order-header) .order-status {
+    padding: 0;
+}
+
+:is(#ui, .section-actions) .admin-select {
+    width: auto;
+}
+
+/* Table headings */
+:is(#ui, .overview-table, .od-table, .dp-table) thead th,
+:is(#ui, .table-sort) {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Empty states */
+:is(#ui, .empty-cart, .no-orders, .wishlist-empty, .no-items) {
+    padding: 4rem 1rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+}
+
+:is(#ui, .empty-cart, .no-orders, .wishlist-empty, .no-items) :is(h2, h3) {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-section);
+}
+
+:is(#ui, .empty-cart, .no-orders, .wishlist-empty, .no-items) p {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+}
+
+:is(#ui, .empty-cart, .no-orders, .wishlist-empty, .no-items) i {
+    margin-bottom: 1rem;
+    color: #b0b0b5;
+    font-size: 3rem;
+}
+
+/* Sign in and sign up */
+:is(#ui, .auth-form-container, .register-container) {
+    padding: 2rem;
+}
+
+:is(#ui, .auth-container, .auth-form-container, .register-container)::before,
+:is(#ui, .register-header h1, .form-section h3)::after {
+    display: none;
+}
+
+:is(#ui, .auth-form-container, .register-container) .btn-primary {
+    width: 100%;
+}
+
+:is(#ui, .auth-header, .register-header) {
+    margin-bottom: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: center;
+}
+
+/* One inset for everything inside those cards, and one gap between fields */
+:is(#ui, .register-header, .register-form, .auth-container, .auth-form) {
+    padding: 0;
+    border: 0;
+}
+
+:is(#ui, .auth-container) {
+    border-radius: 0;
+    overflow: visible;
+}
+
+:is(#ui, .auth-form, .register-form, .form-section, .form-row) {
+    gap: 0 1rem;
+}
+
+:is(#ui, .auth-header, .register-header) p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text);
+}
+
+:is(#ui, .form-section) {
+    margin-bottom: 1.5rem;
+}
+
+:is(#ui, .form-section) h3 {
+    margin-bottom: 1rem;
+}
+
+:is(#ui, .auth-switch) {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+/* Order totals read the same in the cart and at checkout */
+:is(#ui, .summary-row) {
+    margin: 0;
+    padding: 0.6rem 0;
+    border: 0;
+    font-size: var(--text);
+}
+
+:is(#ui, .summary-row.total) {
+    margin-top: 0.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-card);
+}
+
+:is(#ui, .summary-totals) {
+    border: 0;
+}
+
+:is(#ui, .select-all-section, .checkout-actions) {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* Contact: everything starts on the same left edge */
+:is(#ui, .enquiry-section, .contact-info-section) {
+    max-width: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    background: none;
+}
+
+:is(#ui, .enquiry-section, .contact-info-section) h2 {
+    margin: 0 0 1.25rem;
+    text-align: left;
+}
+
+:is(#ui, .enquiry-form, .my-enquiries) {
+    max-width: 760px;
+}
+
+:is(#ui, .contact-info-grid) {
+    max-width: none;
+    padding: 0;
+}
+
+:is(#ui, .contact-info-card) {
+    padding: 0;
+    text-align: left;
+}
+
+:is(#ui, .contact-page) h1 {
+    margin-bottom: 1.5rem;
+}
+
+.help-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.help-card-content {
+    flex: 1;
+}
+
+/* Product page and category picker */
+:is(#ui, .product-info-section) {
+    padding: 0;
+}
+
+:is(#ui, .category-item) .category-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+}
+
+/* Footer */
+.footer {
+    flex-shrink: 0;
+    padding: 2.5rem 2rem 1.5rem;
+    border-top: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto 2rem;
+    text-align: left;
+}
+
+.footer-section :is(h3, h4) {
+    margin: 0 0 0.75rem;
+    color: var(--ink);
+    font-size: var(--text);
+    font-weight: 700;
+}
+
+.footer-section h3 {
+    font-size: var(--text-card);
+}
+
+.footer-section p {
+    max-width: 44ch;
+    margin: 0;
+}
+
+.footer-section ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-section li {
+    margin-bottom: 0.5rem;
+}
+
+.footer-section a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+}
+
+.footer-bottom p {
+    margin: 0;
+}
+
+/* Cart count in the header */
+.header .cart-link {
+    position: relative;
+}
+
+.header .cart-count {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    min-width: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --text-page: 1.8rem;
+        --text-hero: 2.25rem;
+        --text-section: 1.4rem;
+    }
+
+    :is(#ui, main) .container {
+        padding: 0 1rem;
+    }
+
+    :is(#ui, .products-page, .cart-page, .checkout-page, .contact-page, .product-details-page, .login-page, .register-page, .dashboard-page) {
+        padding: 1.5rem 0 3rem;
+    }
+
+    /* Photos and text share one inset on phones too */
+    :is(#ui, .product-card, .cart-item, .summary-card, .auth-form-container, .register-container, .shipping-section, .order-summary, .payment-section, .product-specs) {
+        padding: 1.25rem;
+    }
+
+    :is(#ui, .checkout-page) :is(.left-column, .right-column, .checkout-actions) {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Room for the floating menu button above the title */
+    .header ~ main :is(#ui, .dashboard-page) {
+        padding-top: 88px;
+    }
+
+    :is(#ui, .cart-item) h3 {
+        text-align: center;
+    }
+
+    :is(#ui, .help-card) {
+        padding: 0;
+    }
+
+    :is(#ui, .product-card) {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    :is(#ui, .order-item .order-summary) {
+        padding: 0;
+    }
+
+    :is(#ui, .products-page) .search-section {
+        width: auto;
+        margin: 0;
+    }
+
+    .footer {
+        padding: 2rem 1rem 1.25rem;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-section:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+:is(#ui, .checkout-actions) .checkout-btn {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+:is(#ui, .overview-order) .overview-link {
+    justify-self: end;
+}

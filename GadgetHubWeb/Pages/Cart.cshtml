@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -42,9 +43,9 @@
                 <!-- Empty Cart Message -->
                 <div class="empty-cart" id="emptyCart" style="display: none;">
                     <div class="empty-cart-content">
-                        <i class="fas fa-shopping-cart empty-cart-icon" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <i class="fas fa-shopping-cart empty-cart-icon"></i>
                         <h2>Your cart is empty</h2>
-                        <p>Add some amazing gadgets to get started!</p>
+                        <p>Products you add will appear here.</p>
                         <a href="/Products" class="btn-primary">Start Shopping</a>
                     </div>
                 </div>
@@ -55,7 +56,7 @@
                         <div class="select-all-section">
                             <label class="select-all-label">
                                 <input type="checkbox" id="selectAll" checked onchange="selectAllItems()">
-                                <span>Select All Items for Checkout</span>
+                                <span>Select All Items</span>
                             </label>
                         </div>
                         <h3>Order Summary</h3>
@@ -117,6 +118,7 @@
 
         // Load cart items from localStorage
         function loadCartItems() {
+            updateCartCounter();
             const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
             const cartItemsContainer = document.getElementById('cartItems');
             const emptyCart = document.getElementById('emptyCart');
@@ -156,7 +158,7 @@
                         <p class="item-category">${escapeHtml((item.category || '').toString().toUpperCase())}</p>
                         <p class="item-description">${escapeHtml(item.description)}</p>
                         <div class="quantity-section">
-                            <button class="quantity-btn" aria-label="Decrease quantity" onclick="updateQuantity(${index}, -1)">-</button>
+                            <button class="quantity-btn" aria-label="Decrease quantity" onclick="updateQuantity(${index}, -1)">−</button>
                             <span class="quantity">${Number(item.quantity) || 1}</span>
                             <button class="quantity-btn" aria-label="Increase quantity" onclick="updateQuantity(${index}, 1)">+</button>
                             <span class="item-total">LKR ${itemTotal.toLocaleString()}</span>

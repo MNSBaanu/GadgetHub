@@ -1,123 +1,74 @@
 @page "/order-tracking"
 @model GadgetHubWeb.Pages.OrderTrackingModel
 @{
-    ViewData["Title"] = "Order Tracking";
+    ViewData["Title"] = "Track Your Order";
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Order Tracking - GadgetHub</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <title>Track Your Order - GadgetHub</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/order-status.css" asp-append-version="true" />
     <script src="~/js/order-status.js" asp-append-version="true"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Header" />
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h1 class="h4 mb-0">
-                        <i class="fas fa-truck"></i> Order Tracking
-                    </h1>
+    <main id="main" tabindex="-1" class="od-main">
+        <h1>Track Your Order</h1>
+        <p class="page-intro">Enter your order number to see where your order is.</p>
+
+        <form class="track-form" id="trackForm">
+            <div class="form-group">
+                <label for="orderNumber">Order number</label>
+                <input type="text" id="orderNumber" placeholder="GH-20251019-C78583C3" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn-primary">Track Order</button>
+        </form>
+
+        <p id="loadingSpinner" class="od-muted" role="status" style="display: none;">Finding your order…</p>
+        <p id="errorMessage" class="od-message error" role="alert" style="display: none;"><span id="errorText"></span></p>
+
+        <div id="trackingResults" style="display: none;">
+            <div class="od-title-row">
+                <div>
+                    <h2>Order #<span id="displayOrderNumber"></span></h2>
+                    <p class="od-muted">Placed on <span id="displayOrderDate"></span></p>
                 </div>
-                <div class="card-body">
-                    <!-- Order Number Input -->
-                    <div class="mb-4">
-                        <label for="orderNumber" class="form-label">Enter your order number:</label>
-                        <div class="input-group">
-                            <input type="text" id="orderNumber" class="form-control" placeholder="e.g., GH-20251019-C78583C3" />
-                            <button class="btn btn-primary" onclick="trackOrder()">
-                                <i class="fas fa-search"></i> Track Order
-                            </button>
-                        </div>
-                    </div>
+                <span class="od-badge" id="displayStatus"></span>
+            </div>
+            <div id="orderSteps"></div>
+            <p class="page-intro" id="displayMessage"></p>
 
-                    <!-- Loading Spinner -->
-                    <div id="loadingSpinner" class="text-center" style="display: none;">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2">Tracking your order...</p>
-                    </div>
-
-                    <!-- Order Tracking Results -->
-                    <div id="trackingResults" style="display: none;">
-                        <div id="orderSteps"></div>
-                        <!-- Order Summary -->
-                        <div class="card mb-3">
-                            <div class="card-header bg-secondary text-white">
-                                <h2 class="h5 mb-0">
-                                    <i class="fas fa-receipt"></i> Order Summary
-                                </h2>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p><strong>Order Number:</strong> <span id="displayOrderNumber"></span></p>
-                                        <p><strong>Order Date:</strong> <span id="displayOrderDate"></span></p>
-                                        <p><strong>Total Amount:</strong> <span id="displayTotalAmount"></span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p><strong>Status:</strong> <span id="displayStatus" class="badge bg-secondary"></span></p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Delivery Information -->
-                        <div class="card mb-3">
-                            <div class="card-header bg-info text-white">
-                                <h2 class="h5 mb-0">
-                                    <i class="fas fa-shipping-fast"></i> Delivery Information
-                                </h2>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p><strong>Estimated Delivery:</strong> <span id="displayDeliveryDate"></span></p>
-                                        <p><strong>Delivery Time:</strong> <span id="displayDeliveryDays"></span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p><strong>Processing By:</strong> <span id="displayDistributors"></span></p>
-                                    </div>
-                                </div>
-                                <div class="alert alert-info">
-                                    <i class="fas fa-info-circle"></i> <span id="displayMessage"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Detailed Delivery Information -->
-                        <div class="card">
-                            <div class="card-header bg-warning text-dark">
-                                <h2 class="h5 mb-0">
-                                    <i class="fas fa-list-alt"></i> Detailed Delivery Information
-                                </h2>
-                            </div>
-                            <div class="card-body">
-                                <div id="deliveryDetails">
-                                    <!-- Dynamic delivery details will be populated here -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Error Message -->
-                    <div id="errorMessage" class="alert alert-danger" style="display: none;">
-                        <i class="fas fa-exclamation-triangle"></i> <span id="errorText"></span>
-                    </div>
-                </div>
+            <div class="od-grid">
+                <section class="od-card" aria-labelledby="itemsTitle">
+                    <h2 id="itemsTitle">Items</h2>
+                    <div id="deliveryDetails"></div>
+                </section>
+                <section class="od-card" aria-labelledby="deliveryTitle">
+                    <h2 id="deliveryTitle">Delivery Information</h2>
+                    <dl class="od-details">
+                        <dt>Estimated delivery</dt><dd id="displayDeliveryDate"></dd>
+                        <dt>Delivery time</dt><dd id="displayDeliveryDays"></dd>
+                        <dt>Fulfilled by</dt><dd id="displayDistributors"></dd>
+                        <dt>Order total</dt><dd id="displayTotalAmount"></dd>
+                    </dl>
+                </section>
             </div>
         </div>
-    </div>
-</div>
+    </main>
+
+    <partial name="_Footer" />
 
 <script>
 async function trackOrder() {
@@ -155,56 +106,38 @@ async function trackOrder() {
 function displayTrackingResults(data) {
     // Update order summary
     document.getElementById('displayOrderNumber').textContent = data.orderNumber;
-    document.getElementById('displayOrderDate').textContent = data.orderDate;
+    document.getElementById('displayOrderDate').textContent = formatDate(data.orderDate.replace(' ', 'T'));
     document.getElementById('displayTotalAmount').textContent = `LKR ${data.totalAmount.toLocaleString()}`;
-    document.getElementById('displayStatus').textContent = OrderStatus.label(data.status);
+    const status = String(data.status || '').toLowerCase();
+    const badge = document.getElementById('displayStatus');
+    badge.textContent = OrderStatus.label(data.status);
+    badge.className = `od-badge ${['cancelled', 'failed'].includes(status) ? 'bad' : status === 'delivered' ? 'good' : ''}`;
     document.getElementById('orderSteps').innerHTML = OrderStatus.stepsHtml(data.status);
 
     // Update delivery information
-    document.getElementById('displayDeliveryDate').textContent = data.estimatedDeliveryDate || 'To be confirmed';
-    document.getElementById('displayDeliveryDays').textContent = data.estimatedDeliveryDays == null ? '—' : `${data.estimatedDeliveryDays} days`;
+    document.getElementById('displayDeliveryDate').textContent = data.estimatedDeliveryDate ? formatDate(data.estimatedDeliveryDate) : 'To be confirmed';
+    document.getElementById('displayDeliveryDays').textContent = data.estimatedDeliveryDays == null ? '—' : `${data.estimatedDeliveryDays} ${data.estimatedDeliveryDays === 1 ? 'day' : 'days'}`;
     document.getElementById('displayDistributors').textContent = (data.confirmedDistributors || []).join(', ') || 'Not yet assigned';
-    document.getElementById('displayMessage').textContent = data.message;
+    document.getElementById('displayMessage').textContent = String(data.message || '').replace(/\s*Estimated delivery:.*$/i, '');
 
     // Update detailed delivery information
     const deliveryDetailsContainer = document.getElementById('deliveryDetails');
-    deliveryDetailsContainer.innerHTML = '';
-
-    if (data.deliveryInfo && data.deliveryInfo.length > 0) {
-        data.deliveryInfo.forEach(item => {
-            const deliveryCard = document.createElement('div');
-            deliveryCard.className = 'card mb-2';
-            deliveryCard.innerHTML = `
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <strong>${escapeHtml(item.distributor)}</strong>
-                        </div>
-                        <div class="col-md-3">
-                            <span class="badge bg-primary">Order ID: ${escapeHtml(item.distributorOrderId)}</span>
-                        </div>
-                        <div class="col-md-3">
-                            ${escapeHtml(item.productName)} (Qty: ${Number(item.quantity)})
-                        </div>
-                        <div class="col-md-3">
-                            <strong>Delivery: ${escapeHtml(item.deliveryDate)}</strong>
-                        </div>
-                    </div>
-                    <div class="row mt-2">
-                        <div class="col-md-6">
-                            <small class="text-muted">Unit Price: LKR ${item.unitPrice.toLocaleString()}</small>
-                        </div>
-                        <div class="col-md-6">
-                            <small class="text-muted">Total: LKR ${item.totalPrice.toLocaleString()}</small>
-                        </div>
-                    </div>
-                </div>
-            `;
-            deliveryDetailsContainer.appendChild(deliveryCard);
-        });
-    } else {
-        deliveryDetailsContainer.innerHTML = '<p class="text-muted">No detailed delivery information available.</p>';
-    }
+    const items = data.deliveryInfo || [];
+    deliveryDetailsContainer.innerHTML = items.length ? `
+        <div class="od-table-wrap">
+            <table class="od-table">
+                <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Distributor</th><th scope="col">Delivery</th><th scope="col">Total</th></tr></thead>
+                <tbody>${items.map(item => `
+                    <tr>
+                        <td>${escapeHtml(item.productName)}</td>
+                        <td>${Number(item.quantity)}</td>
+                        <td>${escapeHtml(item.distributor)}</td>
+                        <td>${escapeHtml(isNaN(new Date(item.deliveryDate)) ? item.deliveryDate : formatDate(item.deliveryDate))}</td>
+                        <td>LKR ${item.totalPrice.toLocaleString()}</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>` : '<p class="od-muted">Item details are not available for this order.</p>';
 
     showResults();
 }
@@ -230,11 +163,9 @@ function hideError() {
     document.getElementById('errorMessage').style.display = 'none';
 }
 
-// Allow Enter key to trigger tracking
-document.getElementById('orderNumber').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-        trackOrder();
-    }
+document.getElementById('trackForm').addEventListener('submit', e => {
+    e.preventDefault();
+    trackOrder();
 });
 
 function escapeHtml(value) {
@@ -248,44 +179,13 @@ if (orderFromUrl) {
 }
 </script>
 
-<style>
-.card {
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    border: none;
-}
-
-.card-header {
-    border-bottom: none;
-}
-
-.badge {
-    font-size: 0.875em;
-}
-
-.alert {
-    border: none;
-    border-radius: 0.5rem;
-}
-
-.spinner-border {
-    width: 3rem;
-    height: 3rem;
-}
-
-.form-control:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-}
-
-.btn-primary {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-}
-
-.btn-primary:hover {
-    background-color: #0b5ed7;
-    border-color: #0a58ca;
-}
-</style>
+<script>
+    document.getElementById('hamburger').addEventListener('click', function () {
+        this.classList.toggle('active');
+        document.getElementById('nav').classList.toggle('active');
+    });
+</script>
+<script src="~/js/auth.js" asp-append-version="true"></script>
+<script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>
