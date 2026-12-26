@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -41,7 +43,8 @@
             </div>
 
             <!-- Checkout Content -->
-            <h1 class="sr-only">Checkout</h1>
+            <h1>Checkout</h1>
+            <p class="page-description">Enter your delivery details, then place your order</p>
             <div class="checkout-content">
                 <!-- Left Side: Shipping Information -->
                 <div class="left-column">
@@ -108,7 +111,7 @@
                             <div class="payment-option">
                                 <input type="radio" id="cashOnDelivery" name="paymentMethod" value="cashOnDelivery" checked required>
                                 <label for="cashOnDelivery" class="payment-label">
-                                    <div class="payment-icon">💰</div>
+                                    <div class="payment-icon"><i class="fas fa-money-bill-wave" aria-hidden="true"></i></div>
                                     <div class="payment-info">
                                         <span class="payment-name">Cash on Delivery</span>
                                         <span class="payment-desc">Pay when you receive your order</span>
@@ -262,7 +265,7 @@
             if (currentCartItems.length === 0) {
                 summaryItems.innerHTML = `
                     <div class="empty-cart-container">
-                        <div class="empty-cart-icon">🛒</div>
+                        <div class="empty-cart-icon"><i class="fas fa-shopping-cart" aria-hidden="true"></i></div>
                         <h3 class="empty-cart-title">Your cart is empty</h3>
                         <p class="empty-cart-description">Add some amazing gadgets to get started with your order!</p>
                         <div class="empty-cart-actions">
@@ -341,19 +344,6 @@
             if (totalElement) totalElement.textContent = `LKR ${(total || 0).toLocaleString()}`;
         }
 
-        // Update cart counter
-        function updateCartCounter() {
-            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-            const cartCount = document.getElementById('cartCount');
-
-            if (totalItems > 0) {
-                cartCount.textContent = totalItems;
-                cartCount.style.display = 'inline-block';
-            } else {
-                cartCount.style.display = 'none';
-            }
-        }
 
         // Fill in what we already know about a signed-in customer, without touching anything they typed
         async function prefillCustomerDetails() {
@@ -647,7 +637,7 @@
                         <div class="order-details">
                             <div class="order-info">
                                 <p><strong>Order Number:</strong> ${order.orderNumber || 'N/A'}</p>
-                                <p><strong>Order Date:</strong> ${order.date ? new Date(order.date).toLocaleDateString() : new Date().toLocaleDateString()}</p>
+                                <p><strong>Order Date:</strong> ${formatDate(order.date || new Date())}</p>
                                 <p><strong>Payment Method:</strong> ${getPaymentMethodName(order.paymentMethod) || 'N/A'}</p>
                                 <p><strong>Total Amount:</strong> LKR ${(order.total || 0).toLocaleString()}</p>
                             </div>
@@ -727,7 +717,7 @@
                     box.hidden = true;
                     return;
                 }
-                const format = value => new Date(value).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+                const format = value => new Date(value).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
                 const range = estimate.minDays === estimate.maxDays
                     ? format(estimate.latestDate)
                     : `${format(estimate.earliestDate)} – ${format(estimate.latestDate)}`;
@@ -752,54 +742,6 @@
         }
     </script>
 
-    <script>
-        // Authentication and profile management
-        function updateProfileIcon() {
-            const userProfileNav = document.getElementById('userProfileNav');
-            const adminProfileNav = document.getElementById('adminProfileNav');
-            const loginLink = document.getElementById('loginLink');
-            
-            // Check if user is logged in
-            const sessionId = localStorage.getItem('sessionId');
-            const adminSession = localStorage.getItem('adminSession');
-            
-            if (adminSession) {
-                // Admin is logged in
-                loginLink.style.display = 'none';
-                userProfileNav.style.display = 'none';
-                adminProfileNav.style.display = 'flex';
-                
-                // Update admin avatar
-                const adminUser = JSON.parse(localStorage.getItem('adminUser')) || {};
-                const adminName = adminUser.name || 'Admin';
-                const initials = adminName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
-                document.getElementById('adminAvatarInitials').textContent = initials;
-                
-            } else if (sessionId) {
-                // Regular user is logged in
-                loginLink.style.display = 'none';
-                adminProfileNav.style.display = 'none';
-                userProfileNav.style.display = 'flex';
-                
-                // Update user avatar
-                const user = JSON.parse(localStorage.getItem('user')) || {};
-                const userName = user.name || 'User';
-                const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
-                document.getElementById('avatarInitials').textContent = initials;
-                
-            } else {
-                // No one is logged in
-                userProfileNav.style.display = 'none';
-                adminProfileNav.style.display = 'none';
-                loginLink.style.display = 'block';
-            }
-        }
-
-        // Initialize profile icon on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            updateProfileIcon();
-        });
-    </script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>
