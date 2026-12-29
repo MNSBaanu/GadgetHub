@@ -28,6 +28,8 @@
     <script src="~/js/order-status.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <script src="~/js/cart-sync.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,7 +41,7 @@
     <!-- User Sidebar -->
     <div class="admin-sidebar" id="adminSidebar">
         <!-- Profile Picture -->
-        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="openAccountSettings()" style="cursor: pointer;" title="Account settings" aria-label="Account settings">
+        <div class="sidebar-profile" role="button" tabindex="0" id="sidebarProfile" onclick="openAccountSettings()" style="cursor: pointer;" title="My Account" aria-label="My Account">
             <!-- Profile image will be dynamically generated here -->
         </div>
         
@@ -53,7 +55,7 @@
             <!-- Orders -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openOrdersSection()" data-label="Orders" title="Orders">
                 <i class="fas fa-clipboard-list sidebar-icon"></i>
-                <span class="sidebar-label">My orders</span>
+                <span class="sidebar-label">My Orders</span>
             </div>
 
             <!-- Wishlist -->
@@ -65,13 +67,13 @@
             <!-- Account Settings -->
             <div class="sidebar-item" role="button" tabindex="0" onclick="openAccountSettings()" data-label="Account" title="Settings">
                 <i class="fas fa-user-cog sidebar-icon"></i>
-                <span class="sidebar-label">Account settings</span>
+                <span class="sidebar-label">My Account</span>
             </div>
 
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
-                <span class="sidebar-label">Log out</span>
+                <span class="sidebar-label">Sign Out</span>
             </div>
         </nav>
     </div>
@@ -94,7 +96,7 @@
                     <div class="dashboard-header">
                         <div class="header-content">
                             <div class="welcome-text">
-                                <h1>Welcome to Your Dashboard</h1>
+                                <h1>My Dashboard</h1>
                                 <p>Your orders, wishlist and account details</p>
                             </div>
                         </div>
@@ -139,7 +141,7 @@
                             <div class="overview-panel">
                                 <div class="overview-panel-header">
                                     <h2>Recent Orders</h2>
-                                    <button type="button" class="overview-link" onclick="openOrdersSection()">View all</button>
+                                    <button type="button" class="overview-link" onclick="openOrdersSection()">View All</button>
                                 </div>
                                 <div id="overviewRecentOrders"><p class="overview-empty">Loading…</p></div>
                             </div>
@@ -151,7 +153,7 @@
                     <!-- Orders Section -->
                     <div class="dashboard-section" id="ordersSection" style="display: none;">
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
-                            <h2>My orders</h2>
+                            <h2>My Orders</h2>
                             <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                         <div class="orders-filter-bar">
@@ -187,29 +189,29 @@
                     <!-- Account Settings Section -->
                     <div class="dashboard-section" id="accountSection" style="display: none;">
                         <div class="section-header" role="button" tabindex="0" onclick="goBackToDashboard()">
-                            <h2>Account Settings</h2>
+                            <h2>My Account</h2>
                             <button type="button" class="close-section" aria-label="Close" onclick="closeDetailedSection()">×</button>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-card" role="button" tabindex="0" onclick="openAddressModal()">
                                 <div class="setting-info">
-                                    <h3>Shipping address</h3>
+                                    <h3>Shipping Address</h3>
                                     <p>Used to fill in your details at checkout</p>
                                 </div>
                             </div>
                             <div class="setting-card" role="button" tabindex="0" onclick="openPasswordModal()">
                                 <div class="setting-info">
-                                    <h3>Change password</h3>
+                                    <h3>Change Password</h3>
                                     <p>Update your account password</p>
                                 </div>
                             </div>
                         </div>
                         <section class="danger-zone" aria-labelledby="dangerZoneTitle">
                             <div>
-                                <h3 id="dangerZoneTitle">Delete account</h3>
+                                <h3 id="dangerZoneTitle">Delete Account</h3>
                                 <p>Erases your personal details and signs you out for good. This cannot be undone.</p>
                             </div>
-                            <button type="button" class="btn-danger-outline" onclick="openDeleteAccountModal()">Delete account</button>
+                            <button type="button" class="btn-danger-outline" onclick="openDeleteAccountModal()">Delete Account</button>
                         </section>
                     </div>
                 </div>
@@ -421,7 +423,7 @@
                 const initials = (firstName.charAt(0) + (lastName.charAt(0) || '')).toUpperCase().substring(0, 2);
                 
                 sidebarProfile.innerHTML = `
-                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%); color: white; font-weight: 700; font-size: 16px; font-family: 'Inter', sans-serif;">
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #1a1a1a; color: white; font-weight: 700; font-size: 16px; font-family: 'Inter', sans-serif;">
                         ${initials}
                     </div>
                 `;
@@ -450,20 +452,6 @@
             }
         }
 
-        function updateCartCounter() {
-            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-            const cartCount = document.getElementById('cartCount');
-            
-            if (cartCount) {
-                if (totalItems > 0) {
-                    cartCount.textContent = totalItems;
-                    cartCount.style.display = 'inline-block';
-                } else {
-                    cartCount.style.display = 'none';
-                }
-            }
-        }
 
         async function refreshDashboardData() {
             await loadDashboardData();
@@ -525,9 +513,9 @@
                 <div class="overview-order">
                     <div>
                         <div class="overview-order-number">#${escapeText(o.orderNumber)}</div>
-                        <div class="overview-order-date">${new Date(o.orderDate).toLocaleDateString()}</div>
+                        <div class="overview-order-date">${formatDate(o.orderDate)}</div>
                     </div>
-                    <span class="overview-status">${OrderStatus.label(o.status)}</span>
+                    <span class="status-badge ${String(o.status).toLowerCase()}">${OrderStatus.label(o.status)}</span>
                     <div class="overview-order-total">LKR ${(parseFloat(o.totalAmount) || 0).toLocaleString()}</div>
                     <a class="overview-link" href="/OrderDetails?id=${o.id}">Details</a>
                 </div>`).join('');
@@ -658,7 +646,7 @@
                                     <div class="order-header">
                                         <div class="order-info">
                                             <h4>Order #${order.orderNumber}</h4>
-                                            <p class="order-date">${new Date(order.orderDate).toLocaleDateString()}</p>
+                                            <p class="order-date">${formatDate(order.orderDate)}</p>
                                         </div>
                                         <div class="order-status">
                                             <span class="status-badge ${order.status}">${OrderStatus.label(order.status)}</span>
@@ -788,7 +776,7 @@
                     <div class="wishlist-item">
                         <div class="item-image">
                             <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <div class="product-placeholder" style="display: none; width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
+                            <div class="product-placeholder" style="display: none; width: 100%; height: 100%; background: #f5f5f7; align-items: center; justify-content: center; color: #6c757d; font-size: 1.2rem; font-weight: 600;">
                                 ${item.name}
                             </div>
                         </div>
@@ -798,10 +786,10 @@
                         </div>
                         <div class="item-actions">
                             <button class="btn-primary" onclick="addToCartFromWishlist(${item.id})">
-                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                                Add to Cart
                             </button>
                             <button class="btn-remove" onclick="removeFromWishlist(${item.id})">
-                                <i class="fas fa-trash"></i> Remove
+                                Remove
                             </button>
                         </div>
                     </div>
@@ -813,9 +801,9 @@
                             <i class="fas fa-heart"></i>
                         </div>
                         <h3>Your Wishlist is Empty</h3>
-                        <p>Start adding products you love to your wishlist!</p>
+                        <p>Products you save will appear here.</p>
                         <a href="/Products" class="btn btn-primary">
-                            <i class="fas fa-shopping-bag"></i> Browse Products
+                            Browse Products
                         </a>
                     </div>
                 `;
@@ -1132,21 +1120,6 @@
             }
         }
 
-        // Update cart counter function
-        function updateCartCounter() {
-            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-            const cartCount = document.getElementById('cartCount');
-            
-            if (cartCount) {
-                if (totalItems > 0) {
-                    cartCount.textContent = totalItems;
-                    cartCount.style.display = 'inline-block';
-                } else {
-                    cartCount.style.display = 'none';
-                }
-            }
-        }
 
         // Toast notification function
         function showToast(message, type = 'success') {

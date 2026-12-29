@@ -23,13 +23,15 @@
     <link rel="stylesheet" href="~/css/dialogs.css" asp-append-version="true" />
     <script src="~/js/dialogs.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <!-- Admin has its own bar: no shop menu, cart or footer -->
     <header class="admin-bar">
         <a href="/AdminDashboard" class="admin-bar-brand"><img src="~/assets/logo.png" alt="" /> GadgetHub Admin</a>
-        <a href="/Index" class="admin-bar-link">View shop</a>
+        <a href="/Index" class="admin-bar-link">View Shop</a>
     </header>
 
     <main id="main" tabindex="-1">
@@ -86,7 +88,7 @@
             <!-- Logout -->
             <div class="sidebar-item logout" role="button" tabindex="0" onclick="logout()" data-label="Logout" title="Logout">
                 <i class="fas fa-sign-out-alt sidebar-icon"></i>
-                <span class="sidebar-label">Log out</span>
+                <span class="sidebar-label">Sign Out</span>
             </div>
         </nav>
     </div>
@@ -107,8 +109,8 @@
                 <!-- Admin Overview Section -->
                 <div class="dashboard-section" id="overviewSection" style="display: block;">
                     <div class="welcome-section">
-                        <h1>Welcome to Admin Dashboard</h1>
-                        <p>Manage your e-commerce platform, orders, customers, and analytics</p>
+                        <h1>Admin Dashboard</h1>
+                        <p>Sales, orders and distributors at a glance</p>
                     </div>
                     
                     <!-- Admin Stats -->
@@ -142,14 +144,14 @@
                     <div class="overview-grid">
                         <div class="overview-panel">
                             <div class="overview-panel-header">
-                                <h2>Revenue (last 6 months)</h2>
+                                <h2>Revenue, Last 6 Months</h2>
                             </div>
                             <div id="revenueChart" class="revenue-chart" role="img" aria-label="Monthly revenue chart"><p class="overview-empty">Loading…</p></div>
                         </div>
                         <div class="overview-panel">
                             <div class="overview-panel-header">
                                 <h2>Recent Orders</h2>
-                                <button type="button" class="overview-link" onclick="openOrdersSection()">View all</button>
+                                <button type="button" class="overview-link" onclick="openOrdersSection()">View All</button>
                             </div>
                             <div class="overview-table-wrap">
                                 <table class="overview-table">
@@ -195,7 +197,7 @@
                 <!-- Admin Sections -->
                 <div class="dashboard-section" id="ordersSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
-                        <h2>Order Management</h2>
+                        <h2>Orders</h2>
                         <div class="section-actions">
                             <button type="button" class="btn-icon" onclick="refreshOrders()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
@@ -209,7 +211,7 @@
 
                 <div class="dashboard-section" id="customersSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
-                        <h2>Customer Management</h2>
+                        <h2>Customers</h2>
                         <div class="section-actions">
                             <button type="button" class="btn-icon" onclick="refreshCustomers()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
@@ -233,7 +235,7 @@
 
                 <div class="dashboard-section" id="productsSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
-                        <h2>Product Management</h2>
+                        <h2>Products</h2>
                         <div class="section-actions">
                             <button class="btn btn-primary" onclick="openProductForm()">
                                 <i class="fas fa-plus"></i>
@@ -252,7 +254,7 @@
 
                 <div class="dashboard-section" id="quotationsSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
-                        <h2>Quotation Management</h2>
+                        <h2>Quotations</h2>
                         <div class="section-actions">
                             <button type="button" class="btn-icon" onclick="refreshQuotations()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                             <button class="btn btn-secondary" onclick="autoSelectBestQuotations()">
@@ -295,7 +297,7 @@
 
                 <div class="dashboard-section" id="enquiriesSection" style="display: none;">
                     <div class="section-header" role="button" tabindex="0">
-                        <h2>Customer Enquiries</h2>
+                        <h2>Enquiries</h2>
                         <div class="section-actions">
                             <select id="enquiryFilter" class="admin-select" aria-label="Filter enquiries by status" onchange="loadEnquiries()">
                                 <option value="all">All</option>
@@ -330,7 +332,7 @@
                             <button type="button" class="btn-icon" onclick="loadAdminAccounts()" aria-label="Refresh" title="Refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
                     </div>
-                    <p class="no-data">You are the main admin. People you add here can sign in on the normal login page and use the whole dashboard, except this section.</p>
+                    <p class="page-intro">You are the main admin. People you add here can sign in on the normal sign-in page and use the whole dashboard, except this section.</p>
                     <div class="overview-table-wrap">
                         <table class="overview-table">
                             <thead>
@@ -488,8 +490,8 @@
                     <tr>
                         <td>${escapeText(a.name)}</td>
                         <td>${escapeText(a.email)}</td>
-                        <td><span class="overview-status">${a.isActive ? 'Active' : 'Inactive'}</span></td>
-                        <td>${a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString() : 'Never'}</td>
+                        <td><span class="status-badge">${a.isActive ? 'Active' : 'Inactive'}</span></td>
+                        <td>${a.lastLoginAt ? formatDateTime(a.lastLoginAt) : 'Never'}</td>
                         <td>
                             <button class="btn btn-sm btn-secondary" onclick="openAdminAccountForm(${a.id})">Edit</button>
                             <button class="btn btn-sm btn-danger-outline" onclick="deleteAdminAccount(${a.id})">Delete</button>
@@ -581,10 +583,10 @@
                     ? '<tr><td colspan="5" class="overview-empty">No enquiries.</td></tr>'
                     : adminEnquiries.map(e => `
                         <tr>
-                            <td>${new Date(e.createdAt).toLocaleDateString()}</td>
+                            <td>${formatDate(e.createdAt)}</td>
                             <td>${escapeText(e.name)}<br><span class="offer-muted">${escapeText(e.email)}</span></td>
                             <td>${escapeText(e.subject)}</td>
-                            <td><span class="overview-status">${escapeText(e.status)}</span></td>
+                            <td><span class="status-badge">${escapeText(e.status)}</span></td>
                             <td><button type="button" class="overview-link" onclick="openEnquiry(${e.id})">${e.adminReply ? 'View' : 'Reply'}</button></td>
                         </tr>`).join('');
             } catch (error) {
@@ -601,7 +603,7 @@
                     <dl class="detail-list">
                         <dt>Email</dt><dd>${escapeText(enquiry.email)}</dd>
                         <dt>Subject</dt><dd>${escapeText(enquiry.subject)}</dd>
-                        <dt>Received</dt><dd>${new Date(enquiry.createdAt).toLocaleString()}</dd>
+                        <dt>Received</dt><dd>${formatDateTime(enquiry.createdAt)}</dd>
                         <dt>Message</dt><dd class="enquiry-message">${escapeText(enquiry.message)}</dd>
                     </dl>
                     <div class="form-group">
@@ -679,7 +681,7 @@
                 width: 60px;
                 height: 60px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+                background: #1a1a1a;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -760,9 +762,9 @@
                     <tr>
                         <td>#${escapeText(o.orderNumber)}</td>
                         <td>${escapeText(o.customerName || '—')}</td>
-                        <td>${new Date(o.orderDate).toLocaleDateString()}</td>
+                        <td>${formatDate(o.orderDate)}</td>
                         <td>LKR ${(parseFloat(o.totalAmount) || 0).toLocaleString()}</td>
-                        <td><span class="overview-status">${escapeText(o.status)}</span></td>
+                        <td><span class="status-badge ${escapeText(String(o.status).toLowerCase())}">${escapeText(o.status)}</span></td>
                     </tr>`).join('');
 
             const now = new Date();
@@ -959,7 +961,7 @@
                         <p>Status: <span class="status-badge ${escapeText(String(order.status).toLowerCase())}">${escapeText(order.status)}</span></p>
                     </div>
                     <div class="order-actions">
-                        <a class="btn btn-sm btn-primary" href="/OrderDetails?id=${order.id}">View Details</a>
+                        <a class="btn btn-sm btn-secondary" href="/OrderDetails?id=${order.id}">View Details</a>
                         <button class="btn btn-sm btn-secondary" onclick="updateOrderStatus(${order.id})">Update Status</button>
                         ${adminData.completedOrders.some(o => o.orderId === order.id) ? `<button class="btn btn-sm btn-secondary" onclick="viewSelectedQuotations(${order.id})">View Quotations</button>` : ''}
                         ${DELETABLE_ORDER_STATUSES.includes(String(order.status || '').toLowerCase()) ? `<button class="btn btn-sm btn-danger-outline" onclick="deleteOrder(${order.id}, '${escapeText(order.orderNumber)}')">Delete</button>` : ''}
@@ -1037,8 +1039,8 @@
                     <td><strong>${escapeText(customer.firstName)} ${escapeText(customer.lastName)}</strong></td>
                     <td>${escapeText(customer.email)}</td>
                     <td>${escapeText(customer.phone || '—')}</td>
-                    <td>${new Date(customer.createdDate).toLocaleDateString()}</td>
-                    <td><span class="overview-status">${customer.isActive === false ? 'Inactive' : 'Active'}</span></td>
+                    <td>${formatDate(customer.createdDate)}</td>
+                    <td><span class="status-badge">${customer.isActive === false ? 'Inactive' : 'Active'}</span></td>
                     <td class="row-actions">
                         <button class="btn btn-sm btn-secondary" onclick="viewCustomerDetails(${customer.id})">View</button>
                         <button class="btn btn-sm btn-secondary" onclick="editCustomer(${customer.id})">Edit</button>
@@ -1360,7 +1362,7 @@
                 <tr>
                     <td><strong>${escapeText(line.productName)}</strong><br><a class="offer-muted" href="/OrderDetails?id=${line.orderId}">${escapeText(line.orderNumber || line.orderId)}</a></td>
                     ${DISTRIBUTORS.map(d => quoteCell(line, d)).join('')}
-                    <td><span class="overview-status">${isQuotationConfirmed(line) ? 'Confirmed' : awaitsDecision(line) ? 'Choose one' : escapeText(line.orderStatus)}</span></td>
+                    <td><span class="status-badge">${isQuotationConfirmed(line) ? 'Confirmed' : awaitsDecision(line) ? 'Choose one' : escapeText(line.orderStatus)}</span></td>
                 </tr>
             `).join('') || `<tr><td colspan="5" class="overview-empty">${allQuotations.length ? 'No quotations match.' : 'No quotations yet. They appear here when customers place orders.'}</td></tr>`;
         }
@@ -1624,7 +1626,7 @@
                     <dt>Email</dt><dd>${escapeText(customer.email)}</dd>
                     <dt>Phone</dt><dd>${escapeText(customer.phone || 'N/A')}</dd>
                     <dt>Address</dt><dd>${escapeText([customer.address, customer.city, customer.country].filter(Boolean).join(', ') || 'N/A')}</dd>
-                    <dt>Member since</dt><dd>${new Date(customer.createdDate).toLocaleDateString()}</dd>
+                    <dt>Member since</dt><dd>${formatDate(customer.createdDate)}</dd>
                     <dt>Account</dt><dd>${customer.isActive === false ? 'Inactive' : 'Active'}</dd>
                     <dt>Orders</dt><dd>${orders.length}</dd>
                     <dt>Total spent</dt><dd>${formatLkr(spent)}</dd>

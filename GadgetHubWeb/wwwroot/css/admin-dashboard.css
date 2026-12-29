@@ -84,7 +84,7 @@
 
 .detail-row .label {
     font-size: 0.9rem;
-    color: #666666;
+    color: #4b5563;
     font-weight: 500;
 }
 
@@ -104,11 +104,11 @@
     gap: 0.5rem;
     justify-content: center;
     padding-top: 1rem;
-    border-top: 1px solid #e0e0e0;
+    border-top: 1px solid #e3e3e6;
 }
 
 .selected-indicator {
-    background: #e8e8e8;
+    background: #f5f5f7;
     color: #1a1a1a;
     padding: 0.5rem 1rem;
     border-radius: 8px;
@@ -200,7 +200,7 @@
     justify-content: center;
     padding: 3rem 1rem;
     text-align: center;
-    color: #666;
+    color: #4b5563;
 }
 
 .loading-spinner {
@@ -241,7 +241,7 @@
 
 .error-state p {
     margin: 0 0 1.5rem 0;
-    color: #666;
+    color: #4b5563;
 }
 
 .error-state button {
@@ -261,12 +261,11 @@
 
 /* Product Comparison Styles - Website Theme */
 .product-comparison-card {
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    background: #ffffff;
     border-radius: 16px;
     padding: 1.5rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.1);
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid #e3e3e6;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -279,15 +278,13 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.1), transparent);
+    background: none;
     opacity: 0;
     transition: opacity 0.3s ease;
     z-index: 1;
 }
 
 .product-comparison-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
     border-color: rgba(0, 0, 0, 0.1);
 }
 
@@ -298,7 +295,7 @@
 .product-header {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid #e3e3e6;
 }
 
 .product-header h3 {
@@ -309,7 +306,7 @@
 }
 
 .product-category {
-    color: #666666;
+    color: #4b5563;
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -322,8 +319,8 @@
 }
 
 .distributor-option {
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
-    border: 1px solid rgba(0,0,0,0.05);
+    background: #ffffff;
+    border: 1px solid #e3e3e6;
     border-radius: 12px;
     padding: 1.25rem;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -338,15 +335,13 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.1), transparent);
+    background: none;
     opacity: 0;
     transition: opacity 0.3s ease;
     z-index: 1;
 }
 
 .distributor-option:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
     border-color: rgba(0, 0, 0, 0.1);
 }
 
@@ -355,9 +350,8 @@
 }
 
 .distributor-option.best-option {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: #f5f5f7;
     border: 2px solid #1a1a1a;
-    box-shadow: 0 4px 20px rgba(26, 26, 26, 0.08), 0 1px 3px rgba(26, 26, 26, 0.1);
     position: relative;
 }
 
@@ -368,7 +362,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #1a1a1a, #333333, #1a1a1a);
+    background: #1a1a1a;
     z-index: 2;
 }
 
@@ -378,7 +372,7 @@
     align-items: center;
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e3e3e6;
 }
 
 .distributor-name {
@@ -388,7 +382,7 @@
 }
 
 .best-badge {
-    background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%);
+    background: #1a1a1a;
     color: #ffffff;
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
@@ -396,7 +390,6 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    box-shadow: 0 2px 8px rgba(26, 26, 26, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -409,12 +402,11 @@
     font-weight: 700;
     color: #1a1a1a;
     margin-bottom: 0.25rem;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .original-price {
     font-size: 0.9rem;
-    color: #666666;
+    color: #4b5563;
     text-decoration: line-through;
     margin-bottom: 0.25rem;
     opacity: 0.8;
@@ -440,18 +432,16 @@
 .score-info > div {
     text-align: center;
     padding: 0.5rem;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: #f5f5f7;
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 500;
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid #e3e3e6;
     transition: all 0.3s ease;
 }
 
 .score-info > div:hover {
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
 }
 
 .score {
@@ -469,7 +459,7 @@
 }
 
 .why-best {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: #f5f5f7;
     border: 1px solid rgba(26, 26, 26, 0.1);
     border-radius: 8px;
     padding: 0.75rem;
@@ -477,15 +467,13 @@
     color: #1a1a1a;
     font-weight: 500;
     margin-top: 0.75rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .comparison-summary {
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    background: #ffffff;
     border-radius: 12px;
     padding: 1.25rem;
-    border: 1px solid rgba(0,0,0,0.05);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e3e3e6;
     margin-top: 1rem;
 }
 
@@ -494,7 +482,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 0.75rem 0;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+    border-bottom: 1px solid #e3e3e6;
     transition: all 0.3s ease;
 }
 
@@ -544,24 +532,18 @@
 
 /* Quotation Management Styles */
 .quotation-comparison-card {
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    background: #ffffff;
     border-radius: 16px;
     padding: 1.5rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.1);
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid #e3e3e6;
     transition: all 0.3s ease;
-}
-
-.quotation-comparison-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .quotation-header {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid #e3e3e6;
 }
 
 .quotation-header h3 {
@@ -575,7 +557,7 @@
     display: flex;
     gap: 1rem;
     font-size: 0.9rem;
-    color: #666666;
+    color: #4b5563;
 }
 
 .quotation-details .quantity {
@@ -599,8 +581,8 @@
 }
 
 .distributor-option {
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
-    border: 2px solid #e0e0e0;
+    background: #ffffff;
+    border: 2px solid #e3e3e6;
     border-radius: 12px;
     padding: 1.25rem;
     transition: all 0.3s ease;
@@ -609,16 +591,13 @@
 }
 
 .distributor-option:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
     border-color: rgba(26, 26, 26, 0.2);
 }
 
 .distributor-option.selected {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: #f5f5f7;
     border-color: #1a1a1a;
     border-width: 3px;
-    box-shadow: 0 8px 25px rgba(26, 26, 26, 0.15);
 }
 
 .distributor-option.selected::after {
@@ -640,7 +619,7 @@
     align-items: center;
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e3e3e6;
 }
 
 .distributor-name {
@@ -668,7 +647,7 @@
 
 .total-price {
     font-size: 1rem;
-    color: #666666;
+    color: #4b5563;
     font-weight: 500;
 }
 
@@ -682,7 +661,7 @@
 .availability-info > div {
     text-align: center;
     padding: 0.5rem;
-    background: #f8f9fa;
+    background: #f5f5f7;
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 500;
@@ -709,17 +688,17 @@
 }
 
 .status-badge.available {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    background: #28a745;
     color: white;
 }
 
 .status-badge.selected {
-    background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%);
+    background: #1a1a1a;
     color: white;
 }
 
 .status-badge.out-of-stock {
-    background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+    background: #dc3545;
     color: white;
 }
 
@@ -744,10 +723,9 @@
 .no-data-container {
     text-align: center;
     padding: 3rem 2rem;
-    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    background: #ffffff;
     border-radius: 16px;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e3e3e6;
 }
 
 .no-data-icon {
@@ -763,7 +741,7 @@
 }
 
 .no-data-container p {
-    color: #666666;
+    color: #4b5563;
     margin-bottom: 1.5rem;
     line-height: 1.6;
 }
@@ -777,7 +755,7 @@
 
 /* Completed Orders with Selected Quotations Styles */
 .completed-order {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: #f5f5f7;
     border-left: 4px solid #28a745;
     margin-bottom: 1.5rem;
 }
@@ -807,13 +785,8 @@
     margin-bottom: 0.5rem;
     background: white;
     border-radius: 6px;
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border: 1px solid #e3e3e6;
     transition: all 0.3s ease;
-}
-
-.quotation-item:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .quotation-info {
@@ -835,7 +808,7 @@
 }
 
 .delivery-time {
-    color: #666666;
+    color: #4b5563;
     font-size: 0.8rem;
     background: rgba(40, 167, 69, 0.1);
     padding: 0.2rem 0.5rem;
@@ -886,7 +859,7 @@
 .distributor-option.auto-selected {
     animation: autoSelectPulse 2s ease-in-out;
     border: 2px solid #17a2b8 !important;
-    background: linear-gradient(135deg, rgba(23, 162, 184, 0.1) 0%, rgba(23, 162, 184, 0.05) 100%) !important;
+    background: none;
     transform: scale(1.02);
 }
 
@@ -941,7 +914,7 @@
     min-height: 64px;
     padding: 0 2rem;
     background: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e3e3e6;
 }
 
 .admin-bar-brand {
@@ -1046,7 +1019,7 @@ th[aria-sort="descending"] .table-sort::after {
 }
 
 .quote-offer.chosen {
-    background: #f3f4f6;
+    background: #f5f5f7;
 }
 
 .quote-chosen {
@@ -1078,7 +1051,7 @@ th[aria-sort="descending"] .table-sort::after {
 }
 
 .btn-icon:hover {
-    background: #f3f4f6;
+    background: #f5f5f7;
 }
 
 .admin-dashboard .section-header {
@@ -1133,7 +1106,7 @@ th[aria-sort="descending"] .table-sort::after {
 
     .overview-table tbody tr {
         padding: 0.75rem 0;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e3e3e6;
     }
 
     .overview-table td {

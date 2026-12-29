@@ -13,6 +13,8 @@
     <title>@ViewData["Title"]</title>
     <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dialogs.css" asp-append-version="true" />
@@ -20,15 +22,15 @@
     <link rel="stylesheet" href="~/css/order-status.css" asp-append-version="true" />
     <script src="~/js/order-status.js" asp-append-version="true"></script>
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="od-header">
-        <a href="/" class="od-logo">GadgetHub</a>
-        <a href="/Dashboard" class="od-back" id="backLink">&larr; Back to dashboard</a>
-    </header>
+    <partial name="_Header" />
 
     <main id="main" tabindex="-1" class="od-main">
+        <a href="/Dashboard" class="od-back" id="backLink">&larr; Back to dashboard</a>
         <p id="odLoading" class="od-muted">Loading order…</p>
         <p id="odError" class="od-message error" role="alert" hidden></p>
 
@@ -61,12 +63,12 @@
                 </section>
 
                 <section class="od-card" aria-labelledby="deliveryTitle">
-                    <h2 id="deliveryTitle">Delivery information</h2>
+                    <h2 id="deliveryTitle">Delivery Information</h2>
                     <dl class="od-details" id="odDelivery"></dl>
                 </section>
 
                 <section class="od-card" id="odFulfilment" aria-labelledby="fulfilmentTitle" hidden>
-                    <h2 id="fulfilmentTitle">Fulfilled by</h2>
+                    <h2 id="fulfilmentTitle">Fulfilled By</h2>
                     <ul class="od-list" id="odDistributors"></ul>
                 </section>
 
@@ -78,6 +80,8 @@
             </div>
         </article>
     </main>
+
+    <partial name="_Footer" />
 
     <script>
         const api = '@ServiceUrls.GadgetHubApi/api';
@@ -98,10 +102,6 @@
             return `LKR ${(parseFloat(value) || 0).toLocaleString()}`;
         }
 
-        function formatDate(value) {
-            return value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-        }
-
         function setMessage(text, isError) {
             const el = document.getElementById('odMessage');
             el.textContent = text || '';
@@ -120,7 +120,7 @@
             const cancelled = ['cancelled', 'failed'].includes(status.toLowerCase());
             document.title = `Order ${order.orderNumber} - GadgetHub`;
             document.getElementById('odNumber').textContent = `Order #${order.orderNumber}`;
-            document.getElementById('odDate').textContent = `Placed on ${new Date(order.orderDate).toLocaleString()}`;
+            document.getElementById('odDate').textContent = `Placed on ${formatDateTime(order.orderDate)}`;
             const badge = document.getElementById('odStatus');
             // Admins see the exact status they manage; customers see the same wording as everywhere else
             const shownStatus = isAdmin ? status : OrderStatus.label(status);
@@ -165,10 +165,10 @@
                     <label for="statusSelect" class="od-inline-label">Status
                         <select id="statusSelect">${ADMIN_STATUSES.map(s => `<option value="${s}"${s.toLowerCase() === status ? ' selected' : ''}>${s}</option>`).join('')}</select>
                     </label>
-                    <button type="button" class="od-btn" onclick="saveStatus()">Save status</button>`);
-                if (DELETABLE.includes(status)) actions.push('<button type="button" class="od-btn od-btn-danger" onclick="deleteOrder()">Delete order</button>');
+                    <button type="button" class="od-btn" onclick="saveStatus()">Save Status</button>`);
+                if (DELETABLE.includes(status)) actions.push('<button type="button" class="od-btn od-btn-danger" onclick="deleteOrder()">Delete Order</button>');
             } else if (CANCELLABLE.includes(status)) {
-                actions.push('<button type="button" class="od-btn od-btn-danger" onclick="cancelOrder()">Cancel order</button>');
+                actions.push('<button type="button" class="od-btn od-btn-danger" onclick="cancelOrder()">Cancel Order</button>');
             }
             document.getElementById('odActions').innerHTML = actions.join('') || '<p class="od-muted">This order can no longer be changed. <a href="/Contact">Contact us</a> if you need help.</p>';
         }
@@ -263,6 +263,13 @@
             }
         })();
     </script>
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('nav').classList.toggle('active');
+        });
+    </script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
     <script src="~/js/a11y.js" asp-append-version="true"></script>
 </body>
 </html>

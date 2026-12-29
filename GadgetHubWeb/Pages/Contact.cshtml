@@ -21,6 +21,8 @@
     <script src="~/js/api-auth.js" asp-append-version="true" data-api="@ServiceUrls.GadgetHubApi"></script>
     <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -32,7 +34,7 @@
     <!-- Contact Page Content -->
     <section class="contact-page">
         <div class="container">
-            <h1>How can we help you today?</h1>
+            <h1>How Can We Help?</h1>
             
             @if (TempData["Message"] != null)
             {
@@ -107,7 +109,7 @@
 
             <!-- Contact Form -->
             <div class="enquiry-section" id="enquiry">
-                <h2>Send us a message</h2>
+                <h2>Send Us a Message</h2>
                 <form id="enquiryForm" class="enquiry-form" novalidate>
                     <div class="enquiry-row">
                         <label for="enquiryName">Name
@@ -291,9 +293,9 @@
                     <li class="my-enquiry">
                         <div class="my-enquiry-head">
                             <strong>${escapeHtml(e.subject)}</strong>
-                            <span class="my-enquiry-status">${escapeHtml(e.status)}</span>
+                            <span class="status-badge my-enquiry-status">${escapeHtml(e.status)}</span>
                         </div>
-                        <p class="my-enquiry-date">${new Date(e.createdAt).toLocaleDateString()}</p>
+                        <p class="my-enquiry-date">${formatDate(e.createdAt)}</p>
                         <p>${escapeHtml(e.message)}</p>
                         ${e.adminReply ? `<div class="my-enquiry-reply"><strong>GadgetHub reply:</strong> ${escapeHtml(e.adminReply)}</div>` : ''}
                     </li>`).join('');

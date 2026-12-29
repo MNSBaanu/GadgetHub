@@ -15,6 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/distributor-portal.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -22,13 +24,13 @@
         <a href="/" class="dp-logo">GadgetHub <span>Distributor Portal</span></a>
         <div class="dp-user" id="dpUser" hidden>
             <span id="dpDistributorName"></span>
-            <button type="button" class="dp-btn dp-btn-outline" onclick="logoutDistributor()">Log out</button>
+            <button type="button" class="dp-btn dp-btn-outline" onclick="logoutDistributor()">Sign Out</button>
         </div>
     </header>
 
     <main id="main" tabindex="-1" class="dp-main">
         <section id="dpLogin" class="dp-login" aria-labelledby="dpLoginTitle">
-            <h1 id="dpLoginTitle">Distributor login</h1>
+            <h1 id="dpLoginTitle">Distributor Sign In</h1>
             <p class="dp-muted">Manage the GadgetHub orders sent to you and keep your prices and stock up to date.</p>
             <form id="dpLoginForm" novalidate>
                 <label for="dpDistributor">Distributor
@@ -42,7 +44,7 @@
                     <input type="password" id="dpPassword" required autocomplete="current-password" maxlength="200">
                 </label>
                 <p id="dpLoginMessage" class="dp-message" role="alert"></p>
-                <button type="submit" class="dp-btn">Log in</button>
+                <button type="submit" class="dp-btn">Sign In</button>
             </form>
         </section>
 
@@ -222,7 +224,7 @@
                 : list.map(o => `
                     <tr>
                         <td>${escapeText(o.orderNumber)}</td>
-                        <td>${new Date(o.orderDate).toLocaleDateString()}</td>
+                        <td>${formatDate(o.orderDate)}</td>
                         <td>${escapeText(o.customerName)}<br><span class="dp-muted">${escapeText(o.shippingAddress)}</span></td>
                         <td>${(o.orderItems || []).map(i => `${escapeText(i.productName || 'Product ' + i.productId)} × ${i.quantity}`).join('<br>')}</td>
                         <td>${formatLkr(o.totalAmount)}</td>
