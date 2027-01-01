@@ -1,0 +1,49 @@
+@page
+@{
+    ViewData["Title"] = "Photo Credits";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GadgetHub</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/a11y.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/legal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Header" />
+
+    <main id="main" tabindex="-1" class="legal-page">
+        <h1>Photo Credits</h1>
+        <p>These photos come from Wikimedia Commons. Our edited versions are shared under the same licence.</p>
+
+        <ul>
+            <li><strong>iPhone 15 Pro and iPhone 15 Pro Max</strong>: <a href="https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pro.jpg">photo</a> by IPHONE 15, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped to one phone, with the background widened.</li>
+            <li><strong>AirPods Pro 2nd Gen</strong>: <a href="https://commons.wikimedia.org/wiki/File:AirPods_Pro_%282nd_generation%29.jpg">photo</a> by Hajoon0102, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Resized; cropped with a title on the home page.</li>
+            <li><strong>Apple TV HD</strong>: <a href="https://commons.wikimedia.org/wiki/File:%E7%AC%AC%EF%BC%94%E4%B8%96%E4%BB%A3_AppleTV%E6%9C%AC%E4%BD%93.jpg">photo</a> by Yuji.K hokkaido, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped.</li>
+            <li><strong>MacBook Pro 14-inch M3</strong>: <a href="https://commons.wikimedia.org/wiki/File:M3_Macbook_Pro_14_inch_Space_Grey_model.jpg">photo</a> by Kyu3a, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Background replaced and cable removed.</li>
+            <li><strong>MacBook Air 15-inch M2</strong>: <a href="https://commons.wikimedia.org/wiki/File:Macbook_Air_15_inch_-_2_%28blurred%29.jpg">photo</a> by KKPCW, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Background replaced and cable removed.</li>
+        </ul>
+    </main>
+
+    <partial name="_Footer" />
+
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('nav').classList.toggle('active');
+        });
+    </script>
+    <script src="/api-config.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/a11y.js" asp-append-version="true"></script>
+</body>
+</html>
